@@ -223,6 +223,19 @@ Write the repro for a reader in another shell: full commands, no aliases, and no
 
 **Cut guesses, keep observations.** Remove causes you haven't verified. Keep short side observations you have confirmed (a size difference, a second symptom), marked as separate from the main bug in one sentence each. Maintainers often answer them, and they're cheap to read.
 
+## Shapes that carry evidence
+
+A few block shapes say in 5 lines what prose needs a paragraph for. cloudflare/workerd's issue on `ctx.access` (https://github.com/cloudflare/workerd/issues/8997, filed 2026-11-30, fix rolling out 42 minutes later) used all of them. Its body and follow-up ran 1,540 words, so take the shapes and leave the length.
+
+- **The repro as a diff against a control.** A `diff` block that adds only the trigger to a Worker that otherwise works shows the cause and the control at once. Lead the results table with the control row (0 of 4,800 missing), so the reader sees the instrument can read zero.
+- **A sequence diagram when 3 or more parties hand a request along.** GitHub renders a ` ```mermaid ` `sequenceDiagram`; put the expected and actual values in `Note over` lines. 2 parties get a sentence.
+- **A call tree with `file:line` on the right** when the argument is "nothing on this path drops X." Keep the annotations to locations and order of events ("before any JS"). A verdict label (`<- BUG`) is still a tell.
+- **Ruled out, one line each:** the hypothesis, then the probe that killed it. It answers the questions a maintainer would open with.
+- **Questions only the maintainer can answer,** numbered, carrying the IDs they need to look (request or ray IDs, timestamps, the build). This replaces guessing at internals you can't see.
+- **The workaround,** one sentence, last.
+
+Where it ran long, cut these: a second bug goes in its own issue (that comment held one and offered to split it out); suggested fixes in code you can't trace end to end get one sentence or none; tables keep one row per distinct condition; side observations stay at one sentence each; and a traced cause stays labeled as a trace ("most likely," with the SHA), apart from what you measured.
+
 ## Replies to review comments
 
 Draft them for the user to post; never post them. Keep each reply short. Concede plainly when the reviewer is right, push the change, and reply with what changed and the commit (`Done in abc1234, moved the check into prune()`). When you disagree, use the acknowledge-pivot-defer move in `lrs.md` section 7: concede what's right in the request, give one concrete reason for your approach, and defer to their call. Skip openers like "Great catch!" and "You're absolutely right"; reviewers recognize them as machine text immediately.
