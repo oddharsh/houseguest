@@ -75,6 +75,18 @@ Each heading is also a handle. "Run the whole-rows sweep on `src/db`" is a compl
 - **Prompt:** "Find every place in `<scope>` that runs or teaches `<the check>`: scripts, CI, docs, code comments, controls. Sort each by whether its inputs differ in `<the dimension the flag handles>`. Every caller in that group passes `<the flag>`; callers whose inputs share it don't need it. Then make the check record the flag and that dimension, and refuse a comparison that needs the flag and lacks it."
 - **Check:** a test that runs the check on inputs that differ without the flag and asserts the refusal, plus a planted control that removes the refusal and is caught. On aadhar.sh (2026-11-28), `check-minify-diff.ts record` without `--classes` read a minifier pick as 80 of 80 pages changed, since the build mints class names from the shipped scripts. With the flag it read 4 of 80, none from the pick, and gotcha 123 now refuses the plain comparison.
 
+### Unions flattened at a boundary
+
+- **Trigger:** a value typed as a union or a multi-value status crosses a call, a payload, or a template argument as a boolean, or with one of its fields dropped.
+- **Prompt:** "Find every place in `<scope>` where a union or status value gets passed on as a boolean or with fields left off: function arguments, response payloads, template parameters. Pass the value itself, and switch on it exhaustively where it's rendered or decided. When several callers now share that switch, give each one only the data its own permission allows."
+- **Check:** a test that drives each variant through the real path and asserts its exact output, and fails on the base for at least one variant. On aadhar.sh (2026-12-01), cal passed a five-value booking status to its approve page as `already: true`, so approving an expired request said "you've already approved this booking" (oddharsh/site#1976). The /lens Tools pane dropped `gated` from a door marked `{unreadable: true, gated: true}`, so it said a server that answered 401 "never reached a server" (oddharsh/site#1977). Review of the first fix caught the shared switch handing a decline link the signed cancel URL that only the approve link should carry, which is why the prompt's last sentence is there.
+
+### One file read by many loaders
+
+- **Trigger:** the change touches code that fetches or parses a file, record, or config that other modules also load on their own.
+- **Prompt:** "Find every place in `<scope>` that loads `<the file>`, and list how each one parses it and what it does when the load fails. Replace them with one loader that parses once and fails one stated way, and have every caller import it."
+- **Check:** a grep for the file's path on HEAD that returns only the one loader, plus a test that feeds the loader a broken file and asserts its one failure. On aadhar.sh (2026-11-30), 5 Worker modules fetched `/writing/posts.json` on their own. One typed it by assignment with no parse, and 3 swallowed a failed read in an empty catch, so a broken asset read as "no posts."
+
 ## Recording
 
 Phase 3 appends one entry to `$LEDGER/sweeps.md` per sweep it runs:
