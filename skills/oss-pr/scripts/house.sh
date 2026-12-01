@@ -145,6 +145,7 @@ jobs_of() {  # every workflow job as one record, separated by NUL-free "\036" li
     [ -f "$w" ] || continue
     awk '/^jobs:[[:space:]]*$/ {inj=1; next}
          inj && /^[^[:space:]#]/ {inj=0}
+         inj && /^[[:space:]]*#/ {next}
          inj && /^[[:space:]]+[A-Za-z0-9_-]+:[[:space:]]*$/ { match($0, /^[[:space:]]+/); if (ji == "" ) ji = RLENGTH; if (RLENGTH == ji) print "\036" }
          inj {print}' "$w"
   done
@@ -166,7 +167,8 @@ rust_tool() {
   local name="$1" sub="$2" cmd="$3" job="" line="" tc="stable" src="no CI job runs it; using defaults"
   if [ -d .github/workflows ]; then
     job=$(jobs_of | awk -v RS='\036' -v s="$sub" '$0 ~ ("cargo( \\+[A-Za-z0-9._-]+)? " s "([[:space:]]|$)") {print; exit}')
-    line=$(echo "$job" | grep -o -E "cargo( \+[A-Za-z0-9._-]+)? $sub([[:space:]].*)?$" | head -1 | sed -E 's/[[:space:]]+#.*$//; s/[[:space:]]+$//')
+    # cargo where a command starts, so an echo naming it doesn't count.
+    line=$(echo "$job" | grep -o -E "(^|[;&|(]|run:)[[:space:]]*cargo( \+[A-Za-z0-9._-]+)? $sub([[:space:]].*)?$" | head -1 | sed -E 's/^([;&|(]|run:)?[[:space:]]*//; s/[[:space:]]+#.*$//; s/[[:space:]]+$//')
   fi
   if [ -n "$line" ]; then
     tc=$(echo "$line" | grep -o -E '^cargo \+[A-Za-z0-9._-]+' | sed 's/^cargo +//')

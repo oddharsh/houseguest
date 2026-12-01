@@ -67,5 +67,51 @@ r=$(repo script-config '{"devDependencies": {"eslint": "9.0.0"}, "scripts": {"li
 same "the repo's lint script passes -c: eslint added with it" "$(machine "$r" src/a.ts)" \
 "eslint${T}npx --no-install eslint -c tools/base.eslint.config.mjs {FILES}"
 
+# oven-sh/bun at format.yml:86: a YAML comment mentions `cargo fmt` above the step that runs it,
+# and an echo names it too. house.sh takes the command CI runs, not the comment's or the echo's words.
+rustrepo() {  # rustrepo <name> <workflow text>
+  local r="$W/$1"; git init -q -b main "$r"; mkdir -p "$r/.github/workflows" "$r/src"
+  printf '[package]\nname = "t"\n' > "$r/Cargo.toml"; : > "$r/src/a.rs"; printf '%s\n' "$2" > "$r/.github/workflows/format.yml"
+  git -C "$r" add -A && git -C "$r" -c user.name=t -c user.email=t@t commit -q -m init
+  echo "$r"
+}
+rustfmt_cmd() { (cd "$1" && RUSTUP_TOOLCHAIN=stable bash "$S/house.sh" --machine --files src/a.rs) | grep -E '^rustfmt	' | cut -f2; }
+r=$(rustrepo commented-cargo 'jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          # Run cargo fmt in background with prefixed output. RUSTUP_TOOLCHAIN
+          echo "[rustfmt] Running cargo fmt --all..."
+          cargo fmt --all -- --check 2>&1 | sed "s/^/[rustfmt] /"')
+same "a commented and an echoed cargo fmt above the real one: the real one" "$(rustfmt_cmd "$r")" \
+'cargo fmt --all -- --check 2>&1 | sed "s/^/[rustfmt] /"'
+
+r=$(rustrepo plain-cargo 'jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - run: cargo fmt --all -- --check')
+same "a run: line holding cargo fmt: that command" "$(rustfmt_cmd "$r")" "cargo fmt --all -- --check"
+
+toolchain_note() { (cd "$1" && RUSTUP_TOOLCHAIN=stable bash "$S/house.sh" --machine --files src/a.rs) | grep -E '^TOOLCHAINNOTE	rustfmt:' | grep -o -E 'CI uses [A-Za-z0-9.-]+'; }
+r=$(rustrepo commented-rustup 'jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          # rustup default nightly
+          cargo fmt --all -- --check')
+same "a commented-out rustup default: CI stays on stable" "$(toolchain_note "$r")" "CI uses stable"
+
+r=$(rustrepo rustup-nightly 'jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          rustup default nightly
+          cargo fmt --all -- --check')
+same "a rustup default nightly line: CI uses nightly" "$(toolchain_note "$r")" "CI uses nightly"
+
 echo "$cases cases, $failed failed"
 [ "$failed" -eq 0 ]
