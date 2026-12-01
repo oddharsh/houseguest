@@ -356,14 +356,34 @@ else
   echo "SKIP housecheck.sh cases: ruff isn't installed"
 fi
 
+# --- housecheck.sh: no JS linter config, so oxlint's correctness rules run as advisory FLAGs -----
+if command -v oxlint >/dev/null 2>&1; then
+  repo "$W/js-bare"
+  printf 'if (old == NaN) {}\n' > a.js
+  git add .; git commit -q -m "init"
+  git switch -q -c feat
+  printf 'import fs from "fs";\nif (old == NaN) {}\nif (now == NaN) {}\n' > a.js
+  git commit -q -am "Check now"
+  hc 'REVIEW (2 flag(s) to fix or acknowledge)' 'an unused import and a NaN comparison added beside an old NaN comparison' \
+    '**FLAG** A1 `a.js`: oxlint eslint(use-isnan) at line 3: Checking equality with NaN will always return false'
+  cases=$((cases + 1))
+  grep -q -F "oxlint eslint(no-unused-vars) at line 1: Identifier 'fs' is imported but never used." .git/houseguest/feat/house.md \
+    && ! grep -q -F 'at line 2' .git/houseguest/feat/house.md \
+    || miss "house.md lacks the no-unused-vars flag or flags the untouched line 2: $(grep -E 'A1|T:' .git/houseguest/feat/house.md)"
+  printf 'if (old == NaN) {}\nconst one = 1;\nconsole.log(one);\n' > a.js; git commit -q -am "Add a clean line instead"
+  hc 'PASS' 'a clean added line under the old NaN comparison' 'ok A1: oxlint found nothing on your added lines'
+else
+  echo "SKIP housecheck.sh oxlint cases: oxlint isn't installed"
+fi
+
 # --- housecheck.sh: a tool house.sh can't run from the root reads NOT RUN, not FAIL --------
 repo "$W/ts"
 mkdir src && printf '{"include": ["**/*.ts"]}\n' > src/tsconfig.json
 git add .; git commit -q -m "init"
 git switch -q -c feat
-printf 'const one = 1;\n' > src/a.js; git add .; git commit -q -m "Add a.js"
+printf 'const one = 1;\nconsole.log(one);\n' > src/a.js; git add .; git commit -q -m "Add a.js"
 hc 'PASS' 'a .js file under a tsconfig that includes only .ts'
-printf 'const two = 2;\n' > src/b.ts; git add .; git commit -q -m "Add b.ts"
+printf 'const two = 2;\nconsole.log(two);\n' > src/b.ts; git add .; git commit -q -m "Add b.ts"
 hc 'INCOMPLETE (1 check(s) not run)' 'a .ts file under that nested tsconfig' '**NOT RUN** T:tsc: no tsconfig.json at the repo root, and your files sit under src/tsconfig.json'
 
 echo "$cases cases, $failed failed"

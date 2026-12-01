@@ -140,14 +140,20 @@ while IFS=$'\t' read -r name cmd; do
   fl=$(toolfiles "$name"); [ -z "$fl" ] && continue
   command -v "$name" >/dev/null 2>&1 || { emit OK A1 "" "\`$name\` isn't installed, so the advisory check for a language with no linter configured didn't run"; continue; }
   out=$(bash -c "$(echo "$cmd" | sed "s#{FILES}#$fl#g")" 2>&1); rc=$?
-  # ruff exits 1 when it finds something and 2 when it couldn't check.
-  if [ "$rc" -gt 1 ]; then emit OK A1 "" "advisory \`$name\` couldn't run: $(echo "$out" | tail -3 | tr '\n' ' ' | cut -c1-200)"; continue; fi
+  findings=$(echo "$out" | grep -E '^[^:]+:[0-9]+:[0-9]+: ')
+  # oxlint exits 1 on a bad flag and on no files found, so a failure is one with no findings.
+  if [ "$rc" -ne 0 ] && [ -z "$findings" ]; then emit OK A1 "" "advisory \`$name\` couldn't run: $(echo "$out" | tail -3 | tr '\n' ' ' | cut -c1-200)"; continue; fi
   hits=0
-  while IFS=: read -r path ln _ msg; do  # path:line:col: CODE [*] message
+  while IFS=: read -r path ln _ msg; do
+    [ -n "$path" ] || continue
     added "$path" | cut -f1 | grep -q -x -F "$ln" || continue
     hits=$((hits + 1))
-    emit FLAG A1 "$path" "$name $(echo "$msg" | sed -E "s/^ +//; s/ \[\*\]//; s/^([A-Z]+[0-9]+) /\1 at line $ln: /") (advisory: the repo configures no linter for this language)"
-  done < <(echo "$out" | grep -E '^[^:]+:[0-9]+:[0-9]+: ')
+    case "$name" in
+      ruff) text=$(echo "$msg" | sed -E "s/^ +//; s/ \[\*\]//; s/^([A-Z]+[0-9]+) /\1 at line $ln: /") ;;   # " F401 [*] message"
+      oxlint) text=$(echo "$msg" | sed -E "s/^ +(.*) \[[A-Za-z]+\/([^]]+)\]$/\2 at line $ln: \1/") ;;   # " message [Warning/plugin(rule)]"
+    esac
+    emit FLAG A1 "$path" "$name $text (advisory: the repo configures no linter for this language)"
+  done <<< "$findings"
   [ "$hits" -eq 0 ] && emit OK A1 "" "$name found nothing on your added lines"
 done < "$tmp/advisory"
 # The tools read the working tree and house.md is sealed for HEAD, so the two have to match.

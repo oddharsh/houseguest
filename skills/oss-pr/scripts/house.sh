@@ -134,6 +134,12 @@ if want 'js|jsx|ts|tsx|mjs|cjs|mts|cts|vue|svelte'; then
   tsc_nested=$(above 'tsconfig[^/]*\.json')
   if has '^tsconfig\.json$'; then add tsc "$(jsrun tsc) --noEmit -p ."
   elif [ -n "$tsc_nested" ] && want 'ts|tsx|mts|cts'; then notrun tsc "no tsconfig.json at the repo root, and your files sit under $tsc_nested; run tsc -p on the one that owns them"; fi
+  # The JS counterpart of the Python advisory below, skipped when an eslint config exists anywhere,
+  # even one that doesn't cover these files (workerd lints through Bazel with tools/base.eslint.config.mjs).
+  if ! printf '%s%s' "$tools" "$skipped" | grep -q -E '^(NOTRUN	)?(eslint|oxlint|biome|deno)	' && ! has '(^|/)([^/]*eslint\.config\.[a-z]+|\.eslintrc[^/]*)$'; then
+    advisory="${advisory}ADVISORY	oxlint	oxlint -A all -W correctness --format unix $F
+"
+  fi
 fi
 # Rust: run each tool the way the CI job that runs it does, on that job's toolchain. Jobs differ
 # (jxl-rs formats with `cargo +nightly fmt` and lints with clippy on stable), and lints change
