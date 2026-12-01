@@ -145,5 +145,19 @@ r=$(rustrepo rustup-nightly 'jobs:
           cargo fmt --all -- --check')
 same "a rustup default nightly line: CI uses nightly" "$(toolchain_note "$r")" "CI uses nightly"
 
+# A Python repo that configures no linter gets ruff's pyflakes rules as an advisory check, so a
+# new undefined name still shows up. Any linter config of the repo's own turns the advisory off.
+py_lines() { (cd "$1" && bash "$S/house.sh" --machine --files a.py) | grep -E '^(ADVISORY|ruff|flake8)	'; }
+ADV="ADVISORY${T}ruff${T}ruff check --isolated --no-cache --select F --output-format concise {FILES}"
+r=$(repo py-bare '{}' a.py)
+same "a .py file and no Python linter config: the advisory ruff line" "$(py_lines "$r")" "$ADV"
+r=$(repo py-ruff '{}' a.py ruff.toml)
+same "a ruff.toml: the repo's ruff, no advisory" "$(py_lines "$r")" \
+"ruff${T}ruff format --check {FILES} && ruff check {FILES}"
+r=$(repo py-flake8 '{}' a.py .flake8)
+same "a .flake8: the repo's flake8, no advisory" "$(py_lines "$r")" "flake8${T}flake8 {FILES}"
+r=$(repo py-pylint '{}' a.py .pylintrc)
+same "a .pylintrc: no advisory" "$(py_lines "$r")" ""
+
 echo "$cases cases, $failed failed"
 [ "$failed" -eq 0 ]

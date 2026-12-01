@@ -108,6 +108,8 @@ toolchain_note=$(awk -F'\t' '$1=="TOOLCHAINNOTE"{print $2}' "$tmp/tools"); sed -
 # Tools the repo uses but not from its root (a nested eslint config or tsconfig): no command to run.
 awk -F'\t' '$1=="NOTRUN"{print $2 "\t" $3}' "$tmp/tools" > "$tmp/skipped"; sed -i.bak '/^NOTRUN	/d' "$tmp/tools"
 while IFS=$'\t' read -r name why; do emit NOTRUN "T:$name" "" "$why"; done < "$tmp/skipped"
+# Bug-only lints house.sh adds where the repo configures no linter: they FLAG, never FAIL.
+awk -F'\t' '$1=="ADVISORY"{print $2 "\t" $3}' "$tmp/tools" > "$tmp/advisory"; sed -i.bak '/^ADVISORY	/d' "$tmp/tools"
 owned=""   # files a configured formatter owns: width and indentation are its job
 while IFS=$'\t' read -r name cmd; do
   case "$name" in prettier|oxfmt|biome|dprint|deno|rustfmt|gofmt|ruff|black|zig-fmt|clang-format|swift-format|rubocop|ktlint) owned="$owned $(toolfiles "$name")" ;; esac
@@ -133,6 +135,21 @@ while IFS=$'\t' read -r name cmd; do
   fi
   [ "$name" = "gofmt" ] && [ -n "${out:-}" ] && emit FAIL "T:gofmt" "" "unformatted: $out"
 done < "$tmp/tools"
+# Only findings on added lines count: the files' old code isn't the contributor's to fix.
+while IFS=$'\t' read -r name cmd; do
+  fl=$(toolfiles "$name"); [ -z "$fl" ] && continue
+  command -v "$name" >/dev/null 2>&1 || { emit OK A1 "" "\`$name\` isn't installed, so the advisory check for a language with no linter configured didn't run"; continue; }
+  out=$(bash -c "$(echo "$cmd" | sed "s#{FILES}#$fl#g")" 2>&1); rc=$?
+  # ruff exits 1 when it finds something and 2 when it couldn't check.
+  if [ "$rc" -gt 1 ]; then emit OK A1 "" "advisory \`$name\` couldn't run: $(echo "$out" | tail -3 | tr '\n' ' ' | cut -c1-200)"; continue; fi
+  hits=0
+  while IFS=: read -r path ln _ msg; do  # path:line:col: CODE [*] message
+    added "$path" | cut -f1 | grep -q -x -F "$ln" || continue
+    hits=$((hits + 1))
+    emit FLAG A1 "$path" "$name $(echo "$msg" | sed -E "s/^ +//; s/ \[\*\]//; s/^([A-Z]+[0-9]+) /\1 at line $ln: /") (advisory: the repo configures no linter for this language)"
+  done < <(echo "$out" | grep -E '^[^:]+:[0-9]+:[0-9]+: ')
+  [ "$hits" -eq 0 ] && emit OK A1 "" "$name found nothing on your added lines"
+done < "$tmp/advisory"
 # The tools read the working tree and house.md is sealed for HEAD, so the two have to match.
 unsynced=$(git diff --name-only HEAD -- $changed | tr '\n' ' ' | sed 's/ $//')
 [ -n "$unsynced" ] && emit FAIL T1 "(tree)" "the working tree differs from HEAD in $unsynced: uncommitted edits, or a tool that rewrote files while checking (ruff with fix = true). Commit what belongs in the PR and rerun"

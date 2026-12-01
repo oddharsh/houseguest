@@ -94,7 +94,7 @@ if [ -f package.json ] && ! jq empty package.json 2>/dev/null; then
   pkgjson_bad="- package.json doesn't parse as JSON, so what it would say here is unknown, not absent"
   echo "house.sh: package.json doesn't parse as JSON; its scripts, packageManager, and engines are left out" >&2
 fi
-tools="" skipped=""
+tools="" skipped="" advisory=""
 add() { tools="$tools$1	$2
 "; }
 # notrun <tool> <why>: the repo uses the tool, but not in a way housecheck can run from the root,
@@ -225,6 +225,12 @@ if want 'py|pyi'; then
   if toml_has '^\[tool\.isort\]' || has '(^|/)\.isort\.cfg$'; then add isort "isort --check-only $F"; fi
   if has '(^|/)\.flake8$' || { [ -f setup.cfg ] && grep -q '^\[flake8\]' setup.cfg; }; then add flake8 "flake8 $F"; fi
   if toml_has '^\[tool\.mypy\]' || has '(^|/)mypy\.ini$'; then add mypy "mypy $F"; fi
+  # With no Python linter of the repo's own, pyflakes' rules still catch a new undefined name or
+  # unused import; housecheck reports them on added lines as FLAGs, never FAILs.
+  if ! printf '%s' "$tools" | grep -q -E '^(ruff|flake8)	' && ! has '(^|/)\.?pylintrc$' && ! toml_has '^\[tool\.pylint'; then
+    advisory="${advisory}ADVISORY	ruff	ruff check --isolated --no-cache --select F --output-format concise $F
+"
+  fi
 fi
 if want 'zig'; then add zig-fmt "zig fmt --check $F"; fi
 if want 'c|h|cc|cpp|cxx|hpp|hh|c\+\+|h\+\+|m|mm'; then has '(^|/)\.clang-format$' && add clang-format "clang-format --dry-run --Werror $F"; fi
@@ -244,7 +250,7 @@ for spec in '\.editorconfig:max_line_length *= *([0-9]+)' '\.flake8|flake8\.ini|
   w=$(cat_tracked "$cf" | grep -m1 -E "${spec#*:}" | grep -o -E '[0-9]+' | tail -1)
   [ -n "$w" ] && { width="$w"; width_src="$cf"; break; }
 done
-if [ -n "$machine" ]; then printf '%s%s' "$tools" "$skipped"; [ -n "$width" ] && printf 'LINEWIDTH\t%s\n' "$width"; printf '%s' "$tcnotes" | sed 's/^/TOOLCHAINNOTE	/'; exit 0; fi
+if [ -n "$machine" ]; then printf '%s%s%s' "$tools" "$skipped" "$advisory"; [ -n "$width" ] && printf 'LINEWIDTH\t%s\n' "$width"; printf '%s' "$tcnotes" | sed 's/^/TOOLCHAINNOTE	/'; exit 0; fi
 
 echo "## House rules"
 echo
@@ -263,6 +269,7 @@ else
   echo "- none configured: fall back to the conventions of neighboring files, then \`references/defaults.md\`"
 fi
 printf '%s' "$skipped" | while IFS=$'\t' read -r _ name why; do [ -n "$name" ] && echo "- **$name**, not run from the root: $why"; done
+printf '%s' "$advisory" | while IFS=$'\t' read -r _ name cmd; do [ -n "$name" ] && echo "- **$name**, advisory (no linter configured): \`$(echo "$cmd" | sed "s#{FILES}#<your files>#g")\`"; done
 
 echo
 echo "### Scripts and CI steps that enforce style"

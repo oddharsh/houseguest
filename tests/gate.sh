@@ -336,6 +336,22 @@ if command -v ruff >/dev/null 2>&1; then
   hc 'FAIL (1 to fix)' 'an uncommitted edit removes the import' "$TREE"
   git commit -q -am "Drop the import"
   hc 'PASS' 'that edit committed, clean tree'
+
+  # No linter config: ruff's pyflakes rules run as advisory FLAGs, on added lines only.
+  repo "$W/py-bare"
+  printf 'print(old_name)\n' > a.py
+  git add .; git commit -q -m "init"
+  git switch -q -c feat
+  printf 'import json\nprint(old_name)\nprint(new_name)\n' > a.py
+  git commit -q -am "Use new_name"
+  hc 'REVIEW (2 flag(s) to fix or acknowledge)' 'an unused import and an undefined name added beside an old undefined name' \
+    '**FLAG** A1 `a.py`: ruff F821 at line 3: Undefined name `new_name`'
+  cases=$((cases + 1))
+  grep -q -F 'ruff F401 at line 1: `json` imported but unused' .git/houseguest/feat/house.md \
+    && ! grep -q -F 'old_name' .git/houseguest/feat/house.md && [ ! -e .ruff_cache ] \
+    || miss "house.md lacks the F401 flag, flags the untouched old_name line, or ruff left a cache: $(grep -E 'A1|T:' .git/houseguest/feat/house.md)"
+  printf 'print(old_name)\none = 1\n' > a.py; git commit -q -am "Add a clean line instead"
+  hc 'PASS' 'a clean added line under the old undefined name' 'ok A1: ruff found nothing on your added lines'
 else
   echo "SKIP housecheck.sh cases: ruff isn't installed"
 fi
