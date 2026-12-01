@@ -159,5 +159,20 @@ same "a .flake8: the repo's flake8, no advisory" "$(py_lines "$r")" "flake8${T}f
 r=$(repo py-pylint '{}' a.py .pylintrc)
 same "a .pylintrc: no advisory" "$(py_lines "$r")" ""
 
+# The same for JS and TS: oxlint's correctness rules, unless the repo configures eslint, oxlint,
+# biome, or deno anywhere in the tree.
+js_lines() { (cd "$1" && bash "$S/house.sh" --machine --files src/a.ts) | grep -E '^(ADVISORY|eslint|oxlint|biome|deno|NOTRUN)	'; }
+ADV_JS="ADVISORY${T}oxlint${T}oxlint -A all -W correctness --format unix {FILES}"
+r=$(repo js-bare '{}' src/a.ts)
+same "a .ts file and no JS linter config: the advisory oxlint line" "$(js_lines "$r")" "$ADV_JS"
+r=$(repo js-eslint '{}' src/a.ts eslint.config.mjs)
+same "a root eslint config: the repo's eslint, no advisory" "$(js_lines "$r")" "eslint${T}npx --no-install eslint {FILES}"
+r=$(repo js-eslint-elsewhere '{}' src/a.ts tools/base.eslint.config.mjs)
+same "an eslint config that doesn't cover the file: no advisory either" "$(js_lines "$r")" ""
+r=$(repo js-oxlint '{}' src/a.ts .oxlintrc.json)
+same "an .oxlintrc.json: the repo's oxlint, no advisory" "$(js_lines "$r")" "oxlint${T}npx --no-install oxlint {FILES}"
+r=$(repo js-biome '{}' src/a.ts biome.json)
+same "a biome.json: the repo's biome, no advisory" "$(js_lines "$r")" "biome${T}npx --no-install biome check {FILES}"
+
 echo "$cases cases, $failed failed"
 [ "$failed" -eq 0 ]
