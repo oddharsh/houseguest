@@ -174,7 +174,16 @@ rust_tool() {
     tc=$(echo "$line" | grep -o -E '^cargo \+[A-Za-z0-9._-]+' | sed 's/^cargo +//')
     [ -z "$tc" ] && tc=$(job_toolchain "$job")
     # CI's own flags, minus GitHub expressions and +toolchain (handled below).
-    cmd=$(echo "$line" | sed -E 's/^cargo \+[A-Za-z0-9._-]+ /cargo /; s/[^[:space:]]*\$\{\{[^}]*\}\}[^[:space:]]*//g; s/[[:space:]]+/ /g; s/ $//')
+    # The cargo invocation alone: bash -c reports a pipeline's last command, so `| sed` would pass.
+    cmd=$(echo "$line" | sed -E 's/^cargo \+[A-Za-z0-9._-]+ /cargo /; s/[[:space:]]*([0-9]?>|[|;&]).*$//; s/[^[:space:]]*\$\{\{[^}]*\}\}[^[:space:]]*//g; s/[[:space:]]+/ /g; s/ $//')
+    # A CI job may run fmt in write mode and diff the tree afterward; housecheck needs it to fail.
+    if [ "$sub" = fmt ]; then
+      case " $cmd " in
+        *" --check "*) ;;
+        *" -- "*) cmd="$cmd --check" ;;
+        *) cmd="$cmd -- --check" ;;
+      esac
+    fi
     src="from CI: $(echo "$line" | cut -c1-120)"
   fi
   if has '(^|/)rust-toolchain(\.toml)?$'; then

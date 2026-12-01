@@ -84,8 +84,8 @@ r=$(rustrepo commented-cargo 'jobs:
           # Run cargo fmt in background with prefixed output. RUSTUP_TOOLCHAIN
           echo "[rustfmt] Running cargo fmt --all..."
           cargo fmt --all -- --check 2>&1 | sed "s/^/[rustfmt] /"')
-same "a commented and an echoed cargo fmt above the real one: the real one" "$(rustfmt_cmd "$r")" \
-'cargo fmt --all -- --check 2>&1 | sed "s/^/[rustfmt] /"'
+same "a commented and an echoed cargo fmt above the real one: the real one, without its pipe" "$(rustfmt_cmd "$r")" \
+'cargo fmt --all -- --check'
 
 r=$(rustrepo plain-cargo 'jobs:
   format:
@@ -93,6 +93,38 @@ r=$(rustrepo plain-cargo 'jobs:
     steps:
       - run: cargo fmt --all -- --check')
 same "a run: line holding cargo fmt: that command" "$(rustfmt_cmd "$r")" "cargo fmt --all -- --check"
+
+# oven-sh/bun's job runs `cargo fmt --all` (it diffs the tree afterward) and pipes it into sed, so
+# run as-is it would rewrite files and report sed's exit status. housecheck needs the check form.
+r=$(rustrepo write-mode 'jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - run: cargo fmt --all 2>&1 | sed "s/^/[rustfmt] /"')
+same "cargo fmt without --check, piped: --check added, pipe dropped" "$(rustfmt_cmd "$r")" "cargo fmt --all -- --check"
+
+r=$(rustrepo write-mode-args 'jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - run: cargo fmt --all -- --config imports_granularity=Crate && git diff --exit-code')
+same "cargo fmt with rustfmt args after --: --check joins them, the && tail dropped" "$(rustfmt_cmd "$r")" \
+"cargo fmt --all -- --config imports_granularity=Crate --check"
+
+r=$(rustrepo check-flag 'jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - run: cargo fmt --check')
+same "cargo fmt --check: unchanged" "$(rustfmt_cmd "$r")" "cargo fmt --check"
+
+clippy_cmd() { (cd "$1" && RUSTUP_TOOLCHAIN=stable bash "$S/house.sh" --machine --files src/a.rs) | grep -E '^clippy	' | cut -f2; }
+r=$(rustrepo clippy-piped 'jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - run: cargo clippy --all-targets -- -D warnings 2>&1 | tee clippy.log')
+same "cargo clippy piped into tee: the pipe dropped" "$(clippy_cmd "$r")" "cargo clippy --all-targets -- -D warnings"
 
 toolchain_note() { (cd "$1" && RUSTUP_TOOLCHAIN=stable bash "$S/house.sh" --machine --files src/a.rs) | grep -E '^TOOLCHAINNOTE	rustfmt:' | grep -o -E 'CI uses [A-Za-z0-9.-]+'; }
 r=$(rustrepo commented-rustup 'jobs:
