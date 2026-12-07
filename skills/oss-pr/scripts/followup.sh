@@ -187,7 +187,7 @@ if [ -z "$(echo "$rows" | sed '/^$/d')" ]; then
   exit 0
 fi
 echo "Waiting on your reply (longest wait last):"
-echo "$rows" | sed '/^$/d' | sort -t$'\t' -k1,1n | while IFS=$'\t' read -r age head detail; do
+echo "$rows" | sed '/^$/d' | sort -t$'\t' -k1,1n | while IFS=$'\t' read -r _ head detail; do
   printf -- '- %s\n    %s\n' "$head" "$detail"
 done
 if echo "$rows" | grep -q -F '[change'; then

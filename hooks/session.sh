@@ -4,7 +4,7 @@
 
 input=$(cat)
 cwd=$(printf '%s' "$input" | jq -r '.cwd // empty')
-[ -n "$cwd" ] && cd "$cwd" 2>/dev/null
+[ -n "$cwd" ] && { cd "$cwd" 2>/dev/null || true; }
 dir=$(git rev-parse --absolute-git-dir 2>/dev/null) || exit 0
 branch=$(git branch --show-current)
 [ -n "$branch" ] && [ -d "$dir/houseguest/$branch" ] || exit 0

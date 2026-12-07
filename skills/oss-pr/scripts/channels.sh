@@ -168,6 +168,7 @@ if [ -z "$prod_sha" ] && [ -z "$prod" ]; then
   for tg in $(api "repos/$repo/tags?per_page=100" --jq '.[].name' | jq -R -r -s --arg p "${pkg:+$pkg@}" "$JQV"'split("\n") | map(select(length > 0)
         | select(ltrimstr($p) | test("^v?[0-9]+(\\.[0-9]+)+$"))) | sort_by(ltrimstr($p) | base) | reverse | .[:8][]'); do
     s=$(sha_of "$tg"); d=$(api "repos/$repo/commits/$s" --jq .commit.committer.date)
+    # shellcheck disable=SC2071  # ISO 8601 dates sort as strings
     [ -n "$s" ] && [[ "$d" < "$T" ]] && { prod_sha="$s"; prod_label="$tg (highest version tag)"; prod_ver="${tg##*@}"; prod_ver="${prod_ver#v}"; break; }
   done
 fi

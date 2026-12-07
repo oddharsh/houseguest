@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Helpers sourced by the oss-pr scripts. Works in bash 3.2 (macOS's /bin/bash).
 
 # pmap N CMD [ARGS...]: run `CMD ARGS... <line>` for each stdin line, N at a time,

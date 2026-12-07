@@ -190,8 +190,10 @@ review_one() {  # review_one <case dir>
   fi
 }
 
+# shellcheck disable=SC2089  # a JSON schema, never run as a command
 FINDINGS_SCHEMA='{"type":"object","required":["important"],"properties":{
   "important":{"type":"array","items":{"type":"string"}}}}'
+# shellcheck disable=SC2089  # a JSON schema, never run as a command
 CHECK_SCHEMA='{"type":"object","required":["verdict","evidence"],"properties":{
   "verdict":{"enum":["CONFIRMED","REFUTED","PRE-EXISTING","UNSURE"]},"evidence":{"type":"string"}}}'
 
@@ -237,6 +239,7 @@ This check runs offline, on a PR from the past. You can read files and run read-
   echo "verify: $(basename "$dir") ($(jq '[.checks[] | select(.verdict == "REFUTED")] | length' "$dir/checks.json") refuted of $(jq '.checks | length' "$dir/checks.json"))"
 }
 
+# shellcheck disable=SC2089  # a JSON schema, never run as a command
 JUDGE_SCHEMA='{"type":"object","required":["findings","verdict"],"properties":{
   "findings":{"type":"array","items":{"type":"object","required":["summary","class"],"properties":{
     "summary":{"type":"string"},"class":{"enum":["blocking","nit"]}}}},
@@ -279,7 +282,9 @@ prompts() {  # judge-prompt.md for every reviewed case, whoever runs the judge
 
 each() {  # each <fn>: run fn over every case dir, $jobs at a time
   local fn="$1" d
-  export -f key review_one verify_one judge_one judge_prompt; export out model plugin here JUDGE_SCHEMA FINDINGS_SCHEMA CHECK_SCHEMA
+  export -f key review_one verify_one judge_one judge_prompt
+  # shellcheck disable=SC2090  # JSON schemas, exported as data for the subshells
+  export out model plugin here JUDGE_SCHEMA FINDINGS_SCHEMA CHECK_SCHEMA
   for d in "$out"/*/; do [ -f "$d/prompt.md" ] && echo "${d%/}"; done \
     | xargs -P "$jobs" -I{} bash -c "$fn \"\$1\"" _ {}
 }
