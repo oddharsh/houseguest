@@ -1,0 +1,39 @@
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # gate.sh skips its housecheck cases when ruff or oxlint is missing; CI installs both
+      # and fails on any SKIP line, so a broken install can't pass as green.
+      - run: uv tool install ruff@0.17.6
+      - run: npm install --global oxlint@1.96.0
+      - name: Run every test file
+        shell: bash
+        run: |
+          status=0
+          for test in tests/*.sh; do
+            echo "::group::$test"
+            bash "$test" 2>&1 | tee "$RUNNER_TEMP/out" || status=1
+            echo "::endgroup::"
+            if grep -q '^SKIP' "$RUNNER_TEMP/out"; then
+              echo "::error file=$test::skipped cases in CI"
+              status=1
+            fi
+          done
+          exit "$status"
