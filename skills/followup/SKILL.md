@@ -39,7 +39,7 @@ When the user asks how their contributions are doing, or what they cost:
 bash "<skill-dir>/../oss-pr/scripts/outcomes.sh"
 ```
 
-It lists each job the meter hook logged, one row per repo and branch: the PR opened from that branch, how it ended, the days it took, how many reviews asked for changes, and the phase runs, review rounds, and tokens spent. LANDED means the maintainers closed the PR after committing it by hand. Its last line is output tokens per merged PR. The meter files a run under the ledger its launch prompt names, and the blind phases get no ledger, so a job's tokens are a floor when one session ran several jobs.
+It lists each job the meter hook logged, one row per repo and branch: the PR opened from that branch, how it ended, the days it took, how many reviews asked for changes, and the phase runs, review rounds, and tokens spent. LANDED means the maintainers closed the PR after committing it by hand. A second table counts how jobs ended per repo and houseguest version: judge a change to houseguest against earlier jobs on the same repo, since merge rates differ more between repos than between versions. Its last line is output tokens per merged PR. The meter files a run under the ledger its launch prompt names, and the blind phases get no ledger, so a job's tokens are a floor when one session ran several jobs.
 
 When the user asks how they're doing rather than how their PRs are, that's the `houseguest:practice` skill: it reads the same ledgers for their own judgment across jobs.
 

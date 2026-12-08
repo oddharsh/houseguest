@@ -10,6 +10,11 @@
 # is output tokens per merged PR across every job listed, the number a prompt or phase change
 # should move.
 #
+# A second table counts how jobs ended per repo and houseguest version, so a change to houseguest
+# can be judged against earlier jobs on the same repo. A job's version is the one its latest run
+# logged, the run nearest the PR going up. Runs from before meter.sh logged a version, or measured
+# by hand, say "unrecorded".
+#
 # LANDED is a PR the maintainers closed after committing it by hand: a commit in their repo,
 # authored by you, cites the PR. On driceroland/Search that was 59 of 82 closed PRs, beside 12
 # merged with the button (2026-11-10), so GitHub's own state misses 5 of every 6 that got in.
@@ -29,7 +34,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --json) json=1; shift ;;
     --log) log="$2"; shift 2 ;;
-    -h|--help) sed -n '2,23p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,29p' "$0"; exit 0 ;;
     *) echo "outcomes.sh: unknown argument $1" >&2; exit 2 ;;
   esac
 done
@@ -50,6 +55,7 @@ jobs=$(jq -s -c '
   | map(if .ledger == null and ($named[.session] | length) == 1 then . + $named[.session][0] else . end)
   | group_by([.remote // .cwd, .branch]) | map({
       remote: .[0].remote, cwd: .[0].cwd, branch: .[0].branch, first: (map(.start) | min),
+      version: (sort_by(.start) | map(.version // empty) | last),
       runs: length, rounds: (map(select(.phase == "review")) | length),
       seconds: (map((.end | at) - (.start | at)) | add),
       out: (map(.tokens[] | .out) | add // 0),
@@ -100,22 +106,28 @@ while IFS= read -r job; do
     fi
   fi
   rows+=$(jq -c --arg repo "$repo" --argjson pr "$pr" \
-    '{repo: (if $repo == "" then null else $repo end), branch, cwd, pr: $pr, runs, rounds, seconds, out, in, cache_read}' <<<"$job")$'\n'
+    '{repo: (if $repo == "" then null else $repo end), branch, cwd, first, version, pr: $pr, runs, rounds, seconds, out, in, cache_read}' <<<"$job")$'\n'
 done <<EOF
 $jobs
 EOF
 
-K='def k: if . >= 1000000 then "\(. / 100000 | round / 10)M" elif . >= 1000 then "\(. / 1000 | round)k" else tostring end;'
+K='def k: if . >= 1000000 then "\(. / 100000 | round / 10)M" elif . >= 1000 then "\(. / 1000 | round)k" else tostring end;
+   def repo_name: .repo // "(\(.cwd | split("/") | .[-1]))"; def n(s): [.[] | select(.pr.state == s)] | length;'
 if [ -n "$json" ]; then
   printf '%s' "$rows"
 else
   printf '%s' "$rows" | jq -r -s "$K"'
     (["REPO", "BRANCH", "PR", "STATE", "DAYS", "CHANGES", "RUNS", "ROUNDS", "OUT", "IN", "CACHED"],
-     (.[] | [.repo // "(\(.cwd | split("/") | .[-1]))", .branch // "-", (.pr.number // "-"), .pr.state, (.pr.days // "-"),
+     (.[] | [repo_name, .branch // "-", (.pr.number // "-"), .pr.state, (.pr.days // "-"),
        (.pr.changes_requested // "-"), .runs, .rounds, (.out | k), (.in | k), (.cache_read | k)])) | @tsv' | column -t -s "$(printf '\t')"
   echo
+  printf '%s' "$rows" | jq -r -s "$K"'
+    group_by([repo_name, .version]) | sort_by([(.[0] | repo_name), (map(.first) | min)])
+    | (["REPO", "HOUSEGUEST", "JOBS", "MERGED", "CLOSED", "OPEN", "NO PR"],
+       (.[] | [(.[0] | repo_name), .[0].version // "unrecorded", length, n("MERGED") + n("LANDED"), n("CLOSED"), n("OPEN"),
+         ([.[] | select(.pr.number == null)] | length)])) | @tsv' | column -t -s "$(printf '\t')"
+  echo
   printf '%s' "$rows" | jq -r -s --argjson own "$own" "$K"'
-    def n(s): [.[] | select(.pr.state == s)] | length;
     (n("MERGED") + n("LANDED")) as $merged
     | "\(length) jobs: \($merged) merged (\(n("LANDED")) landed by hand), \(n("CLOSED")) closed unmerged, \(n("OPEN")) open, \([.[] | select(.pr.number == null)] | length) with no PR.",
       (if $merged > 0 then "Output tokens per merged PR: \((map(.out) | add) / $merged | round | k) (every job'"'"'s output tokens over \($merged) merged)."
