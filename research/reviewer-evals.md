@@ -159,7 +159,7 @@ Every review, check, and grade is in `evals/results/2026-11-09-fundamentals/`.
 ## What to try next
 
 - **Calibrate "blocking."** Blind, the reviewer holds 7 of 11 clean PRs, and the check refuted none of the 10 findings behind those holds. Most are "fix before you send" (a changelog placeholder, a branch target, a repro that won't run), which a guest should hear. Separating that from "blocks the merge" is a reporting question as much as a noise one.
-- **Give the check something to refute.** A set of reviews with known-false findings (the 2026-10-26 ripgrep#3557 "unmerged PRs" claim is one) would test whether the check catches them.
+- **Give the check something to refute.** A set of reviews with known-false findings (the 2026-10-26 ripgrep#3557 "unmerged PRs" claim is one) would test whether the check catches them. Done in `finding-check-evals.md` (2026-12-07): 12 findings of known truth, 3 runs each.
 - **Give it the ledger.** The real flow hands the reviewer recon's notes, including issue threads and earlier rejected attempts. A recall set that includes thread-only reasons would test that path.
 - **Run each case 3 times.** One run per PR can't separate a real change from sampling noise, and the 2026-10-31 to 2026-11-09 gap is exactly that size.
 
