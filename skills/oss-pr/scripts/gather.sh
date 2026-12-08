@@ -308,6 +308,7 @@ s_openprs() {
   IFS='|'; for q in $qs; do unset IFS
     cursor="null"
     for page in $(seq 1 20); do  # GitHub search stops at 1,000 results
+      # shellcheck disable=SC2046  # splits on purpose: the cursor is 0 or 2 arguments
       res=$(ghf "open PR search, page $page" gh api graphql -f query='query($q:String!,$c:String){search(query:$q,type:ISSUE,first:50,after:$c){pageInfo{hasNextPage endCursor} nodes{... on PullRequest{number title url state createdAt mergedAt closedAt author{login} files(first:100){nodes{path}}}}}}' -f q="$q" $( [ "$cursor" != "null" ] && echo -f c="$cursor" )) \
         || { stop="page $page of \"$q\""; break; }
       allopen=$(jq -s '.[0] + [.[1].data.search.nodes[] | select(.number != null)]' <(echo "$allopen") <(echo "$res"))

@@ -195,9 +195,8 @@ for f in $changed; do
   [ -f "$f" ] || continue
   s=$(csyn "$f"); [ -z "$s" ] && continue
   a=$(added "$f"); [ -z "$a" ] && continue
-  esc=$(printf '%s' "$s" | sed 's#/#\\/#g')
   full_new=$(echo "$a" | cut -f2- | grep -c -E "^[[:space:]]*$s")
-  trail_new=$(echo "$a" | cut -f2- | grep -v -E "^[[:space:]]*$s" | grep -c -E "[^:\"'][[:space:]]+$s[[:space:]]")
+  trail_new=$(echo "$a" | cut -f2- | grep -v -E "^[[:space:]]*$s" | grep -c -E "[^:\"'][[:space:]]+${s}[[:space:]]")
   code_new=$(echo "$a" | cut -f2- | grep -v -E "^[[:space:]]*($s|$)" | wc -l | tr -d ' ')
   echo "$a" | while IFS=$'\t' read -r ln text; do
     body=$(printf '%s\n' "$text" | awk -v s="$s" '{ sub(/^[[:space:]]*/, ""); while (index($0, s) == 1) $0 = substr($0, length(s) + 1); sub(/^!?[[:space:]]*/, ""); print }')
@@ -218,7 +217,7 @@ for f in $changed; do
   if git show "$mb:$f" >/dev/null 2>&1; then
     old=$(git show "$mb:$f")
     full_old=$(echo "$old" | grep -c -E "^[[:space:]]*$s")
-    trail_old=$(echo "$old" | grep -v -E "^[[:space:]]*$s" | grep -c -E "[^:\"'][[:space:]]+$s[[:space:]]")
+    trail_old=$(echo "$old" | grep -v -E "^[[:space:]]*$s" | grep -c -E "[^:\"'][[:space:]]+${s}[[:space:]]")
     code_old=$(echo "$old" | grep -v -E "^[[:space:]]*($s|$)" | wc -l | tr -d ' ')
     if [ "$trail_new" -gt 0 ] && [ $((full_old)) -ge 10 ] && [ $((trail_old * 10)) -lt "$full_old" ]; then
       emit FLAG C2 "$f" "$trail_new trailing comment(s) added; this file puts comments on their own line ($full_old own-line vs $trail_old trailing)"
@@ -253,7 +252,7 @@ for f in $changed; do
   fi
   echo "$a" | cut -f2- | grep -o -E '(^|[^A-Za-z0-9_.])(const|let|var|static|pub const|final)?[[:space:]]*[A-Z][A-Z0-9_]{3,}[[:space:]]*(:[^=]+)?=[^=>]' \
     | grep -o -E '[A-Z][A-Z0-9_]{3,}' | sort -u | while IFS= read -r name; do
-      where=$(git grep -l -w -E "(const|let|var|static|final|pub const|def)?[[:space:]]*$name[[:space:]]*(:[^=]*)?=" "$mb" -- . 2>/dev/null | sed "s#^$mb:##" | grep -v -x -F "$f" | head -2 | tr '\n' ' ')
+      where=$(git grep -l -w -E "(const|let|var|static|final|pub const|def)?[[:space:]]*${name}[[:space:]]*(:[^=]*)?=" "$mb" -- . 2>/dev/null | sed "s#^$mb:##" | grep -v -x -F "$f" | head -2 | tr '\n' ' ')
       [ -n "$where" ] && echo "S2	\`$name\` is already defined in $where; import it instead of redefining"
     done > "$tmp/s2"
   while IFS=$'\t' read -r code msg; do [ -n "$code" ] && emit FLAG "$code" "$f" "$msg"; done < "$tmp/s2"
@@ -366,7 +365,7 @@ fi
 size=$(git diff --numstat "$mb" HEAD | awk -F'\t' '$1 != "-"' | grep -v -E "$GEN_RE" | awk -F'\t' '{l += $1 + $2; f++} END {print l+0, f+0}')
 lines=${size% *}; nfiles=${size#* }
 if [ -s "$stats" ] && [ "$(jq -r '.n // 0' "$stats")" -gt 0 ]; then
-  read -r med p75 fp75 n <<< "$(jq -r '"\(.med) \(.p75) \(.fp75) \(.n)"' "$stats")"
+  read -r med p75 n <<< "$(jq -r '"\(.med) \(.p75) \(.n)"' "$stats")"
   if [ "$lines" -gt "$p75" ]; then
     emit FLAG Z1 "(diff)" "$lines changed lines in $nfiles files; 75% of the last $n PRs merged here changed $p75 lines or fewer (median $med). Split it, or cut what the issue didn't ask for (lean.md)"
   else emit OK Z1 "" "$lines changed lines in $nfiles files (median merged PR here: $med)"; fi

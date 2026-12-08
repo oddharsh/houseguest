@@ -98,7 +98,7 @@ p_proof() {
   # The proof is about the code, so a commit with the same tree (a reworded message, a squash) keeps it.
   local sha tree; sha=$(line proof.md 'SHA:')
   tree=$(git rev-parse -q --verify "$sha^{tree}" 2>/dev/null)
-  [ -n "$tree" ] && [ "$tree" = "$(git rev-parse HEAD^{tree})" ] && return 0
+  [ -n "$tree" ] && [ "$tree" = "$(git rev-parse "HEAD^{tree}")" ] && return 0
   why="proof.md is for ${sha:-no sha}, whose tree isn't HEAD's ($head); rerun the proof on the current commit"; return 1
 }
 p_copy() {

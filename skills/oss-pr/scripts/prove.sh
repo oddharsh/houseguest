@@ -157,6 +157,7 @@ done
 
 # Coverage: revert one hunk of the fix at a time and see whether the test notices.
 cov_dir="$ledger/logs/hunks"; rm -rf "$cov_dir"; mkdir -p "$cov_dir"
+# shellcheck disable=SC2046  # one argument per changed path; a path with a space splits here
 git diff -U0 --no-color "$cov_from" HEAD -- $(echo "$cov_files" | tr '\n' ' ') | awk -v d="$cov_dir" '
   /^diff --git /{ hdr=$0 "\n"; inh=0; next }
   /^@@ /{ n++; f=sprintf("%s/%03d.patch", d, n); printf "%s", hdr > f; print > f; inh=1; next }
@@ -193,7 +194,7 @@ for p in "$cov_dir"/*.patch; do
 - $file:$line not caught by your test, but the wider suite fails without it (logs/hunk-$(basename "$p" .patch)-suite.log)"
   elif [ -f "$ack" ] && grep -q -F "$file:$line" "$ack"; then
     cov_acked=$((cov_acked + 1)); cov_lines="$cov_lines
-- $file:$line not caught by the test; acknowledged: $(grep -m1 -F "$file:$line" "$ack" | sed "s|.*$file:$line[[:space:]]*||" | cut -c1-160)"
+- $file:$line not caught by the test; acknowledged: $(grep -m1 -F "$file:$line" "$ack" | sed "s|.*$file:${line}[[:space:]]*||" | cut -c1-160)"
   else
     cov_lines="$cov_lines
 - UNCOVERED $file:$line: reverting this hunk alone leaves $( [ -n "$src_h" ] && echo "the test and the whole suite green, so it may change nothing: delete it unless a new test shows otherwise" || echo "the test green") ($( { sed -n '/^@@ /,$p' "$p" | grep -E '^\+' ; sed -n '/^@@ /,$p' "$p" | grep -E '^-'; } | sed -E 's/^[-+][[:space:]]*//' | grep -v '^$' | head -1 | cut -c1-80))"
@@ -256,7 +257,7 @@ tail_of() { echo '```'; tail -n 25 "$1"; echo '```'; }
   tail_of "$ledger/logs/green-1.log"
 } >"$ledger/proof.md"
 bash "$(dirname "$0")/receipt.sh" seal "$ledger/proof.md"
-printf '%s\t%s\t%s\n' "$(git rev-parse HEAD^{tree})" "$status" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$ledger/proof-attempts.log"
+printf '%s\t%s\t%s\n' "$(git rev-parse "HEAD^{tree}")" "$status" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$ledger/proof-attempts.log"
 
 echo "$status: wrote $ledger/proof.md"
 [ "$status" = "PASS" ]

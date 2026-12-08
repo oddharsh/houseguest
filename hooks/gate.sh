@@ -55,7 +55,7 @@ fi
 skip_re='^[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*HOUSEGUEST_SKIP=1[[:space:]]'
 [[ $cmd =~ $skip_re ]] && exit 0
 
-[ -n "$cwd" ] && cd "$cwd" 2>/dev/null
+[ -n "$cwd" ] && { cd "$cwd" 2>/dev/null || true; }
 git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 
 # Your own repos need no skip flag. Every repo the command names (-R, --repo, or a gh api path)

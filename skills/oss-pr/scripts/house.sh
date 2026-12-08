@@ -346,6 +346,7 @@ grep -q -i -E 'signed-off-by|DCO' CONTRIBUTING* .github/*.md 2>/dev/null && echo
 echo
 echo "### Changelog conventions"
 if [ -d .changeset ]; then
+  # shellcheck disable=SC2010  # changeset files are generated slugs with no spaces
   med=$(for f in $(ls .changeset/*.md 2>/dev/null | grep -v README); do sed '1,/^---$/d' "$f" | sed '1,/^---$/d' | wc -c; done | sort -n | awk '{a[NR]=$1} END {if (NR) print a[int((NR+1)/2)]}')
   echo "- changesets: add one under \`.changeset/\`${med:+ (median body of pending changesets: $med chars)}"
 fi
