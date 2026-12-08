@@ -21,9 +21,32 @@ A sweep prompt that works names 4 things:
 
 The check matters most. "Optimize X" has no finish line, while "make X 10x faster, measured by `<bench>`" gives the agent a number to climb toward and a point to stop. An agent can grade its own sweep against a check, so leave it running unattended. When the check is a number, the sweep is a hillclimb: run it step by step per `proof.md`, "Hillclimbing."
 
+## The codemod stage
+
+Before the agent rewrites anything, try to write the pattern as a codemod: a structural rule a tool runs the same way every time. Will Larson's order for a migration applies ([Migrations](https://lethain.com/migrations/), 2018): a script sweeps the easy cases, then the long tail gets done by hand. Here the agent works that tail. The rule gives the sweep 3 things a prompt can't:
+
+- **A census.** The rule's match count on the base is the number of instances. Two agents can flag different lines; a rule flags the same ones every run.
+- **A finish line.** Rerun the rule on HEAD and it lists what's left. Inside the diff, that list is empty, or each remaining match is named with why it stays.
+- **Something to hand back.** The user gets a 15-line rule they can rerun after a rebase or on the next repo, beside the prompt.
+
+Run it in this order:
+
+1. **Pick the tool** by the laziness ladder (`lean.md`). The repo's own fixer comes first: a Ruff or Clippy rule with a fix, `gofmt -r`, an oxlint or eslint autofix, a codemod script the repo ships. Next comes ast-grep, run pinned without installing: `uvx --from ast-grep-cli==0.51.3 ast-grep`. A literal fact needs only `rg -F`. Never add a codemod tool or rule file to someone else's repo.
+2. **Write the rule** to `$LEDGER/codemods/<sweep name>.yml`. Give it a `fix:` only when every match takes the same rewrite; otherwise the rule only finds, and the agent rewrites each match.
+3. **Count on the base,** then check the rule against the text form (`rg` for the same calls). Each one misses things the other catches, and reading the difference shows whether the rule means what the prompt means. Read the odd matches, not only the first few.
+4. **Rewrite inside the fence.** In someone else's repo, apply the rule only to matches on lines the diff already changes, and list the rest as `Outside`. In a repo the user owns, the scope the user named is the fence.
+5. **Hand the long tail to the agent:** instances the rule can't express, and matches the rule caught that should stay. Each one gets a reason in the record.
+6. **Rerun on HEAD** and record both counts.
+
+Some patterns live only in meaning: an implicit state machine, or awaits whose independence takes data flow to prove. Their entries say `Codemod: none`, and the prompt is the matcher. A rule that finds candidates still earns its place there, run find-only for the census, with the agent judging each match.
+
+In a repo the user owns, the rule can also stop the bleeding: run it as a lint in CI, so new code can't add the pattern back. That lint is its own PR. Elsewhere, mention it only after a maintainer asks for the sweep.
+
+Measured on black at `1190eeb` (2026-12-07), for the constant-work entry: the ast-grep rule in that entry found 24 regex literals built inside functions under `src/`. `rg` for the same calls found 22. It missed 4, a multi-line string and 3 single-quoted ones, and it included 2 module-level compiles that are already hoisted. A control rule with the wrong constraint found 3, so the count can move. CPython 3.13 caches the last 512 patterns, so each hoist saves a cache lookup: 232 ns per inline `re.match` against 110 ns precompiled, on an M-series Mac. The census says where to look. Whether 24 hoists ship is still the check's call.
+
 ## The catalog
 
-Each entry gives the trigger phase 3 watches for, then the prompt with the parts to fill in, then the check.
+Each entry gives the trigger phase 3 watches for, then the prompt with the parts to fill in, then the codemod, then the check.
 
 Each heading is also a handle. "Run the whole-rows sweep on `src/db`" is a complete prompt: find the entry, fill in the scope, and use its check. Konstantopoulos's prompts work the same way, packing a style guide into "using TigerStyle." The user's own prompts depend on these names, so an entry keeps its name once it's in the catalog.
 
@@ -31,48 +54,67 @@ Each heading is also a handle. "Run the whole-rows sweep on `src/db`" is a compl
 
 - **Trigger:** two or more booleans or optionals that change together, or code that checks one flag before trusting another field.
 - **Prompt:** "Find every implicit state machine in `<scope>`: flags and optional fields that change together. Encode the legal states as one sum type so the illegal combinations stop compiling, and match every variant without a catch-all."
+- **Codemod:** none. Which fields change together shows only across the functions that write them.
 - **Check:** a type test that fails to compile on the base for an illegal state (`proof.md`, "Type tests"), and an exhaustive match the compiler enforces.
 
 ### Whole rows for a few fields
 
 - **Trigger:** a query, ORM call, or API fetch that loads a whole row, document, or object, then reads 1 or 2 fields of it.
 - **Prompt:** "Find every place in `<scope>` that loads a whole row from the database just to read a couple of fields, and select only the fields it uses."
+- **Codemod:** find-only, on the repo's whole-row form (`SELECT *`, an ORM `get` with no field list, a fetch of the full object). Which fields each caller reads takes the agent.
 - **Check:** the query log or the selected column list on base and HEAD, plus the existing tests for each caller.
 
 ### Sequential awaits that don't depend on each other
 
 - **Trigger:** 2 or more awaits in a row where no later call uses an earlier result.
 - **Prompt:** "Find every run of sequential awaits in `<scope>` whose calls don't depend on each other, and run them concurrently (`Promise.all`, `tokio::join!`, `asyncio.gather`, `errgroup`)."
+- **Codemod:** find-only, on 2 `await` statements in a row in one block (ast-grep's `follows`). Whether the second uses the first takes the agent.
 - **Check:** timing on base and HEAD per `proof.md`, "Performance". Read each call's error and ordering behavior first: concurrent calls fail together, can hit a rate limit together, and can finish out of order.
 
 ### Constant work rebuilt on every call
 
 - **Trigger:** a regex, formatter, collator, or lookup table built from constant input inside a function or loop.
 - **Prompt:** "Find every regex, formatter, or lookup table in `<scope>` built from a constant inside a function or loop, and build it once at module scope."
+- **Codemod:** find-only, since the hoisted name and its place take judgment. The Python rule measured above:
+
+  ```yaml
+  id: regex-literal-per-call
+  language: python
+  rule:
+    pattern: re.$FN($PAT $$$REST)
+    inside: { kind: function_definition, stopBy: end }
+  constraints:
+    FN: { regex: ^(compile|match|search|fullmatch|sub|split|findall|finditer)$ }
+    PAT: { kind: string }
+  ```
 - **Check:** the repo's benchmark on the path. `lean.md` asks for a number, so a hoist with no measurable change doesn't ship on its own merits.
 
 ### Unbounded loops, queues, and retries
 
 - **Trigger:** a loop over external data, a retry, a queue, or recursion with no fixed limit.
 - **Prompt:** "Find every loop over external data, retry, queue, and recursion in `<scope>`. State each one's maximum, and make passing it an error."
+- **Codemod:** find-only, on `while True`, `loop {}`, `for {}`, and retry helpers called without a limit argument. Whether a loop already has a bound in its body takes the agent.
 - **Check:** a test that feeds one input past the limit and asserts the exact error. From TigerStyle's "put a limit on everything" (`defaults.md`, "Error handling").
 
 ### One fact stated in many places
 
 - **Trigger:** the change edits a number, default, version, or limit that docs, tests, or UI copy repeat.
 - **Prompt:** "Find every place in `<scope>` that states `<the fact>`. Check each against `<the source of truth>`, fix the stale ones, and derive the copy from the source wherever the code can."
+- **Codemod:** `rg -F '<the old value>'` is the census, and `rg -F` again on HEAD is the check.
 - **Check:** a grep for the old value on HEAD that returns only the lines meant to keep it, with each one named.
 
 ### Differential gap-closing
 
 - **Trigger:** a port, rewrite, or speedup.
 - **Prompt:** "Differentially test `<new>` against `<old or reference>` over seeded, generated inputs, and close every gap."
+- **Codemod:** none. The differential run finds the gaps.
 - **Check:** the differential run itself (`proof.md`, "Differential runs"), with the input count and seed.
 
 ### Callers that drop a check's required flag
 
 - **Trigger:** the change adds a flag or mode to a check, differential, or recorder that some comparisons need, or a check reports every input as different at once.
 - **Prompt:** "Find every place in `<scope>` that runs or teaches `<the check>`: scripts, CI, docs, code comments, controls. Sort each by whether its inputs differ in `<the dimension the flag handles>`. Every caller in that group passes `<the flag>`; callers whose inputs share it don't need it. Then make the check record the flag and that dimension, and refuse a comparison that needs the flag and lacks it."
+- **Codemod:** find-only, `rg` for the check's name across scripts, CI, and docs. Sorting callers by their inputs takes the agent.
 - **Check:** a test that runs the check on inputs that differ without the flag and asserts the refusal, plus a planted control that removes the refusal and is caught. On aadhar.sh (2026-11-28), `check-minify-diff.ts record` without `--classes` read a minifier pick as 80 of 80 pages changed, since the build mints class names from the shipped scripts. With the flag it read 4 of 80, none from the pick, and gotcha 123 now refuses the plain comparison.
 
 ## Recording
@@ -83,6 +125,8 @@ Phase 3 appends one entry to `$LEDGER/sweeps.md` per sweep it runs:
 - Sweep: <catalog name, or NEW: a short name>
   Trigger: <what showed up, path:line>
   Prompt: <the prompt as run, with the scope and the check filled in>
+  Codemod: <tool and version, and $LEDGER/codemods/<name>.yml; or none, and why>
+  Matches: <n> on the base, <n> on HEAD (each left on HEAD: path:line, why it stays)
   Inside the diff: <n> rewritten (path:line, ...)
   Outside: <n> listed (path:line, ...)
   Check: <command> -> <result>
@@ -92,4 +136,4 @@ When a change shows a bug class the catalog doesn't name, run it anyway and mark
 
 ## Handing them back
 
-When the job ends, whether it's posted, stopped, or parked, show the user each entry in `sweeps.md` as a prompt they can paste. Give the filled-in prompt, what it found, and the check that proved it. Then name the entries marked `NEW`, and offer to add each one to this catalog with its trigger and check. The user gets the reusable prompt, and the next job gets the trigger.
+When the job ends, whether it's posted, stopped, or parked, show the user each entry in `sweeps.md` as a prompt they can paste. Give the filled-in prompt, its codemod rule when there is one, what it found, and the check that proved it. Then name the entries marked `NEW`, and offer to add each one to this catalog with its trigger, codemod, and check. The user gets the reusable prompt, and the next job gets the trigger.

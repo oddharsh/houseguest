@@ -61,7 +61,7 @@ The default window is the last 7 days. Widen it until it holds at least 5 fixes,
    - **From scratch:** the architecture decision or feature change that makes the class impossible, such as a type, a parser, a narrower interface, or a different owner for a fact.
    - **Today:** the cheapest step that stops new instances, in the codebase as it is (a lint rule, a type, a shared helper, a test). Stop the bleeding before planning the rewrite.
    - **Check:** the oracle that shows the class is gone (`../oss-pr/references/proof.md`).
-   - **Sweep:** a catalog entry with its trigger, prompt, and check, or `NEW` with all three filled in.
+   - **Sweep:** a catalog entry with its trigger, prompt, codemod, and check, or `NEW` with all four filled in.
 4. **Gate each From-scratch answer** on the ambition gates: an oracle exists, the claim matches the evidence, and a reviewer can take it in. When one fails, say which, and keep only the Today step.
 
 Order clusters by how many fixes they explain. End with the one change you'd make first and the number that would show it worked.
