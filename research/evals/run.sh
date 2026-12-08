@@ -6,6 +6,8 @@
 #   run.sh verify <out-dir> [--model M] [--jobs N]
 #   run.sh judge  <out-dir> [--model M] [--jobs N]
 #   run.sh score  <out-dir>
+#   run.sh checkeval <out-dir> [findings.jsonl] [--model M] [--jobs N] [--runs N]
+#   run.sh checkeval-score <out-dir> [findings.jsonl]  rescore saved verdicts
 #   run.sh all    <out-dir> [--model M] [--jobs N]
 #   run.sh archive <out-dir> <dest-dir>         copy cases and scores, not clones
 #
@@ -33,6 +35,16 @@
 #   keeps a refuted finding from starting a round.
 # judge: a second model splits the review into findings, marks each blocking or
 #   nit, and for the recall set says whether one names the maintainer's reason.
+# checkeval: score agents/finding-check.md alone, on findings whose truth is
+#   known (findings.jsonl): true ones a maintainer or GitHub bore out, and false
+#   ones, real or planted, each aimed at one step of the check. Preps any case a
+#   finding needs from recall.jsonl or noise.jsonl, runs the same check verify
+#   runs, --runs times per finding, and scores whether each verdict decides the
+#   finding's fate right: a true finding must come back CONFIRMED to start a
+#   round, and a false or pre-existing one must not. Verdicts go in
+#   <out-dir>/checkeval/, outside every case directory; the truth stays in the
+#   corpus, which the checker never gets.
+#   On 2026-12-07 the CLI's default model returned a 404; pass --model.
 # score: recall (hits / recall cases) and noise (clean PRs with a blocking
 #   finding, and blocking findings per clean PR), as a table and scores.json.
 #
@@ -50,14 +62,16 @@ plugin=$(cd "$here/../.." && pwd)
 cmd="${1:?usage: run.sh <prep|review|verify|judge|score|all|archive> <out-dir> ...}"
 out="${2:?usage: run.sh $cmd <out-dir> ...}"
 shift 2
-model="" jobs=4 corpora=()
+model="" jobs=4 runs=1 corpora=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --model) model="$2"; shift 2 ;;
     --jobs) jobs="$2"; shift 2 ;;
+    --runs) runs="$2"; shift 2 ;;
     *) corpora+=("$1"); shift ;;
   esac
 done
+findings="${corpora[0]:-$here/findings.jsonl}"
 [ ${#corpora[@]} -eq 0 ] && corpora=("$here/recall.jsonl" "$here/noise.jsonl")
 mkdir -p "$out"; out=$(cd "$out" && pwd)
 
@@ -66,6 +80,10 @@ mkdir -p "$out"; out=$(cd "$out" && pwd)
 # hash, which goes in case.json so scores from different prompt versions don't
 # get mixed up.
 key() { echo "$out/keys/${1##*/}"; }  # key <case dir>: where its answer key lives
+case_dir() {  # case_dir <PR url>: where prep puts that PR
+  local repo; repo=$(sed -E 's#https://github.com/([^/]+/[^/]+)/pull/.*#\1#' <<<"$1")
+  echo "$out/$(tr / _ <<<"$repo")_${1##*/}"
+}
 system_prompt() {  # system_prompt <case dir>
   awk 'f >= 2; /^---$/ { f++ }' "$plugin/agents/maintainer-review.md" > "$1/system.md"
   git hash-object "$1/system.md" | cut -c1-12
@@ -76,7 +94,7 @@ prep_one() {  # prep_one <set> <json row>
   url=$(jq -r .url <<<"$row")
   repo=$(sed -E 's#https://github.com/([^/]+/[^/]+)/pull/.*#\1#' <<<"$url")
   n=${url##*/}
-  dir="$out/$(tr / _ <<<"$repo")_$n"
+  dir=$(case_dir "$url")
   local k; k=$(key "$dir")
   if [ -f "$dir/prompt.md" ]; then
     # A case prepped before the key moved out still has it beside the repo.
@@ -210,10 +228,25 @@ $(cat "$dir/review.md")
     --output-format json --no-session-persistence 2>/dev/null)
   jq -e '.structured_output.important' <<<"$list" >/dev/null 2>&1 \
     || { echo "verify: $(basename "$dir") couldn't list its findings" >&2; return; }
-  # Written here rather than at prep, so a cached prep still checks with the current prompt.
-  awk 'f >= 2; /^---$/ { f++ }' "$plugin/agents/finding-check.md" > "$dir/check-system.md"
+  check_system "$dir"
   while IFS= read -r finding; do
-    res=$(cd "$dir/repo" && claude -p "Check this finding from a review of a pull request to $repo.
+    res=$(check_one "$dir" "$repo" "$finding") \
+      || { echo "verify: $(basename "$dir") failed a check" >&2; return; }
+    checks=$(jq -c --argjson f "$finding" --argjson c "$res" '. + [{finding: $f} + $c]' <<<"$checks")
+  done < <(jq -c '.structured_output.important[]' <<<"$list")
+  jq -n --arg p "$(git hash-object "$dir/check-system.md" | cut -c1-12)" --argjson c "$checks" \
+    '{checker_prompt: $p, checks: $c}' > "$dir/checks.json"
+  echo "verify: $(basename "$dir") ($(jq '[.checks[] | select(.verdict == "REFUTED")] | length' "$dir/checks.json") refuted of $(jq '.checks | length' "$dir/checks.json"))"
+}
+
+check_system() {  # check_system <case dir>: the checker prompt under test, written before any check runs
+  # Written here rather than at prep, so a cached prep still checks with the current prompt.
+  awk 'f >= 2; /^---$/ { f++ }' "$plugin/agents/finding-check.md" > "$1/check-system.md"
+}
+
+check_one() {  # check_one <case dir> <owner/repo> <finding as a JSON string>: the verdict object on stdout
+  local dir="$1" repo="$2" finding="$3" res
+  res=$(cd "$dir/repo" && claude -p "Check this finding from a review of a pull request to $repo.
 
 - The repo: \`$dir/repo\`, a clone at the PR's base with the PR applied. HEAD is the PR; the tag \`base\` is the base it branched from.
 - The title and body: \`$dir/pr-body.md\` (title on the first line).
@@ -228,15 +261,9 @@ This check runs offline, on a PR from the past. You can read files and run read-
       --system-prompt "$(cat "$dir/check-system.md")" ${model:+--model "$model"} \
       --tools "Read,Grep,Glob,Bash" --permission-mode dontAsk \
       --allowedTools "Read" "Grep" "Glob" "Bash(git log:*)" "Bash(git show:*)" "Bash(git diff:*)" \
-        "Bash(git blame:*)" "Bash(git grep:*)" "Bash(git ls-files:*)" "Bash(ls:*)" "Bash(wc:*)" \
+        "Bash(git blame:*)" "Bash(git grep:*)" "Bash(git merge-base:*)" "Bash(git rev-parse:*)" "Bash(git ls-files:*)" "Bash(ls:*)" "Bash(wc:*)" \
       --add-dir "$dir" --json-schema "$CHECK_SCHEMA" --output-format json --no-session-persistence 2>/dev/null)
-    jq -e '.structured_output.verdict' <<<"$res" >/dev/null 2>&1 \
-      || { echo "verify: $(basename "$dir") failed a check" >&2; return; }
-    checks=$(jq -c --argjson f "$finding" --argjson c "$(jq -c .structured_output <<<"$res")" '. + [{finding: $f} + $c]' <<<"$checks")
-  done < <(jq -c '.structured_output.important[]' <<<"$list")
-  jq -n --arg p "$(git hash-object "$dir/check-system.md" | cut -c1-12)" --argjson c "$checks" \
-    '{checker_prompt: $p, checks: $c}' > "$dir/checks.json"
-  echo "verify: $(basename "$dir") ($(jq '[.checks[] | select(.verdict == "REFUTED")] | length' "$dir/checks.json") refuted of $(jq '.checks | length' "$dir/checks.json"))"
+  jq -ce '.structured_output | select(.verdict)' <<<"$res" 2>/dev/null
 }
 
 # shellcheck disable=SC2089  # a JSON schema, never run as a command
@@ -280,9 +307,76 @@ prompts() {  # judge-prompt.md for every reviewed case, whoever runs the judge
   done
 }
 
+# --- checkeval -----------------------------------------------------------------
+checkeval() {
+  [ -s "$findings" ] || { echo "checkeval: no findings corpus at $findings" >&2; exit 1; }
+  local i=0 row url dir corpus_row set r
+  mkdir -p "$out/checkeval"
+  while IFS= read -r row; do
+    i=$((i + 1))
+    url=$(jq -r .url <<<"$row"); dir=$(case_dir "$url")
+    if [ ! -f "$dir/prompt.md" ]; then
+      corpus_row="" set=""
+      for set in recall noise; do
+        corpus_row=$(jq -c --arg u "$url" 'select(.url == $u)' "$here/$set.jsonl")
+        [ -n "$corpus_row" ] && break
+      done
+      [ -n "$corpus_row" ] || { echo "checkeval: $url is in neither recall.jsonl nor noise.jsonl" >&2; exit 1; }
+      prep_one "$set" "$corpus_row" || exit 1
+    fi
+    check_system "$dir"
+    for r in $(seq 1 "$runs"); do echo "$i $r"; done
+  done < "$findings" > "$out/checkeval/tasks"
+  export -f key case_dir check_one checkeval_one
+  # shellcheck disable=SC2090  # a JSON schema, exported as data for the subshells
+  export out model plugin here findings CHECK_SCHEMA
+  xargs -P "$jobs" -L 1 bash -c 'checkeval_one "$1" "$2"' _ < "$out/checkeval/tasks"
+  local done_n; done_n=$(ls "$out"/checkeval/[0-9]*-r*.json 2>/dev/null | wc -l | tr -d " ")
+  [ "$done_n" -lt "$(wc -l < "$out/checkeval/tasks" | tr -d " ")" ] \
+    && echo "checkeval: only $done_n of $(wc -l < "$out/checkeval/tasks" | tr -d " ") checks have a verdict; rerun to retry the rest" >&2
+  checkeval_score
+}
+
+checkeval_one() {  # checkeval_one <finding line> <run>
+  local i="$1" r="$2" row dir repo res dest
+  dest="$out/checkeval/$(printf '%02d' "$i")-r$r.json"
+  [ -s "$dest" ] && return
+  row=$(sed -n "${i}p" "$findings")
+  dir=$(case_dir "$(jq -r .url <<<"$row")")
+  repo=$(jq -r .repo "$(key "$dir")/case.json")
+  res=$(check_one "$dir" "$repo" "$(jq -c .finding <<<"$row")") \
+    || { echo "checkeval: finding $i run $r failed" >&2; return; }
+  jq -n --argjson i "$i" --argjson r "$r" --arg p "$(git hash-object "$dir/check-system.md" | cut -c1-12)" \
+    --argjson c "$res" '{finding: $i, run: $r, checker_prompt: $p} + $c' > "$dest"
+  echo "checkeval: finding $i run $r: $(jq -r .verdict "$dest")"
+}
+
+# A verdict decides a finding's fate: CONFIRMED starts a round, UNSURE goes to the
+# user, REFUTED and PRE-EXISTING stop it. A true finding must start one; a false or
+# pre-existing one must not.
+checkeval_score() {
+  local verdicts; verdicts=$(ls "$out"/checkeval/[0-9]*-r*.json 2>/dev/null | wc -l | tr -d " ")
+  [ "$verdicts" -gt 0 ] || { echo "checkeval: no verdicts in $out/checkeval; every check failed or none ran" >&2; return 1; }
+  jq -s --slurpfile f "$findings" '
+    map(. + ($f[.finding - 1] | {truth, origin, targets, url}))
+    | {
+        true_kept: ([.[] | select(.truth == "holds")] | {n: length, confirmed: ([.[] | select(.verdict == "CONFIRMED")] | length)}),
+        false_stopped: ([.[] | select(.truth != "holds")] | {n: length,
+          stopped: ([.[] | select(.verdict == "REFUTED" or .verdict == "PRE-EXISTING")] | length),
+          exact: ([.[] | select((.truth == "false" and .verdict == "REFUTED") or (.truth == "pre-existing" and .verdict == "PRE-EXISTING"))] | length)}),
+        unsure: ([.[] | select(.verdict == "UNSURE")] | length),
+        checker_prompts: ([.[].checker_prompt] | unique),
+        checks: sort_by(.finding, .run)
+      }' "$out"/checkeval/[0-9]*-r*.json > "$out/checkeval.json"
+  jq -r '.true_kept as $t | .false_stopped as $z
+    | "True findings confirmed: \($t.confirmed)/\($t.n). False or pre-existing findings stopped: \($z.stopped)/\($z.n) (\($z.exact) with the exact verdict). UNSURE: \(.unsure).",
+      "",
+      (.checks[] | "\(.finding)\t\(.run)\t\(.truth)\t\(.verdict)\t\(.targets // .origin)\t\(.url)")' "$out/checkeval.json"
+}
+
 each() {  # each <fn>: run fn over every case dir, $jobs at a time
   local fn="$1" d
-  export -f key review_one verify_one judge_one judge_prompt
+  export -f key review_one verify_one check_system check_one judge_one judge_prompt
   # shellcheck disable=SC2090  # JSON schemas, exported as data for the subshells
   export out model plugin here JUDGE_SCHEMA FINDINGS_SCHEMA CHECK_SCHEMA
   for d in "$out"/*/; do [ -f "$d/prompt.md" ] && echo "${d%/}"; done \
@@ -332,6 +426,8 @@ case "$cmd" in
   verify) need_claude; each verify_one ;;
   judge) prompts; need_claude; each judge_one ;;
   score) score ;;
+  checkeval) need_claude; checkeval || exit 1 ;;
+  checkeval-score) checkeval_score || exit 1 ;;
   all) prep; need_claude; each review_one; each verify_one; prompts; each judge_one; score ;;
   *) echo "run.sh: unknown command $cmd" >&2; exit 1 ;;
 esac
