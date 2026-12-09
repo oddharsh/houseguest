@@ -26,7 +26,7 @@ The classic false proof: the test references a function the fix adds, so without
 ## Choosing the test command
 
 - Run the narrowest command that runs just your test (`pytest path::test_name`, `go test -count=1 -run TestX ./pkg`, `cargo test name`, `zig build test -Dtest-filter="name"`, `npx vitest run path -t name`). The script runs it about 15 times (3 green, 3 red, 10 for flakes, one per hunk), so a fast command matters. Go caches passing tests, so without `-count=1` the repeat runs prove nothing.
-- `--suite` should be the command CI runs, or the closest subset that finishes in a few minutes. It guards against regressions outside your test.
+- `--suite` should be the command CI runs, or the closest subset that finishes in a few minutes. It guards against regressions outside your test. Big repos' suites are often red before any change, so a red suite on HEAD runs again on the base, and only failures the base lacks count, after they fail a second HEAD run (WebKit asks contributors for the same before-and-after comparison). The script matches failure lines from go, pytest, cargo, TAP, bun, jest, and vitest; for another runner, pass `--suite-fail '<regex for one failing test's line>'`, or the proof fails because it can't tell old failures from new.
 
 ## Coverage: every hunk of the fix is tested
 

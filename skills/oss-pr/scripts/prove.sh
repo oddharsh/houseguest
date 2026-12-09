@@ -2,7 +2,8 @@
 # Red-green proof that a change fixes what its test checks.
 #
 #   prove.sh [--base REF | --red-ref REF] [--tests REGEX] [--expect REGEX]
-#            [--runs N] [--flake N] [--max-hunks N] [--suite "CMD"] -- <test command...>
+#            [--runs N] [--flake N] [--max-hunks N] [--suite "CMD"] [--suite-fail REGEX]
+#            -- <test command...>
 #
 # Green: the test command passes on HEAD.
 # Red:   the same command fails on a tree that has the test but not the fix.
@@ -14,7 +15,15 @@
 # --runs     repeat red and green N times each (default 3)
 # --flake    run green N more times; any failure among them marks the test flaky (default 10, 0 skips)
 # --max-hunks  check at most N hunks of the fix for coverage (default 20, 0 skips)
-# --suite    a broader command (the repo's CI test target) to run once on HEAD
+# --suite    a broader command (the repo's CI test target) to run on HEAD
+# --suite-fail  regex for the suite's per-test failure lines (default covers go, pytest,
+#               cargo, TAP, bun, jest, vitest)
+#
+# Suite: a red suite on HEAD is run again on the base (merge-base, or the parent of
+# --red-ref), the way WebKit asks contributors to compare failing tests before and after.
+# Only failure lines the base lacks count, and each one must fail again on a second HEAD
+# run; one that doesn't is reported as flaky and not counted. When neither run prints a
+# line --suite-fail matches, the proof fails, since nothing tells old failures from new.
 #
 # Coverage: each hunk of the fix is reverted on its own, and the test command runs once.
 # A hunk the test doesn't notice is untested or unneeded. Comment-only hunks are skipped.
@@ -32,7 +41,7 @@
 
 set -uo pipefail
 
-base="" red_ref="" tests_re="" expect="" runs=3 flake=10 max_hunks=20 suite=""
+base="" red_ref="" tests_re="" expect="" runs=3 flake=10 max_hunks=20 suite="" suite_fail=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --base) base="$2"; shift 2 ;;
@@ -43,8 +52,9 @@ while [ $# -gt 0 ]; do
     --flake) flake="$2"; shift 2 ;;
     --max-hunks) max_hunks="$2"; shift 2 ;;
     --suite) suite="$2"; shift 2 ;;
+    --suite-fail) suite_fail="$2"; shift 2 ;;
     --) shift; break ;;
-    -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,40p' "$0"; exit 0 ;;
     *) echo "prove.sh: unknown argument $1 (put the test command after --)" >&2; exit 2 ;;
   esac
 done
@@ -155,6 +165,52 @@ for i in $(seq 1 "$flake"); do
   run flake "$i"; [ "$rc" -eq 0 ] && flake_pass=$((flake_pass + 1))
 done
 
+# Suite failures, one normalized line each, sorted for comm. Durations, counts, and TAP's test
+# numbers change between runs, so groups in () or [] that hold a digit are dropped.
+: "${suite_fail:=(^|[^[:alnum:]_])(FAIL|FAILED|ERROR)([^[:alnum:]_]|$)|^[[:space:]]*not ok |\(fail\)|✗|✕}"
+fail_lines() {
+  sed $'s/\x1b\\[[0-9;]*[A-Za-z]//g' "$1" | grep -E "$suite_fail" \
+    | sed -E 's/\([^()]*[0-9][^()]*\)//g; s/\[[^][]*[0-9][^][]*\]//g; s/^([[:space:]]*not ok) [0-9]+/\1/; s/[[:space:]]+$//' \
+    | LC_ALL=C sort -u
+}
+# only_in <lines> <lines>: the lines of the first list that the second lacks.
+only_in() { LC_ALL=C comm -23 <(printf '%s\n' "$1" | grep -v '^$') <(printf '%s\n' "$2" | grep -v '^$'); }
+
+suite_rc=0 suite_line="not run" head_fails="" suite_old="" suite_new="" suite_flaky="" suite_bad=""
+if [ -n "$suite" ]; then
+  bash -c "$suite" >"$ledger/logs/suite.log" 2>&1; suite_rc=$?
+  suite_line="\`$suite\` exit $suite_rc on HEAD (log: logs/suite.log)"
+  head_fails=$(fail_lines "$ledger/logs/suite.log")
+fi
+if [ "$suite_rc" -ne 0 ]; then
+  if [ -n "$red_ref" ]; then suite_base=$(git rev-parse "$red_ref^"); else suite_base="$mb"; fi
+  trap 'git checkout -q "$branch"' EXIT INT TERM
+  git checkout -q --detach "$suite_base" || die "couldn't check out $suite_base for the base suite run"
+  bash -c "$suite" >"$ledger/logs/suite-base.log" 2>&1; base_rc=$?
+  git checkout -q "$branch" || die "couldn't check out $branch again after the base suite run"
+  trap - EXIT INT TERM
+  suite_line="$suite_line, exit $base_rc on base $(git rev-parse --short "$suite_base") (log: logs/suite-base.log)"
+  base_fails=""
+  [ "$base_rc" -eq 0 ] || base_fails=$(fail_lines "$ledger/logs/suite-base.log")
+  if [ -z "$head_fails" ] && [ "$base_rc" -ne 0 ]; then
+    suite_bad="suite red on HEAD and base, and no output line matched --suite-fail, so old failures can't be told from new"
+  elif [ -z "$head_fails" ]; then
+    suite_bad="suite exit $suite_rc on HEAD and 0 on base, and no output line matched --suite-fail"
+  else
+    suite_old=$(LC_ALL=C comm -12 <(printf '%s\n' "$head_fails") <(printf '%s\n' "$base_fails"))
+    candidates=$(only_in "$head_fails" "$base_fails")
+    if [ -n "$candidates" ]; then
+      # A failure the base lacks must repeat before it counts: one flaky test would otherwise
+      # fail every proof it happens to trip on.
+      bash -c "$suite" >"$ledger/logs/suite-confirm.log" 2>&1
+      confirm_fails=$(fail_lines "$ledger/logs/suite-confirm.log")
+      suite_new=$(LC_ALL=C comm -12 <(printf '%s\n' "$candidates") <(printf '%s\n' "$confirm_fails"))
+      suite_flaky=$(only_in "$candidates" "$confirm_fails")
+    fi
+    [ -z "$suite_new" ] || suite_bad="$(printf '%s\n' "$suite_new" | grep -c .) suite failure(s) the base doesn't have, see Suite"
+  fi
+fi
+
 # Coverage: revert one hunk of the fix at a time and see whether the test notices.
 cov_dir="$ledger/logs/hunks"; rm -rf "$cov_dir"; mkdir -p "$cov_dir"
 # shellcheck disable=SC2046  # one argument per changed path; a path with a space splits here
@@ -182,14 +238,20 @@ for p in "$cov_dir"/*.patch; do
   run "hunk-$(basename "$p" .patch)" 1
   # Missed by the narrow test: does anything in the wider suite notice? (Meta's ACH asks the
   # same of a planted fault: a change no test anywhere can tell apart may change nothing.)
-  src_h=""
+  # On a suite already red at HEAD, only a failure HEAD's run lacks says the hunk matters.
+  src_h="" suite_caught=""
   if [ "$rc" -eq 0 ] && [ -n "$suite" ]; then
-    bash -c "$suite" >"$ledger/logs/hunk-$(basename "$p" .patch)-suite.log" 2>&1; src_h=$?
+    hunk_log="$ledger/logs/hunk-$(basename "$p" .patch)-suite.log"
+    bash -c "$suite" >"$hunk_log" 2>&1; src_h=$?
+    if [ "$src_h" -ne 0 ]; then
+      if [ "$suite_rc" -eq 0 ]; then suite_caught=1
+      elif [ -n "$(only_in "$(fail_lines "$hunk_log")" "$head_fails")" ]; then suite_caught=1; fi
+    fi
   fi
   put_back "$file"
   if [ "$rc" -ne 0 ]; then
     cov_ok=$((cov_ok + 1))
-  elif [ -n "$src_h" ] && [ "$src_h" -ne 0 ]; then
+  elif [ -n "$suite_caught" ]; then
     cov_ok=$((cov_ok + 1)); cov_suite=$((cov_suite + 1)); cov_lines="$cov_lines
 - $file:$line not caught by your test, but the wider suite fails without it (logs/hunk-$(basename "$p" .patch)-suite.log)"
   elif [ -f "$ack" ] && grep -q -F "$file:$line" "$ack"; then
@@ -197,7 +259,7 @@ for p in "$cov_dir"/*.patch; do
 - $file:$line not caught by the test; acknowledged: $(grep -m1 -F "$file:$line" "$ack" | sed "s|.*$file:${line}[[:space:]]*||" | cut -c1-160)"
   else
     cov_lines="$cov_lines
-- UNCOVERED $file:$line: reverting this hunk alone leaves $( [ -n "$src_h" ] && echo "the test and the whole suite green, so it may change nothing: delete it unless a new test shows otherwise" || echo "the test green") ($( { sed -n '/^@@ /,$p' "$p" | grep -E '^\+' ; sed -n '/^@@ /,$p' "$p" | grep -E '^-'; } | sed -E 's/^[-+][[:space:]]*//' | grep -v '^$' | head -1 | cut -c1-80))"
+- UNCOVERED $file:$line: reverting this hunk alone leaves $( [ -n "$src_h" ] && echo "the test green and adds no failure to the wider suite, so it may change nothing: delete it unless a new test shows otherwise" || echo "the test green") ($( { sed -n '/^@@ /,$p' "$p" | grep -E '^\+' ; sed -n '/^@@ /,$p' "$p" | grep -E '^-'; } | sed -E 's/^[-+][[:space:]]*//' | grep -v '^$' | head -1 | cut -c1-80))"
   fi
 done
 cov_missing=$((cov_total - cov_ok - cov_acked))
@@ -209,19 +271,12 @@ risk_lines=$(echo "$added" \
   | grep -E '\b(sleep|usleep|Thread\.sleep|time\.Sleep|setTimeout|setInterval|waitForTimeout|Date\.now|new Date\(\)|time\.Now|datetime\.now|time\.time\(|Instant::now|SystemTime::now|Math\.random|rand\.|random\.|thread_rng|uuid|https?://|localhost:[0-9]|fetch\(|requests\.(get|post))' \
   | head -8 | sed 's/^/- /')
 
-suite_line="not run"
-if [ -n "$suite" ]; then
-  bash -c "$suite" >"$ledger/logs/suite.log" 2>&1
-  src=$?
-  suite_line="\`$suite\` exit $src (log: logs/suite.log)"
-fi
-
 status="PASS"
 reasons=""
 [ "$green_pass" -eq "$runs" ] || { status="FAIL"; reasons="$reasons; green passed $green_pass/$runs"; }
 [ "$red_fail" -eq "$runs" ] || { status="FAIL"; reasons="$reasons; red failed only $red_fail/$runs, so the test may not cover the fix"; }
 [ "$red_expect_ok" -eq "$red_fail" ] || { status="FAIL"; reasons="$reasons; red failed for the wrong reason ($red_expect_ok/$red_fail matched --expect)"; }
-if [ -n "$suite" ] && [ "$src" -ne 0 ]; then status="FAIL"; reasons="$reasons; suite exit $src"; fi
+[ -z "$suite_bad" ] || { status="FAIL"; reasons="$reasons; $suite_bad"; }
 [ "$flake_pass" -eq "$flake" ] || { status="FAIL"; reasons="$reasons; flaky: green passed $flake_pass/$flake extra runs"; }
 [ "$cov_missing" -eq 0 ] || { status="FAIL"; reasons="$reasons; $cov_missing of $cov_total fix hunks untested, see Coverage"; }
 
@@ -238,12 +293,19 @@ tail_of() { echo '```'; tail -n 25 "$1"; echo '```'; }
   echo "- Green (HEAD): passed $green_pass/$runs"
   echo "- Red (no fix): failed $red_fail/$runs${expect:+, $red_expect_ok matched \`$expect\`}"
   echo "- Flake check (HEAD, extra runs): $( [ "$flake" -gt 0 ] && echo "passed $flake_pass/$flake" || echo "skipped (--flake 0)")"
-  echo "- Wider suite on HEAD: $suite_line"
+  echo "- Wider suite: $suite_line"
   if [ "$max_hunks" -eq 0 ]; then echo "COVERAGE: skipped (--max-hunks 0)"
   else echo "COVERAGE: $cov_ok/$cov_total fix hunks caught by the test$( [ "$cov_suite" -gt 0 ] && echo ", $cov_suite of them only by the wider suite")$( [ "$cov_acked" -gt 0 ] && echo ", $cov_acked acknowledged")$( [ "$cov_skipped" -gt 0 ] && echo ", $cov_skipped comment-only skipped")"; fi
   echo
   echo "## Coverage"
   [ -n "$cov_lines" ] && echo "${cov_lines#?}" || echo "- every checked hunk turns the test red when reverted alone"
+  if [ -n "$suite_old$suite_new$suite_flaky" ]; then
+    echo
+    echo "## Suite"
+    [ -z "$suite_new" ] || { echo "New on HEAD, failed twice, absent on base:"; printf '%s\n' "$suite_new" | head -20 | sed 's/^/- /'; }
+    [ -z "$suite_flaky" ] || { echo "New on HEAD once, passed on the rerun (flaky, not counted):"; printf '%s\n' "$suite_flaky" | head -20 | sed 's/^/- /'; }
+    [ -z "$suite_old" ] || echo "Also failing on base, not counted: $(printf '%s\n' "$suite_old" | grep -c .) line(s), see logs/suite-base.log"
+  fi
   if [ -n "$risk_lines" ]; then
     echo
     echo "## Flake risks in added test lines"
