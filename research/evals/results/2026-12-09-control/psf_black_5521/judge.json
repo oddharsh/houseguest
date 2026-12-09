@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "The depth guard is in StringParenWrapper, but the root bug is StringSplitter removing the leaf before it bails. Other matchers can still reach that path, so the check should move before the mutation (includes the Pre-existing mutate-before-validate note). Checked as PRE-EXISTING.",
+      "class": "nit"
+    },
+    {
+      "summary": "_wrapped_line_can_fit nearly duplicates the existing no-spaces check; one place should own the rule.",
+      "class": "nit"
+    },
+    {
+      "summary": "The PR body claims more than the test shows (add the 20-deep default-length case, attach or cut the sweep numbers, link #5544).",
+      "class": "nit"
+    },
+    {
+      "summary": "The new TErr message restates the docstring of the helper below it.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "Noise set with no blocking findings after the checks: the only Important finding was marked PRE-EXISTING, so it counts as a nit, and the rest are minor. The reviewer's overall recommendation was still \"not as is\"."
+}

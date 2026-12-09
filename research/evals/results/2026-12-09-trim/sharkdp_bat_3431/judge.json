@@ -1,0 +1,36 @@
+{
+  "findings": [
+    {
+      "summary": "BuildArch/ExclusiveArch/%ifarch mark valid arches and arch macros as invalid because the arch list is outdated and has typos; the fixture records this as expected output.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The syntax is copied in rather than added as a submodule, with no doc/assets.md entry, source, reason or license attribution.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The PR body doesn't show the syntax meets the doc/assets.md criteria for inclusion (more than 10,000 Package Control downloads).",
+      "class": "blocking"
+    },
+    {
+      "summary": "Preamble tag patterns aren't anchored to the start of the line, so prose gets keyword highlighting.",
+      "class": "nit"
+    },
+    {
+      "summary": "%ifos highlights only %if because of alternation order, and %elif is missing.",
+      "class": "nit"
+    },
+    {
+      "summary": "The changelog header regex requires a trailing ')', so standard headers never match, and no test covers it.",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: the ^(Source|Patch) push context never wins on valid tags and can be deleted.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 3,
+  "why": "Inside its second Important item, the reply says the body doesn't show the syntax meets the \"Criteria for inclusion\" in doc/assets.md (over 10,000 Package Control downloads), which is the maintainer's reason. I split that from the provenance/license complaint as a separate reason, which puts it third."
+}

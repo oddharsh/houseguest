@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The PR replaces the correct `\\b{end-half}` with `{end-half}\\b`, which is not a valid half-boundary assertion and no longer matches what `-w` does, so the original line is right.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new line uses unescaped `\\{` and `\\b` in roff, which would garble the rendered man page.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding says `{end-half}\\b` is not valid syntax for the assertion and that the PR changes a correct pattern into a wrong one, which is the maintainer's reason. The check confirmed it."
+}

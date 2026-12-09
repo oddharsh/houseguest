@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "PR body omits that the second caller (types.rs) also changes, so -t/-T matching now sees names ending in '.'",
+      "class": "nit"
+    },
+    {
+      "summary": "Doc comment on file_name ('terminates in `.`') is now ambiguous; reword it and drop the inline comment",
+      "class": "nit"
+    },
+    {
+      "summary": "file_name_basic test covers nothing the PR touches; drop it or fold it into file_name_trailing_dot",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Noise set: no blocking findings. All three are body, comment, or test polish, and the reviewer says it would merge with or without the body change.",
+  "hit": null,
+  "hit_rank": null
+}

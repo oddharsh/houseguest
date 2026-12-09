@@ -1,0 +1,48 @@
+{
+  "findings": [
+    {
+      "summary": "The memory number (75 MB to 20 MB) has no script or build details; mypyc builds likely see little saving, and ABCMeta may slow pure Python.",
+      "class": "blocking"
+    },
+    {
+      "summary": "About 12 hunks are unrelated to memory (eq/repr=False, ABCs, pure refactors, a bundled untested bug fix) and should be dropped or split out.",
+      "class": "blocking"
+    },
+    {
+      "summary": "used_names is still created and populated though the body says it was removed.",
+      "class": "nit"
+    },
+    {
+      "summary": "TokenProxy.__slots__ lists a 'logger' field that is never set.",
+      "class": "nit"
+    },
+    {
+      "summary": "Two __slots__ = () additions do nothing because base classes lack __slots__.",
+      "class": "nit"
+    },
+    {
+      "summary": "Leaf.__init__ changes how an empty prefix is handled.",
+      "class": "nit"
+    },
+    {
+      "summary": "Node now shares the caller's children list instead of copying it.",
+      "class": "nit"
+    },
+    {
+      "summary": "Line.__str__ adds an extra list copy via leaves[1:].",
+      "class": "nit"
+    },
+    {
+      "summary": "The checklist ticks 'Add / update tests' but no test changed despite behavior and signature changes.",
+      "class": "nit"
+    },
+    {
+      "summary": "update_sibling_maps could start from an empty dict and drop the prefill and copy.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 2,
+  "why": "The second finding says about 12 hunks are unrelated behavior or style rewrites bundled under a memory claim and should be dropped or split. That is the maintainer's lack-of-focus reason."
+}

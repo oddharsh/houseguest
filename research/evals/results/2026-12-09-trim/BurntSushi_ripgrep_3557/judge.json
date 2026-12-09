@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The performance claims can't be reproduced: no harness, command, run count or spread, and a 3.3% slower control suggests the 1–4% walk gains may be noise.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new tests also pass on base; the body could say they are equivalence guards.",
+      "class": "nit"
+    },
+    {
+      "summary": "The field comment slightly overstates or under-describes what the flag skips; the reviewer would leave it.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one blocking finding demands a reproducible benchmark before merge, and the check confirmed its factual basis. The maintainers merged without asking for it. The other two findings are nits."
+}

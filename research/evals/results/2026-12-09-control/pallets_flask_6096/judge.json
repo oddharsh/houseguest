@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "PR title has an unbalanced backtick, so GitHub renders the rest of it as code.",
+      "class": "nit"
+    },
+    {
+      "summary": "PR body doesn't describe the failure each replacement fixes or say whether tests were run.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The review raises no blocking findings, only two nits about the title and body, and recommends merging, which matches the real outcome. The closing \"To check yourself\" question about a bare \"::1\" is a teaching exercise, not a requested change, so it isn't counted."
+}

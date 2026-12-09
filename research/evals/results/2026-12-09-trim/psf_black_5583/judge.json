@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body's repro shows a literal é inside a bytes literal, which cannot produce the claimed INTERNAL ERROR or show a value change under --fast; paste the real escaped source and output.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The CHANGES.md entry says only 'Fix crash' but should also mention the silent value change under --fast.",
+      "class": "nit"
+    },
+    {
+      "summary": "The body's claim that the full test suite and pre-commit hooks pass has no output; add a summary line or drop the sentence.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one blocking finding is that the body's repro is wrong, a false claim in the body that the check confirmed; the maintainers nonetheless merged without asking for changes. The reviewer found the code correct and would merge once the repro is fixed."
+}

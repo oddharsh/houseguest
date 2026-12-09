@@ -156,6 +156,31 @@ Every review, check, and grade is in `evals/results/2026-11-09-fundamentals/`.
 
 **The audit.** A script parsed all 59 transcripts from this run (23 reviews, 13 checks, 23 grades, 685 tool calls). No call used a network tool or command, and no reviewer or checker named `keys/` or `case.json`. The control: the same script, pointed at the earlier run that left the key beside the repo, flags 30 `case.json` reads across its 23 reviews. One reviewer (black#5222) read files in its case directory with `cat` and `sed`, outside the listed commands, and said so.
 
+## Isolated calls and a trimmed prompt (2026-12-09)
+
+The first end-to-end run through `run.sh` itself, rather than through Claude Code subagents, found that each `claude -p` call loaded the runner's MCP servers, skills, and global CLAUDE.md. A one-line call carried 345,523 context tokens and cost $2.77, and the run hit 2 usage limits before any grade. Every reviewer before this one also read the runner's own coding rules. `run.sh` now passes `--strict-mcp-config --disable-slash-commands --setting-sources project` on all 4 calls, which brings the same call to 2,689 tokens.
+
+The run compared the live prompt with a trim of it, after a post arguing that harness prompts should shrink as models improve. The trim (`2026-12-09-trim/reviewer-prompt.md`) drops the busy-maintainer persona, the list of generic finding classes, and the fundamentals paragraph, and keeps the houseguest-only checks, the leave-out list, the rounds rules, and the reply format: 597 words against 1,053.
+
+flask#6124 now returns 404 on GitHub, so the set is 22 PRs with 11 in recall. Reviews ran before the fix, with the ambient context, in both arms; checks and grades ran after it, isolated, in both arms.
+
+| | Live prompt | Trim |
+|---|---|---|
+| Reviewer prompt | `2e9cf5c69994` | `53c230ba28d0` |
+| Recall: maintainer's reason named | 9/11 | 10/11 |
+| Named as the first finding | 5/11 | 6/11 |
+| Noise: clean PRs with a blocking finding | 2/11 | 5/11 |
+| Blocking findings per clean PR | 0.2 | 0.5 |
+| Finding checks | 18: 13 CONFIRMED, 4 REFUTED, 1 PRE-EXISTING | 17: 15 CONFIRMED, 1 REFUTED, 1 PRE-EXISTING |
+| Review cost, 22 PRs | $60.35 | $69.79 |
+| Turns per review | 10.4 | 12.2 |
+
+Reviews and checks on Opus 5.5, grades on Sonnet 5.5. Every review, check, and grade is in `evals/results/2026-12-09-control/` and `2026-12-09-trim/`.
+
+**The gap is inside the instrument's own spread.** Of the trim's 3 extra holds, 2 came from the same finding judged 2 ways. On ripgrep#3464 both arms found the double `WithDepth` wrap at `walk.rs:331` and the check confirmed it twice; the grader called it blocking once. On ripgrep#3557 both arms raised the same unverifiable speed claim; the check refuted it in one arm and confirmed it in the other. The third pair, flask#6095 and #6096, are findings earlier runs also raised. So the trim showed no measured gain or loss, and it cost 16% more, because the reviewer read more of the repo with less guidance.
+
+**The checker refuted findings for the first time.** Across every earlier run it refuted 0; isolated, it refuted 5. The live prompt's noise fell from 7/11 to 2/11 against the last archived run. One run per case can't separate isolation from sampling, so the next run should isolate the reviews too, and run each case 3 times.
+
 ## What to try next
 
 - **Calibrate "blocking."** Blind, the reviewer holds 7 of 11 clean PRs, and the check refuted none of the 10 findings behind those holds. Most are "fix before you send" (a changelog placeholder, a branch target, a repro that won't run), which a guest should hear. Separating that from "blocks the merge" is a reporting question as much as a noise one.
