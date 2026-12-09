@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body's repro is invalid Python (non-ASCII é in a bytes literal), and the --fast console output could not come from the command shown.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The body's verification claims (2,202-file run, full test suite and pre-commit passing) have no pasted output; fold them in or trim them.",
+      "class": "nit"
+    },
+    {
+      "summary": "The `is_bytes` parameter in strings.py should be passed explicitly or made keyword-only instead of defaulting to False.",
+      "class": "nit"
+    },
+    {
+      "summary": "Drop the 'Generated with Claude Code' footer, since the AI disclosure sentence already covers it.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one blocking finding is that the PR body's repro and console output are false, which the check confirmed against the files. The reviewer endorses the code but would hold the merge over the body, while the maintainers merged without asking for changes."
+}

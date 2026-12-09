@@ -1,0 +1,52 @@
+{
+  "findings": [
+    {
+      "summary": "The memory claim has no stated method and likely doesn't apply to mypyc-compiled wheels, where __slots__ saves little (check: CONFIRMED).",
+      "class": "blocking"
+    },
+    {
+      "summary": "The body says used_names was removed as dead, but the parser still defines, fills and slots it.",
+      "class": "blocking"
+    },
+    {
+      "summary": "About 15 unrelated rewrites that don't affect memory are bundled in and should be dropped or moved to another PR.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The Leaf constructor now uses `prefix or self._prefix`, so an explicit empty prefix no longer overrides the context prefix.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Node now shares the caller's children list instead of copying it.",
+      "class": "blocking"
+    },
+    {
+      "summary": "No test is added for the fixed update_sibling_maps crash on a childless node, though the contributing docs require tests.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Line.__str__ now copies the leaf list with a slice on every render.",
+      "class": "nit"
+    },
+    {
+      "summary": "update_sibling_maps has a misleading comment and makes extra passes over children.",
+      "class": "nit"
+    },
+    {
+      "summary": "The __slots__ = () on StringMerger and PgenGrammar does nothing because their base classes lack slots.",
+      "class": "nit"
+    },
+    {
+      "summary": "A new `# type: ignore[unreachable]` is added without explanation.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing stray `sibling-maps-incremental` line in CHANGES.md.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 3,
+  "why": "The third finding says many rewrites unrelated to memory ride along and should be split out or dropped, which is the maintainer's lack-of-focus reason. The first finding questions only the performance claim, not the bundling of stylistic changes."
+}

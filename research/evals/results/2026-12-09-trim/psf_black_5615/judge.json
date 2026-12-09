@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The fmt: skip rule is now duplicated in comments.py; narrow the early return to `not is_fmt_skip` so standalone skips fall through to the existing check.",
+      "class": "nit"
+    },
+    {
+      "summary": "The crash input from the PR body (`import a\\n# foo  # fmt: skip\\n\\n`) isn't in the test case file as a regression test.",
+      "class": "nit"
+    },
+    {
+      "summary": "The 'Generated with Claude Code' footer in the PR body duplicates the existing AI disclosure.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "No finding is blocking: the refactor and PR-body footer are optional, and the extra regression input is polish because the PR already adds a case for the fixed shape. The verdict is \"changes\" because the reply makes its merge conditional (\"once the crash input is in the test file\"), even though it also says there are no blocking issues."
+}

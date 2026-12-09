@@ -1,0 +1,36 @@
+{
+  "findings": [
+    {
+      "summary": "Syntax copied by hand instead of added as a submodule, with no 'Non-submodule additions' entry or attribution in doc/assets.md",
+      "class": "blocking"
+    },
+    {
+      "summary": "Common architectures and macro forms are scoped invalid.spec because of a missing and typo-ridden arch list, visible in the PR's fixture",
+      "class": "blocking"
+    },
+    {
+      "summary": "Unanchored tag rules and missing word boundaries colour prose, shell bodies and macros wrongly",
+      "class": "blocking"
+    },
+    {
+      "summary": "PR body doesn't show the doc/assets.md inclusion criterion (more than 10,000 Package Control downloads) is met",
+      "class": "blocking"
+    },
+    {
+      "summary": "Duplicate Source/Patch rule can be deleted",
+      "class": "nit"
+    },
+    {
+      "summary": "Missing space before the parenthesis in the CHANGELOG entry",
+      "class": "nit"
+    },
+    {
+      "summary": "Thin PR body, which doesn't mention that *.spec is shared with PyInstaller files",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 4,
+  "why": "Finding 4 names the maintainer's reason: the PR doesn't show the syntax meets the popularity criterion in doc/assets.md, and gives no download count."
+}

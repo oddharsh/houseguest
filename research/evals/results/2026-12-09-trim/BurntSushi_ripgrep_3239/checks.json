@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "bbc393b497f6",
+  "checks": [
+    {
+      "finding": "**1. Generated residue committed at the repo root**\n\n- `pullrequest.txt` (new, 210 lines) holds a generated copy of the PR writeup.\n- `purpose.txt` (new, 15 lines, no trailing newline) is a raw agent prompt: \"I want to: Add a new CLI flag called --suppress-error ... Files to modify: crates/cli/src/args.rs, crates/core/main.rs, crates/searcher/src/searcher/glue.rs ... Add tests\".\n\nNeither file belongs in ripgrep's tree. `purpose.txt` also names files the diff never touches (`args.rs`, `glue.rs`), so it misdescribes the change. This is the likeliest reason the PR gets closed without a closer look.",
+      "verdict": "CONFIRMED",
+      "evidence": "The PR adds `pullrequest.txt` and `purpose.txt` at the repo root as new files. `diff.patch:325-330` shows `new file mode 100644` with `@@ -0,0 +1,210 @@` for `pullrequest.txt`, which starts \"Title: Add --suppress-error flag for permission-denied handling\". `diff.patch:541-562` shows `purpose.txt` as `new file mode 100644` with `@@ -0,0 +1,15 @@`. It reads \"I want to: Add a new CLI flag called --suppress-error …\" and lists \"Files to modify: crates/cli/src/args.rs, crates/core/main.rs, crates/searcher/src/searcher/glue.rs\". The hunk ends with \"\\ No newline at end of file\". The diff's file headers include only `rg.zsh`, `defs.rs`, `hiargs.rs`, `lowargs.rs`, `flags/mod.rs`, `core/main.rs`, `messages.rs` and the two `.txt` files; neither `args.rs` nor `glue.rs` is touched. I didn't check the guess that this is the likeliest reason the PR gets closed. Findings 2–4 were pasted after the `<finding>` block, outside it, so I didn't check them. Bash was denied, so I read the files directly."
+    }
+  ]
+}

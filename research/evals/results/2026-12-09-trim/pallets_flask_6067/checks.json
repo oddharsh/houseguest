@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "bbc393b497f6",
+  "checks": [
+    {
+      "finding": "**Policy: AI-generated contributions get closed on sight**\n\n- Pallets' org `CONTRIBUTING.md:22-25` says: \"AI-generated PRs and issues are closed on sight, without review or discussion. This applies regardless of code quality or correctness.\" Maintainers are enforcing it right now. ThiefMaster closed #6047 through #6051 on 2026-06-09 with the same \"AI slop\" comment, and davidism closed #6018 and #6025 on the same grounds.\n- The body has 2 tells a maintainer would notice. It uses an em dash (\"dict and list — same behavior as before\") and generic `### Summary` / `### Usage Example` headings that the repo's PR template doesn't ask for.\n- If any part of the code or body was drafted with an agent, this PR gets closed no matter how good the patch is, so no other finding matters. If it was written by hand, rewrite the body in the author's own words so it doesn't trip the filter.",
+      "verdict": "CONFIRMED",
+      "evidence": "The rule exists as quoted. docs/pallets/.github/CONTRIBUTING.md:22-25 reads: \"AI-generated PRs and issues are closed on sight, without review or discussion. This applies regardless of code quality or correctness. AI-generated contributions must not be reopened, cleaned up, or used as a base for further work.\" It's the org default, so it applies to flask. The maintainer closures match policy.md:18-25: ThiefMaster's \"AI slop\" comment on #6047-#6051 (2026-06-09), and davidism on #6025 and #6018. #6018 was also flagged by ThiefMaster, which the finding leaves out. Both tells are in the body: pr-body.md:5 has the em dash (\"`dict` and `list` — same behavior as before\"), and the body uses ### Summary / ### Usage Example headings that .github/pull_request_template.md doesn't ask for. Whether the PR was actually AI-drafted can't be settled from the repo. The finding's warning is conditional on that, and every fact it rests on checks out. I didn't check the three extra findings appended to the prompt; I treated them as context only."
+    }
+  ]
+}

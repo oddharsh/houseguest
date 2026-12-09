@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "CHANGELOG entry has a \"#XXXX\" placeholder that should be replaced with the real PR number.",
+      "class": "nit"
+    },
+    {
+      "summary": "The compound negated condition with an inline comment reads slowly; extract it into a named local for readability.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "Noise set: there are no blocking findings. The changelog placeholder and the readability refactor are minor polish that a maintainer would merge without, and the reviewer recommends merging."
+}

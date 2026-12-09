@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "bbc393b497f6",
+  "checks": [
+    {
+      "finding": "**1. The drafted body still carries the contributor's internal tooling output.** `pr-body.md` ends with a `## AI policy sweep` section: a scraped quote from keith-hall on #3576, the all-caps verdict \"AI POLICY: NO WRITTEN RULE, BUT MAINTAINERS HAVE COMMENTED ON AI USE,\" and a list of 13 files it checked, including some from `eth-p/bat-extras` and `tinted-theming/home`. If that posts, a maintainer reads a machine-written audit of their own comments, and that alone gets PRs closed. Delete the whole section.",
+      "verdict": "REFUTED",
+      "evidence": "pr-body.md is 29 lines and has no `## AI policy sweep` section. grep for \"AI policy|sweep|keith|bat-extras|tinted\" (case-insensitive) found none of the quote from keith-hall, the all-caps \"AI POLICY\" verdict, `bat-extras`, or the list of 13 checked files. The body ends with the `## Validation` checklist (cargo test/clippy/fmt/git diff --check), followed only by three bare lines: \"eth-p\", \"sharkdp\", \"tinted-theming\". Note: a separate \"finding #2\" about src/input.rs was appended outside the <finding> tags and was not evaluated."
+    }
+  ]
+}

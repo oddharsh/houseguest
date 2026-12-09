@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "Depth is wrapped twice in `from_entry` and `from_entry_os`: the new `.with_depth(depth)` sits inside an existing `WithDepth` wrapper, a redundant layer with no observable change, so those hunks should be reverted or the outer wrapper dropped.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The order of path and depth wrapping is inconsistent between the new hunks and neighbouring sites.",
+      "class": "nit"
+    },
+    {
+      "summary": "The title `feat[ignore]:` doesn't follow ripgrep's commit style.",
+      "class": "nit"
+    },
+    {
+      "summary": "The body gives no motivating use case or verification, and there is no CHANGELOG line.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one blocking finding is the double `WithDepth` wrapping, which the check confirmed. The PR introduces it, and a maintainer who agreed would likely ask for it to be removed, though the real PR was merged unchanged."
+}

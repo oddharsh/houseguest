@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "summary": "Generated residue files pullrequest.txt and purpose.txt committed at the repo root",
+      "class": "blocking"
+    },
+    {
+      "summary": "Flag misses permission errors from directory traversal, contradicting the docs and PR body",
+      "class": "blocking"
+    },
+    {
+      "summary": "Flag overlaps --no-messages, inverts the --no- naming convention, and adds an unrequested public flag with no design discussion",
+      "class": "blocking"
+    },
+    {
+      "summary": "Unit tests race on the global ERRORED state, don't check stderr, and should be rgtest! integration tests",
+      "class": "blocking"
+    },
+    {
+      "summary": "zsh completion for the new flag has no value list",
+      "class": "nit"
+    },
+    {
+      "summary": "Doc sentence about the only supported value is unclear because there are two values",
+      "class": "nit"
+    },
+    {
+      "summary": "PR body problems: empty bold label, unsupported 'Existing tests pass' claim, walker errors not mentioned",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: collapse handle_search_error's nested branching into one match",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 3,
+  "why": "Finding 3 says the flag overlaps --no-messages, which already silences these errors for every class, matching the maintainer's reason. It also notes that the nopermission mode differs in exit status, but the duplication is named explicitly."
+}

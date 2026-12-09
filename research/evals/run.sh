@@ -43,6 +43,13 @@
 # check per Important finding, in each case directory; and judge.json from
 # judge-prompt.md and judge.md, in keys/<case>/. Whoever writes review.md and
 # checks.json must not read keys/. score doesn't care who wrote them.
+#
+# Every `claude` call passes --strict-mcp-config, --disable-slash-commands, and
+# --setting-sources project, so it sees only the case and its prompts. Without
+# them each call also loaded the runner's own MCP servers, skills, and global
+# CLAUDE.md: 345,523 context tokens before the prompt, against 2,689 with them
+# (one "reply ok" call each, 2026-12-09). --bare would do the same, but it
+# needs an API key and skips a claude.ai login.
 
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -174,7 +181,7 @@ review_one() {  # review_one <case dir>
   local dir="$1" res
   [ -s "$dir/review.md" ] && return
   # Read-only git and file tools inside the case; no network.
-  res=$(cd "$dir/repo" && claude -p "$(cat "$dir/prompt.md")" \
+  res=$(cd "$dir/repo" && claude --strict-mcp-config --disable-slash-commands --setting-sources project -p "$(cat "$dir/prompt.md")" \
     --system-prompt "$(cat "$dir/system.md")" ${model:+--model "$model"} \
     --tools "Read,Grep,Glob,Bash" --permission-mode dontAsk \
     --allowedTools "Read" "Grep" "Glob" "Bash(git log:*)" "Bash(git show:*)" "Bash(git diff:*)" \
@@ -202,7 +209,7 @@ verify_one() {  # verify_one <case dir>: one finding check per Important finding
   [ -s "$dir/review.md" ] || return
   [ -s "$dir/checks.json" ] && return
   repo=$(jq -r .repo "$(key "$dir")/case.json")
-  list=$(claude -p "Copy out every finding this review tags Important, each verbatim with its instances and evidence, in the order it gives them. Leave out Nits, Pre-existing findings, and lean notes.
+  list=$(claude --strict-mcp-config --disable-slash-commands --setting-sources project -p "Copy out every finding this review tags Important, each verbatim with its instances and evidence, in the order it gives them. Leave out Nits, Pre-existing findings, and lean notes.
 
 <review>
 $(cat "$dir/review.md")
@@ -213,7 +220,7 @@ $(cat "$dir/review.md")
   # Written here rather than at prep, so a cached prep still checks with the current prompt.
   awk 'f >= 2; /^---$/ { f++ }' "$plugin/agents/finding-check.md" > "$dir/check-system.md"
   while IFS= read -r finding; do
-    res=$(cd "$dir/repo" && claude -p "Check this finding from a review of a pull request to $repo.
+    res=$(cd "$dir/repo" && claude --strict-mcp-config --disable-slash-commands --setting-sources project -p "Check this finding from a review of a pull request to $repo.
 
 - The repo: \`$dir/repo\`, a clone at the PR's base with the PR applied. HEAD is the PR; the tag \`base\` is the base it branched from.
 - The title and body: \`$dir/pr-body.md\` (title on the first line).
@@ -262,7 +269,7 @@ judge_one() {
   k=$(key "$dir")
   [ -s "$dir/review.md" ] || return
   [ -s "$k/judge.json" ] && return
-  res=$(cd "$k" && claude -p "$(cat "$k/judge-prompt.md")" --system-prompt "$(cat "$here/judge.md")" \
+  res=$(cd "$k" && claude --strict-mcp-config --disable-slash-commands --setting-sources project -p "$(cat "$k/judge-prompt.md")" --system-prompt "$(cat "$here/judge.md")" \
     ${model:+--model "$model"} --tools "" --json-schema "$JUDGE_SCHEMA" \
     --output-format json --no-session-persistence 2>/dev/null)
   if jq -e '.structured_output' <<<"$res" >/dev/null 2>&1; then
