@@ -195,7 +195,7 @@ FINDINGS_SCHEMA='{"type":"object","required":["important"],"properties":{
   "important":{"type":"array","items":{"type":"string"}}}}'
 # shellcheck disable=SC2089  # a JSON schema, never run as a command
 CHECK_SCHEMA='{"type":"object","required":["verdict","evidence"],"properties":{
-  "verdict":{"enum":["CONFIRMED","REFUTED","PRE-EXISTING","UNSURE"]},"evidence":{"type":"string"}}}'
+  "verdict":{"enum":["CONFIRMED","REFUTED","PRE-EXISTING","HOLDS-IF","UNSURE"]},"evidence":{"type":"string"}}}'
 
 verify_one() {  # verify_one <case dir>: one finding check per Important finding
   local dir="$1" repo list finding res checks="[]"

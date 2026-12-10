@@ -122,6 +122,7 @@ Since each Important finding costs a round, none goes back until a second agent 
 - **CONFIRMED** stays Important.
 - **REFUTED** goes to no phase. Log it in `rounds.md` as `refuted` with the checker's evidence, and the reviewer answers it next round the way it answers a decline.
 - **PRE-EXISTING** becomes a Pre-existing finding.
+- **HOLDS-IF** starts no round on its own. Show the user its `Holds if:` line. If they know the answer, the finding becomes CONFIRMED or REFUTED on their word, quoted in `rounds.md`. If only a maintainer would know, a fresh phase 5 asks it in the body as the specific choice handed to the reviewer.
 - **UNSURE** starts no round on its own. Show it to the user with what the checker said would settle it.
 
 The loop stops in one of three ways:
