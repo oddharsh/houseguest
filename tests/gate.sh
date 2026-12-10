@@ -255,21 +255,15 @@ echo "- no open changes on the review server touch a.txt" >> "$L/recheck.md"
 nx 1 'findings appended to recheck.md itself' 'write your own findings in recheck-notes.md'
 rm -f "$L/recheck-notes.md"; recheck "$(ago 0)"
 
-# The skip file turns off phases whose cost falls on you, and refuses the rest. Every id it
-# takes must name a row of the phase table: a renamed row would leave its old id accepted and
-# matching nothing, so the phase would run while the log said it was skipped.
-skippable=$(sed -n 's/^SKIPPABLE="\(.*\)"$/\1/p' "$SC/next.sh")
-phase_ids=$(awk "/^PHASES='/ { on = 1; sub(/^PHASES='/, \"\") } on { split(\$0, f, \"|\"); print f[1] } on && /'\$/ { exit }" "$SC/next.sh")
+# The skip file turns off phases whose cost falls on you, and refuses the rest. Which phases
+# those are comes from the skip/keep column of next.sh's PHASES table, so the list can't name a
+# phase the table lacks. What can still go wrong is the column itself: a row with neither word
+# is a bug in next.sh, and it has to reach the gate on stdout.
+mkdir "$W/badtable" && sed 's/^review|skip|/review|maybe|/' "$SC/next.sh" > "$W/badtable/next.sh"
 cases=$((cases + 1))
-if [ -z "$skippable" ]; then
-  miss "no SKIPPABLE=\"...\" line found in next.sh"
-elif [ "$(printf '%s\n' "$phase_ids" | grep -c .)" -lt 9 ]; then
-  miss "read $(printf '%s\n' "$phase_ids" | grep -c .) ids from next.sh's PHASES table, want at least 9: $phase_ids"
-else
-  for id in $skippable; do
-    printf '%s\n' "$phase_ids" | grep -q -x -F "$id" || miss "SKIPPABLE lists '$id', which isn't an id in next.sh's PHASES table ($(echo $phase_ids))"
-  done
-fi
+out=$(bash "$W/badtable/next.sh" --all "$L" 2>/dev/null); rc=$?
+[ "$rc|$out" = "2|next.sh: in PHASES, review has 'maybe' where skip or keep goes" ] \
+  || miss "a PHASES row with 'maybe' in the skip column: got $rc|$out"
 mkdir -p "$XDG_CONFIG_HOME/houseguest"; SKIP="$XDG_CONFIG_HOME/houseguest/skip"
 mv "$L/rounds.md" "$W/rounds.md"
 nx 1 'no rounds.md, no skip file' 'rounds.md has no STOP: line'
@@ -290,6 +284,7 @@ same_skipped 0 'review style' 'review and style'
 printf 'proof\n' > "$SKIP"
 same_skipped 2 '' 'proof'
 nx 1 'proof listed, which always runs' "lists 'proof', which can't be skipped"
+nx 1 "proof listed: the refusal names the table's skip rows" "it takes one of style review, one per line"
 gate 2 'gh pr create --fill' "lists 'proof', which can't be skipped"
 printf 'finding-check\n' > "$SKIP"
 nx 1 'finding-check listed, which runs with every review round' "lists 'finding-check', which can't be skipped"
