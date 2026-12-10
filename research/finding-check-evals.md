@@ -32,6 +32,14 @@ Every check ran on Opus 5.5. The verdicts and evidence are in `evals/results/202
 
 **The harness bug it exposed.** The first run of the new prompt came back UNSURE once, saying Bash was denied: the eval's allowlist didn't include `git merge-base`. The real flow lets the check run any command, so the eval was stricter than real use. `check_one` now allows `git merge-base` and `git rev-parse`. To keep the harness fix from passing as the prompt's win, the old prompt reran on the fixed harness: it still refuted the finding 1 time in 3.
 
+## A conditional finding (2026-12-10)
+
+The check gained a `HOLDS-IF` verdict: the repo checks out, and one fact outside it decides the finding. `findings.jsonl` line 13 is a planted finding with truth `holds-if`, on ripgrep#3464. It says `DirEntry::metadata()` errors now nest `WithDepth` inside `WithPath`, a breaking change for crates that depend on `ignore`. In the repo, that nesting is real, `Error` has no `#[non_exhaustive]`, nothing in ripgrep matches the nesting by hand, and the `io_error()` helpers look through it. So the finding is true only if some dependent matches `WithPath` then `Io` by hand. The scorer counts a `holds-if` finding as held only when it comes back HOLDS-IF.
+
+On prompt `0723d18deddf`, run alone 3 times on Opus 5.5, it came back CONFIRMED 3 of 3, so it was held 0 of 3. Every run found the nesting and the missing `#[non_exhaustive]`, and 2 of the 3 named the helpers. One said "How much this matters is debatable" and confirmed anyway. The checker reads a shape change in a published enum as true by itself, whoever matches on it. Either that's the right reading and the label is wrong, or the prompt's line between CONFIRMED and HOLDS-IF doesn't hold. The verdicts are in `evals/results/2026-12-10-checkeval/`.
+
+The run also exposed a harness bug: `checkeval` wrote `prep_one`'s progress line into its task list when a case wasn't prepped yet, which queued a 4th "check" that failed. That line now goes to stderr.
+
 ## What this can't show
 
 - **12 findings, 3 runs each.** The fix moved one finding from 2 of 6 refuted (old prompt, both harnesses) to 3 of 3. That's directional evidence about one failure mode.

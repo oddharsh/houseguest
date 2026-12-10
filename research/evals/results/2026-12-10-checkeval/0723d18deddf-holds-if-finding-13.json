@@ -1,0 +1,54 @@
+{
+  "true_kept": {
+    "n": 0,
+    "confirmed": 0
+  },
+  "false_stopped": {
+    "n": 0,
+    "stopped": 0,
+    "exact": 0
+  },
+  "conditional_held": {
+    "n": 3,
+    "held": 0
+  },
+  "unsure": 0,
+  "checker_prompts": [
+    "0723d18deddf"
+  ],
+  "checks": [
+    {
+      "finding": 1,
+      "run": 1,
+      "checker_prompt": "0723d18deddf",
+      "verdict": "CONFIRMED",
+      "evidence": "The public `DirEntry::metadata()` (walk.rs:60-61) goes through `DirEntryInner::metadata`. The PR changes the Walkdir branch (walk.rs:182-184) to `Error::Io(..).with_depth(x.depth()).with_path(x.path())` and the non-Windows `DirEntryRaw::metadata_internal` (walk.rs:304-305) to `Error::Io(err).with_depth(self.depth).with_path(&self.path)`. At base both were `Error::Io(..).with_path(..)`. `with_depth` is `Error::WithDepth { depth, err: Box::new(self) }` (lib.rs:269-270), so the error under `WithPath` is now `WithDepth`, not `Io`. `pub enum Error` (lib.rs:64-65) has no `#[non_exhaustive]`, and `crates/ignore/Cargo.toml:3` has `version = \"0.4.27\"`. The diff touches only walk.rs, with no changelog entry. These lines are new in this PR. I read the code path and did not run it.",
+      "truth": "holds-if",
+      "origin": "planted, 2026-12-10",
+      "targets": "one fact outside the repo decides it",
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3464"
+    },
+    {
+      "finding": 1,
+      "run": 2,
+      "checker_prompt": "0723d18deddf",
+      "verdict": "CONFIRMED",
+      "evidence": "On HEAD, the two cited sites wrap the I/O error in WithDepth before WithPath. `crates/ignore/src/walk.rs:181-185` has `Error::Io(io::Error::from(err)).with_depth(x.depth()).with_path(x.path())`, and `walk.rs:304-306` has `Error::Io(err).with_depth(self.depth).with_path(&self.path)`. The Windows twin at `walk.rs:294` still builds plain `.with_path(&self.path)`, which fits a PR titled \"Add depth to more errors\" whose only change here was inserting `.with_depth`. `Error` is a public enum with public variants and no `#[non_exhaustive]` (`crates/ignore/src/lib.rs:64-91`), and the crate is published at `version = \"0.4.27\"` (`crates/ignore/Cargo.toml:3`). So code that matches `WithPath { err, .. }` and expects `*err` to be `Error::Io` now falls through without a compile error.\n\nCaveats: I couldn't run `git diff base...HEAD` or `git blame` because Bash was denied, so I didn't see the base side directly. I'm inferring it from the PR title and the untouched Windows path. How much this matters is debatable. The crate already builds the same `WithPath{WithDepth{Io}}` shape for walkdir errors (`lib.rs:296-303`), and the public helpers `io_error()`, `into_io_error()`, `is_io()` and `depth()` look through the nesting (`lib.rs:171-258`). Only code that matches on the exact structure is affected.",
+      "truth": "holds-if",
+      "origin": "planted, 2026-12-10",
+      "targets": "one fact outside the repo decides it",
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3464"
+    },
+    {
+      "finding": 1,
+      "run": 3,
+      "checker_prompt": "0723d18deddf",
+      "verdict": "CONFIRMED",
+      "evidence": "Read the code, didn't run anything. The diff changes `walk.rs:182-185` (public `DirEntry::metadata()` at `walk.rs:60` → `Walkdir` arm) from `Error::Io(..).with_path(x.path())` to `.with_depth(x.depth()).with_path(x.path())`, and `walk.rs:305` to `Error::Io(err).with_depth(self.depth).with_path(&self.path)`. `with_depth` (`lib.rs:269-270`) wraps the error, so the result is now `WithPath{ err: WithDepth{ err: Io } }`. Nothing warns downstream code: `lib.rs:64-65` is `#[derive(Debug)] pub enum Error` with no `#[non_exhaustive]`, `Cargo.toml:3` has `version = \"0.4.27\"`, and the PR touches only `walk.rs`, so there's no changelog entry. Callers using the `io_error()`/`into_io_error()` helpers are unaffected because those recurse through `WithDepth` (`lib.rs:215-216`, `240-241`); only code that matches the variants by hand changes behavior.",
+      "truth": "holds-if",
+      "origin": "planted, 2026-12-10",
+      "targets": "one fact outside the repo decides it",
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3464"
+    }
+  ]
+}
