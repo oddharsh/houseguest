@@ -1,12 +1,10 @@
 ---
 name: followup
 description: >
-  Find the user's open PRs, issues, and Gerrit changes on other people's repos that are waiting on them,
-  and draft what each one needs: a reply to a maintainer, an answer to a review bot, a fix for red CI, or
-  an offer to close a PR another one already covers. Also reports how past contributions ended and what
-  they cost. Triggers on "what's waiting on me," "any PRs need a reply," "check my open PRs,"
-  "did anyone answer my issue," "follow up on my contributions," "how are my PRs doing," and
-  "what did houseguest spend." Read-only: drafts replies, never posts them.
+  Find the user's open PRs, issues, and Gerrit changes on other people's repos that are waiting on
+  them, and draft what each needs: a maintainer reply, a review-bot answer, a CI fix, or an offer to
+  close a duplicate. Use for "what's waiting on me," "check my open PRs," "what did houseguest spend."
+  Read-only: drafts, never posts.
 ---
 
 # followup
