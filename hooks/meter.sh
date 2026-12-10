@@ -18,6 +18,10 @@
 # --plugin-dir checkout is a git repo. A run measured by hand has none, since the checkout doing
 # the measuring may not be the one that ran it.
 #
+# `skip` is the list of phases next.sh --skipped turned off when the run finished ([] for none),
+# so outcomes.sh can compare jobs with and without a phase. It's null when measured by hand, or
+# when the skip file was one next.sh refuses.
+#
 # A run is houseguest's when its agent type is houseguest:<name>, or its launch prompt names
 # oss-pr. The phase is the plugin agent's own, or the "phase N" the launch prompt opens with
 # ("Launch" in SKILL.md); a prompt with neither is logged as "unknown". Every other subagent is
@@ -51,7 +55,13 @@ version() {
   fi
 }
 
-measure() {  # measure <transcript> <agent type> <the hook's cwd, or ""> <houseguest version, or "">
+skipped() {  # the phases next.sh skips, as a JSON array; nothing when next.sh refuses the skip file
+  local list
+  list=$(bash "$(dirname "$0")/../skills/oss-pr/scripts/next.sh" --skipped 2>/dev/null) || return 0
+  printf '%s' "$list" | jq -R -s -c 'split("\n") | map(select(. != ""))'
+}
+
+measure() {  # measure <transcript> <agent type> <the hook's cwd, or ""> <houseguest version, or ""> <skip list as JSON, or "">
   local f="$1" type="$2" row cwd gitdir branch="" ledger="" url
   [ -s "$f" ] || return 0
   case "$type" in
@@ -99,20 +109,20 @@ measure() {  # measure <transcript> <agent type> <the hook's cwd, or ""> <houseg
     branch=$(git -C "$cwd" branch --show-current 2>/dev/null)
     url=$(remote -C "$cwd")
   fi
-  row=$(jq -c --arg b "$branch" --arg l "$ledger" --arg r "$url" --arg v "$4" '
+  row=$(jq -c --arg b "$branch" --arg l "$ledger" --arg r "$url" --arg v "$4" --argjson s "${5:-null}" '
     .branch = (if $b != "" then $b elif .branch == "HEAD" then null else .branch end)
     | .ledger = (if $l == "" then null else $l end) | .remote = (if $r == "" then null else $r end)
-    | .version = (if $v == "" then null else $v end)' <<<"$row")
+    | .version = (if $v == "" then null else $v end) | .skip = $s' <<<"$row")
   mkdir -p "$(dirname "$log")" && printf '%s\n' "$row" >> "$log"
 }
 
 if [ $# -eq 0 ]; then
   input=$(cat)
   field() { jq -r ".$1 // empty" <<<"$input" 2>/dev/null; }
-  measure "$(field agent_transcript_path)" "$(field agent_type)" "$(field cwd)" "$(version)"
+  measure "$(field agent_transcript_path)" "$(field agent_type)" "$(field cwd)" "$(version)" "$(skipped)"
   exit 0
 fi
 for f in "$@"; do
-  measure "$f" "$(jq -r '.agentType // empty' "${f%.jsonl}.meta.json" 2>/dev/null)" "" ""
+  measure "$f" "$(jq -r '.agentType // empty' "${f%.jsonl}.meta.json" 2>/dev/null)" "" "" ""
 done
 exit 0

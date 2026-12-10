@@ -16,7 +16,7 @@ set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 # Your own git config may rewrite remote URLs (url.<base>.insteadOf).
-export HOUSEGUEST_STATE="$W/state" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+export HOUSEGUEST_STATE="$W/state" XDG_CONFIG_HOME="$W/config" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 LOG="$HOUSEGUEST_STATE/phases.jsonl"
 
 mkdir "$W/bin"
@@ -76,8 +76,11 @@ transcript() {
         content: [{type: "text", text: "Done."}]}})' > "$W/agent-$1.jsonl"
 }
 # The hook as Claude Code installs it, in a directory named for the plugin's commit, plus one
-# directory that's neither a commit nor a checkout.
+# directory that's neither a commit nor a checkout. The two commits carry next.sh, which says
+# what the skip file turns off; the third has none, so it logs no skip list.
 for at in 0123456789ab fedcba987654 plain; do mkdir -p "$W/$at/hooks" && cp "$ROOT/hooks/meter.sh" "$W/$at/hooks/"; done
+for at in 0123456789ab fedcba987654; do mkdir -p "$W/$at/skills/oss-pr/scripts" && cp "$ROOT/skills/oss-pr/scripts/next.sh" "$W/$at/skills/oss-pr/scripts/"; done
+mkdir -p "$W/config/houseguest"; SKIP="$W/config/houseguest/skip"
 stop() {  # stop <agent id> <agent type>: the hook, as Claude Code calls it, from the install at $AT
   jq -n --arg p "$W/agent-$1.jsonl" --arg t "$2" '{hook_event_name: "SubagentStop", agent_id: "x", agent_type: $t,
     agent_transcript_path: $p, cwd: "/elsewhere"}' | bash "$W/${AT:-0123456789ab}/hooks/meter.sh"
@@ -99,7 +102,7 @@ transcript a1 s1 "$W/scratch" "You are running phase 4 (proof) of the houseguest
 out=$(stop a1 general-purpose 2>&1); rc=$?
 same "the hook exits 0 and prints nothing" "$rc|$out" "0|"
 same "a phase launched as a general-purpose agent, its job from the ledger it was given" "$(line 'select(.agent == "a1")')" \
-  "{\"agent\":\"a1\",\"branch\":\"fix-x\",\"cwd\":\"$W/scratch\",\"end\":\"2026-11-01T10:01:30.000Z\",\"ledger\":\"$F/.git/houseguest/fix-x\",\"phase\":\"proof\",\"remote\":\"https://github.com/me/proj.git\",\"requests\":2,\"session\":\"s1\",\"start\":\"2026-11-01T10:00:00.000Z\",\"tokens\":{\"model-a\":{\"cache_read\":3000,\"cache_write\":50,\"in\":15,\"out\":120}},\"tools\":1,\"type\":\"general-purpose\",\"v\":1,\"version\":\"0123456789ab\"}"
+  "{\"agent\":\"a1\",\"branch\":\"fix-x\",\"cwd\":\"$W/scratch\",\"end\":\"2026-11-01T10:01:30.000Z\",\"ledger\":\"$F/.git/houseguest/fix-x\",\"phase\":\"proof\",\"remote\":\"https://github.com/me/proj.git\",\"requests\":2,\"session\":\"s1\",\"skip\":[],\"start\":\"2026-11-01T10:00:00.000Z\",\"tokens\":{\"model-a\":{\"cache_read\":3000,\"cache_write\":50,\"in\":15,\"out\":120}},\"tools\":1,\"type\":\"general-purpose\",\"v\":1,\"version\":\"0123456789ab\"}"
 
 # A subagent that isn't houseguest's leaves no line, though a tool result of its mentions oss-pr.
 transcript b1 s1 "$F" "Find where the config is parsed." 20
@@ -115,6 +118,7 @@ AT=plain stop a3 general-purpose
 same "no phase number, and a worktree's ledger" "$(line "select(.agent == \"a3\") | $job")" \
   "[\"unknown\",\"feat/no-pr\",\"$F/.git/worktrees/w1/houseguest/feat/no-pr\",\"https://github.com/me/proj.git\"]"
 same "an install in a directory that names no commit logs no version" "$(line 'select(.agent == "a3") | .version')" null
+same "and, with no next.sh beside it, no skip list" "$(line 'select(.agent == "a3") | .skip')" null
 
 transcript a4 s3 "$W/own" "Run phase 1 (recon) of the houseguest oss-pr skill." 20
 echo '{"agentType": "general-purpose"}' > "$W/agent-a4.meta.json"
@@ -122,6 +126,7 @@ bash "$ROOT/hooks/meter.sh" "$W/agent-a4.jsonl"
 same "by hand, the type from .meta.json; with no ledger, the job from where the session sits" "$(line "select(.agent == \"a4\") | $job")" \
   '["recon","fix-own",null,"git@github.com:me/own.git"]'
 same "by hand, no version, since this checkout may not be the one that ran it" "$(line 'select(.agent == "a4") | .version')" null
+same "by hand, no skip list either" "$(line 'select(.agent == "a4") | .skip')" null
 
 transcript a5 s2 "$F" "Run phase 5 (copy) of the houseguest oss-pr skill. Ledger: $F/.git/houseguest/boom/" 20
 stop a5 general-purpose
@@ -130,7 +135,10 @@ AT=fedcba987654 stop a6 houseguest:final-check
 # A day later, the boom job runs again after houseguest updated: the job takes the later version.
 transcript a10 s7 "$F" "Run phase 6 (review) of the houseguest oss-pr skill. Ledger: $F/.git/houseguest/boom/" 20
 sed -i.bak 's/2026-11-01T/2026-11-02T/' "$W/agent-a10.jsonl"
+printf 'review\nstyle\n' > "$SKIP"
 AT=fedcba987654 stop a10 general-purpose
+rm "$SKIP"
+same "a run under a skip file logs what it turned off" "$(line 'select(.agent == "a10") | .skip')" '["review","style"]'
 same "a blind phase inside the clone: the branch git reports, whatever gitBranch says" "$(line "select(.agent == \"a6\") | $job")" \
   '["final","sit",null,"https://github.com/me/proj.git"]'
 
@@ -145,6 +153,13 @@ git init -q "$W/dev" && cp -R "$W/plain/hooks" "$W/dev/" && git -C "$W/dev" add 
 transcript a9 s6 "$W/scratch" "Run phase 0 of the houseguest oss-pr skill." 20
 HOUSEGUEST_STATE="$W/dev-state" AT=dev stop a9 general-purpose
 same "a checkout's version is its HEAD" "$(jq -r .version "$W/dev-state/phases.jsonl")" "$(git -C "$W/dev" rev-parse --short=12 HEAD)"
+
+# A skip file next.sh refuses: the run is logged, with no skip list, since none ran as written.
+transcript a11 s8 "$W/scratch" "Run phase 0 of the houseguest oss-pr skill." 20
+printf 'proof\n' > "$SKIP"
+HOUSEGUEST_STATE="$W/bad-state" stop a11 general-purpose
+rm "$SKIP"
+same "a refused skip file logs skip as null" "$(jq -c .skip "$W/bad-state/phases.jsonl")" null
 
 before=$(lines)
 out=$(echo 'not json' | bash "$ROOT/hooks/meter.sh" 2>&1); rc=$?
@@ -178,14 +193,16 @@ same "a session outside any clone that named no ledger" "$(printf '%s\n' "$rows"
 same "a job on your own repo is left out" "$(row fix-own '.repo')" ""
 
 table=$(bash "$ROOT/skills/oss-pr/scripts/outcomes.sh" 2>/dev/null)
-# One row per repo and version: fix-x and wt-branch ran at 0123456789ab; sit, and boom's later run, at fedcba987654;
-# and feat/no-pr from a directory that names no commit.
+# One row per repo, version, and skip list: fix-x and wt-branch ran at 0123456789ab; sit at
+# fedcba987654; boom's later run at fedcba987654 with review and style off; and feat/no-pr
+# from a directory that names no commit.
 same "the rollup by repo and version" "$(printf '%s\n' "$table" | sed -n '/^REPO  *HOUSEGUEST/,/^$/p' | sed '$d')" \
-"REPO       HOUSEGUEST    JOBS  MERGED  CLOSED  OPEN  NO PR
-(scratch)  0123456789ab  1     0       0       0     1
-up/proj    unrecorded    1     0       0       0     1
-up/proj    0123456789ab  2     1       1       0     0
-up/proj    fedcba987654  2     1       0       0     1"
+"REPO       HOUSEGUEST    SKIPPED       JOBS  MERGED  CLOSED  OPEN  NO PR
+(scratch)  0123456789ab  none          1     0       0       0     1
+up/proj    unrecorded    unrecorded    1     0       0       0     1
+up/proj    0123456789ab  none          2     1       1       0     0
+up/proj    fedcba987654  none          1     1       0       0     0
+up/proj    fedcba987654  review,style  1     0       0       0     1"
 same "the table's totals" "$(printf '%s\n' "$table" | tail -n 3)" \
 "6 jobs: 2 merged (1 landed by hand), 1 closed unmerged, 0 open, 3 with no PR.
 Output tokens per merged PR: 505 (every job's output tokens over 2 merged).

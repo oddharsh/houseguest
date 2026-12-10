@@ -3,6 +3,7 @@
 #
 #   next.sh [LEDGER]         the first phase whose condition doesn't hold on HEAD, and why
 #   next.sh --all [LEDGER]   every condition that doesn't hold, one per line (the PR gate's list)
+#   next.sh --skipped        the phases the skip file turns off, one per line (hooks/meter.sh logs them)
 #
 # The phases are one ordered table, and each has a condition over the ledger. The first that
 # fails is what runs next, so a new commit, a rewritten body, or an edited verdict sends the job
@@ -14,6 +15,33 @@
 
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+
+# The skip file turns phases off, to measure whether a newer model still needs them: meter.sh
+# logs the list beside each run's version, and outcomes.sh splits jobs by it. Only phases whose
+# cost falls on you can go. The intent check, recon, proof, and final check each stop a PR that
+# a maintainer would have to close, so they always run.
+SKIPPABLE="style review"
+skipfile="${XDG_CONFIG_HOME:-$HOME/.config}/houseguest/skip"
+skips="" bad=""
+if [ -f "$skipfile" ]; then
+  while read -r id rest || [ -n "$id" ]; do
+    case "$id" in ""|"#"*) continue ;; esac
+    if [ -n "$rest" ]; then
+      bad="${bad:+$bad, }'$id $rest'"
+    else
+      case " $SKIPPABLE " in
+        *" $id "*) skips="${skips:+$skips }$id" ;;
+        *) bad="${bad:+$bad, }'$id'" ;;
+      esac
+    fi
+  done < "$skipfile"
+fi
+if [ "${1:-}" = "--skipped" ]; then
+  [ -z "$bad" ] || { echo "next.sh: $skipfile lists $bad; it takes one of: $SKIPPABLE, one per line" >&2; exit 2; }
+  for id in $skips; do echo "$id"; done
+  exit 0
+fi
+
 all=""; [ "${1:-}" = "--all" ] && { all=1; shift; }
 ledger="${1:-$(git rev-parse --git-dir)/houseguest/$(git branch --show-current)}"
 head=$(git rev-parse HEAD)
@@ -169,8 +197,16 @@ review|6 maintainer review|agents/maintainer-review.md, then a finding check per
 final|7 final check|agents/final-check.md, in its own subagent and a scratch clone
 recheck|recheck|scripts/recheck.sh --save, right before the PR'
 
-held="" after="" next="" failed=""
+held="" after="" next="" failed="" skipped=""
+# A skip file the table can't honor is the first thing to fix, and the gate blocks on it too.
+if [ -n "$bad" ]; then
+  why="$skipfile lists $bad, which can't be skipped: it takes one of $SKIPPABLE, one per line"
+  failed=1
+  [ -n "$all" ] && echo "$why"
+  next="skip file|edit $skipfile"; first_why="$why"
+fi
 while IFS='|' read -r id label launch; do
+  case " $skips " in *" $id "*) skipped="${skipped:+$skipped, }$label"; continue ;; esac
   [ -n "$next" ] && [ -z "$all" ] && { after="${after:+$after, }$label"; continue; }
   why=""
   if "p_$id"; then held="${held:+$held, }$label"
@@ -186,6 +222,7 @@ EOF
 if [ -n "$all" ]; then [ -z "$failed" ]; exit $?; fi
 if [ -z "$next" ]; then
   echo "READY: every phase holds on $head. Show the user pr-title.txt, pr-body.md, and the exact command, and wait for a yes."
+  [ -n "$skipped" ] && echo "skipped: $skipped (listed in $skipfile; tell the user)"
   exit 0
 fi
 if [ -n "$stop" ]; then
@@ -201,4 +238,5 @@ echo "NEXT: phase ${next%%|*} (${next#*|})"
 echo "  why: $first_why"
 echo "held: ${held:-nothing yet}"
 [ -n "$after" ] && echo "after: $after"
+[ -n "$skipped" ] && echo "skipped: $skipped (listed in $skipfile)"
 exit 1
