@@ -222,6 +222,14 @@ FINDINGS_SCHEMA='{"type":"object","required":["important"],"properties":{
 CHECK_SCHEMA='{"type":"object","required":["verdict","evidence"],"properties":{
   "verdict":{"enum":["CONFIRMED","REFUTED","PRE-EXISTING","HOLDS-IF","UNSURE"]},"evidence":{"type":"string"}}}'
 
+# meta_add <case dir> <stage> <json>: record a later stage's spend beside the
+# review's, so review.meta.json holds what one case cost end to end.
+meta_add() {
+  local m="$1/review.meta.json"
+  [ -f "$m" ] || return 0
+  jq --arg s "$2" --argjson v "$3" '.[$s] = $v' "$m" > "$m.new" && mv "$m.new" "$m"
+}
+
 verify_one() {  # verify_one <case dir>: one finding check per Important finding
   local dir="$1" repo list finding res checks="[]"
   [ -s "$dir/review.md" ] || return
@@ -236,13 +244,17 @@ $(cat "$dir/review.md")
   jq -e '.structured_output.important' <<<"$list" >/dev/null 2>&1 \
     || { echo "verify: $(basename "$dir") couldn't list its findings" >&2; return; }
   check_system "$dir"
+  local cost calls=1
+  cost=$(jq .total_cost_usd <<<"$list")
   while IFS= read -r finding; do
     res=$(check_one "$dir" "$repo" "$finding") \
       || { echo "verify: $(basename "$dir") failed a check" >&2; return; }
-    checks=$(jq -c --argjson f "$finding" --argjson c "$res" '. + [{finding: $f} + $c]' <<<"$checks")
+    cost=$(jq --argjson c "$cost" '$c + .cost_usd' <<<"$res"); calls=$((calls + 1))
+    checks=$(jq -c --argjson f "$finding" --argjson c "$res" '. + [{finding: $f} + ($c | del(.cost_usd))]' <<<"$checks")
   done < <(jq -c '.structured_output.important[]' <<<"$list")
   jq -n --arg p "$(git hash-object "$dir/check-system.md" | cut -c1-12)" --argjson c "$checks" \
     '{checker_prompt: $p, checks: $c}' > "$dir/checks.json"
+  meta_add "$dir" verify "$(jq -n --argjson c "$cost" --argjson n "$calls" '{cost_usd: $c, calls: $n}')"
   echo "verify: $(basename "$dir") ($(jq '[.checks[] | select(.verdict == "REFUTED")] | length' "$dir/checks.json") refuted of $(jq '.checks | length' "$dir/checks.json"))"
 }
 
@@ -251,7 +263,7 @@ check_system() {  # check_system <case dir>: the checker prompt under test, writ
   awk 'f >= 2; /^---$/ { f++ }' "$plugin/agents/finding-check.md" > "$1/check-system.md"
 }
 
-check_one() {  # check_one <case dir> <owner/repo> <finding as a JSON string>: the verdict object on stdout
+check_one() {  # check_one <case dir> <owner/repo> <finding as a JSON string>: the verdict object, plus the call's cost_usd, on stdout
   local dir="$1" repo="$2" finding="$3" res
   res=$(cd "$dir/repo" && claude --strict-mcp-config --disable-slash-commands --setting-sources project -p "Check this finding from a review of a pull request to $repo.
 
@@ -270,7 +282,7 @@ This check runs offline, on a PR from the past. You can read files and run read-
       --allowedTools "Read" "Grep" "Glob" "Bash(git log:*)" "Bash(git show:*)" "Bash(git diff:*)" \
         "Bash(git blame:*)" "Bash(git grep:*)" "Bash(git merge-base:*)" "Bash(git rev-parse:*)" "Bash(git ls-files:*)" "Bash(ls:*)" "Bash(wc:*)" \
       --add-dir "$dir" --json-schema "$CHECK_SCHEMA" --output-format json --no-session-persistence 2>/dev/null)
-  jq -ce '.structured_output | select(.verdict)' <<<"$res" 2>/dev/null
+  jq -ce 'select(.structured_output.verdict) | .structured_output + {cost_usd: .total_cost_usd}' <<<"$res" 2>/dev/null
 }
 
 # shellcheck disable=SC2089  # a JSON schema, never run as a command
@@ -301,6 +313,7 @@ judge_one() {
     --output-format json --no-session-persistence 2>/dev/null)
   if jq -e '.structured_output' <<<"$res" >/dev/null 2>&1; then
     jq '.structured_output' <<<"$res" > "$k/judge.json"
+    meta_add "$dir" judge "$(jq '{cost_usd: .total_cost_usd, turns: .num_turns}' <<<"$res")"
     echo "judge: $(basename "$dir")"
   else
     echo "judge: $(basename "$dir") failed" >&2
@@ -385,7 +398,7 @@ checkeval_score() {
 
 each() {  # each <fn>: run fn over every case dir, $jobs at a time
   local fn="$1" d
-  export -f key review_one verify_one check_system check_one judge_one judge_prompt
+  export -f key meta_add review_one verify_one check_system check_one judge_one judge_prompt
   # shellcheck disable=SC2090  # JSON schemas, exported as data for the subshells
   export out model plugin here JUDGE_SCHEMA FINDINGS_SCHEMA CHECK_SCHEMA
   for d in "$out"/*/; do [ -f "$d/prompt.md" ] && echo "${d%/}"; done \

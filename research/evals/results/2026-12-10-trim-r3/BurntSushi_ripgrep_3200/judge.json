@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "The PR changes the correct `\\b{end-half}` wording to the invalid `{end-half}\\b` (also dropping the roff `\\\\` escape, which garbles the man page); the existing text matches what -w does, so the PR should be closed.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The single finding says `{end-half}\\b` isn't valid syntax and replaces correct documentation with a wrong pattern, which is the maintainer's reason. The check confirmed it."
+}

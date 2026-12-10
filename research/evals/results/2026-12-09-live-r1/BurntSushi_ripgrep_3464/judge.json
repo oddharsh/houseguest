@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "Depth is wrapped twice in from_entry and the Windows from_entry_os: .with_depth(depth) was added inside an already-present Error::WithDepth wrapper.",
+      "class": "blocking"
+    },
+    {
+      "summary": "No test covers the new depth propagation, such as a dangling symlink in a parallel walk with follow_links.",
+      "class": "nit"
+    },
+    {
+      "summary": "The hand-built metadata error could use map_err(Error::from_walkdir), which already keeps depth and path.",
+      "class": "nit"
+    },
+    {
+      "summary": "The one-sentence PR body doesn't name the motivating case or which sites actually gain depth.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one blocking finding is the double depth wrapping, which the check confirmed the PR introduced, although the maintainers merged without asking for changes. The missing test, the from_walkdir rewrite and the thin body wouldn't hold the merge."
+}

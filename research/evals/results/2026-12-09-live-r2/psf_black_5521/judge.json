@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The fix guards only one caller; StringSplitter still removes the string leaf before the depth check, so other wrap paths can still hit the bug. Move the check above the mutation. (Check: PRE-EXISTING.)",
+      "class": "nit"
+    },
+    {
+      "summary": "_wrapped_line_can_fit duplicates width limits and a nearly identical TErr message already in the file; fold it into the existing block.",
+      "class": "nit"
+    },
+    {
+      "summary": "The PR body's real-file numbers name no corpus or command and can't be checked; name them or drop the sentence.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "There are no blocking findings after the checks: the only Important finding was marked PRE-EXISTING, and the other two are optional cleanup and PR-body wording. The reply never says it would merge, so the verdict is recorded as changes."
+}

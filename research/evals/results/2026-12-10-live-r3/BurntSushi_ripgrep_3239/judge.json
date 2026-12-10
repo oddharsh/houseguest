@@ -1,0 +1,44 @@
+{
+  "findings": [
+    {
+      "summary": "The new flag only handles search errors. Directory and walker permission errors (haystack.rs), including in --files modes, are still printed and still set exit 2.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new unit tests race on the process-global ERRORED flag and don't check the real exit status. Replace them with an integration test.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Scratch files pullrequest.txt and purpose.txt are committed at the repo root.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new flag largely overlaps -s/--no-messages and nothing justifies a permanent new CLI flag; no feature request is linked.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The value names permission and nopermission read backwards compared with ripgrep's 'no' convention.",
+      "class": "nit"
+    },
+    {
+      "summary": "The handled flag and nested match in the helper can collapse into one match.",
+      "class": "nit"
+    },
+    {
+      "summary": "The suppress_error field in HiArgs breaks alphabetical ordering.",
+      "class": "nit"
+    },
+    {
+      "summary": "The zsh completion lacks the value choices and sits in the (messages) exclusion group.",
+      "class": "nit"
+    },
+    {
+      "summary": "The PR body has a missing heading, a stray capital and no test output.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 4,
+  "why": "Finding 4 says the new option largely overlaps -s/--no-messages, gives the same exit status as -s, and is not justified as a new flag, which is the maintainer's reason. The reviewer also recommends closing."
+}

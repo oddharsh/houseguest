@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "summary": "No end-to-end test covers the hiargs.rs wiring (pattern expansion plus forced fixed_strings); add an rgtest! in tests/feature.rs.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Docs and comments say a regex is generated, but the code builds a set of literal strings; -x/-w limits should be stated plainly.",
+      "class": "nit"
+    },
+    {
+      "summary": "A doc_long line in defs.rs runs about 110 columns while others wrap at 79.",
+      "class": "nit"
+    },
+    {
+      "summary": "An empty pattern expands to no literals, so `rg --base64 ''` matches nothing, unlike `rg -F ''`.",
+      "class": "nit"
+    },
+    {
+      "summary": "Comments at base64.rs:116-126 saying 'Skip the leading chars covered by lead' are misleading.",
+      "class": "nit"
+    },
+    {
+      "summary": "Em dashes in base64.rs comments, unlike other Rust files under crates/.",
+      "class": "nit"
+    },
+    {
+      "summary": "Base64Mode duplicates Option<base64::Alphabet>; collapse them into one enum (lean).",
+      "class": "nit"
+    },
+    {
+      "summary": "Vec::with_capacity(264) has no measured reason; use Vec::new().",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "Miss: no finding says base64 flags are out of scope or belong in a wrapper script. The reply only mentions a 'scope risk' (no linked issue) under 'Notes that are not findings', without asking to close or naming that cause."
+}

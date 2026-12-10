@@ -1,0 +1,36 @@
+{
+  "findings": [
+    {
+      "summary": "--base64 silently accepts -i, -x and -w, which still apply to the encoded literals and give false positives or missed matches",
+      "class": "blocking"
+    },
+    {
+      "summary": "Docs misdescribe behaviour: they say a regex is generated, promise matches in line-wrapped data such as certificates, and omit the false-positive caveat for short queries",
+      "class": "blocking"
+    },
+    {
+      "summary": "No end-to-end test of rg --base64 covering the wiring such as forced fixed strings",
+      "class": "blocking"
+    },
+    {
+      "summary": "A doc line in defs.rs exceeds the 79-column wrap",
+      "class": "nit"
+    },
+    {
+      "summary": "An empty pattern under --base64 matches nothing silently, unlike plain rg",
+      "class": "nit"
+    },
+    {
+      "summary": "Base64Mode enum duplicates Option<Alphabet> and could be removed",
+      "class": "nit"
+    },
+    {
+      "summary": "The url_safe_literals_have_no_standard_only_chars test is redundant",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The maintainer rejected the feature as out of scope for ripgrep, saying a wrapper script should do it. No finding questions the scope or suggests a wrapper; the review only asks for fixes to code, docs and tests."
+}

@@ -1,0 +1,36 @@
+{
+  "findings": [
+    {
+      "summary": "The memory claim can't be reproduced and can only describe interpreted Black, since mypyc-compiled classes gain little from slots; the body and changelog don't say so.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The claim of removed intermediate allocations is false: several changed lines allocate as much or more (update_sibling_maps pre-fill and copy, leaves[1:], extend with tuples). Revert or measure them.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The perf PR bundles many unrelated stylistic and refactoring changes that save no memory; drop them or split them out.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Switching Base and BasePattern to ABC adds slower isinstance checks on a hot path, without measurement.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Parser.used_names is still built and stored but never read, despite the body saying it was removed.",
+      "class": "nit"
+    },
+    {
+      "summary": "Leaf.__init__ now treats an explicit prefix=\"\" differently when a context is given, though no in-repo caller does this.",
+      "class": "nit"
+    },
+    {
+      "summary": "Dropping the defensive list(children) copy lets Node share a list with a future caller (pre-existing).",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 3,
+  "why": "Finding 3 states the maintainer's reason: one performance PR bundles many unrelated small changes that save no memory and should be dropped or split out. Findings 1 and 2 attack the performance claim, not the PR's lack of focus."
+}

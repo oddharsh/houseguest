@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The checklist claim that previously formatted code formats the same is false: the body's own example now keeps a blank line. The reviewer asks for the claim to be corrected and backed by a run, or the change moved under --preview.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new fmt: skip whitespace check duplicates the one below it; reorder the checks to drop the extra guard and comment.",
+      "class": "nit"
+    },
+    {
+      "summary": "The test file doesn't include the ENDMARKER-prefix second-pass crash case from the body; add one more block.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one blocking finding is the false stability claim in the PR body, which the check confirmed and which falls under the rubric's false-claim category, although the maintainers merged without asking for changes. The other two are optional polish: a small refactor and an extra test case on top of existing new tests."
+}

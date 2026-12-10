@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "0723d18deddf",
+  "checks": [
+    {
+      "finding": "**1. Nothing tests that `--base64` actually forces fixed-strings matching end to end.**\n- **Where:** `crates/core/flags/hiargs.rs:149-161` is the only place `--base64` turns on `-F`. It does this by passing a local `fixed_strings` into `HiArgs` (line 290).\n- **What the tests cover:** `base64.rs::matches_every_alignment` builds its own `RegexMatcherBuilder` with `.fixed_strings(true)` hard-coded. `test_base64`/`test_base64url` in `defs.rs` only check how `LowArgs` parses the flags.\n- **Why that's a gap:** if line 290 went back to `low.fixed_strings`, every unit test would still pass. But each expanded literal would then be parsed as a regex. `+` from the standard alphabet would act as a quantifier, so `rg --base64 '?'` would silently report wrong matches or fail to compile.\n- **How the repo does it:** user-facing search features get an `rgtest!` case in `tests/feature.rs`.\n- **Fix:** add one `rgtest!` that runs `rg --base64 admin` against a fixture containing `...a3ViZS1hZG1pbj...` and checks the output. Add a second for `--base64url` on input whose encoding contains `-`/`_`.",
+      "verdict": "CONFIRMED",
+      "evidence": "No test runs --base64 or --base64url from the command line, so nothing would catch the fixed-strings forcing being lost. I confirmed this by reading the code; read-only access meant I couldn't revert line 290 and run the suite. crates/core/flags/hiargs.rs:149-161 returns `true` for `fixed_strings` when a base64 mode is on, and that local is passed into HiArgs at line 290. The only matcher test, base64.rs:247-264 (`matches_every_alignment`), builds its own `RegexMatcherBuilder::new().fixed_strings(true)`. defs.rs `test_base64` (line 398) and `test_base64url` (line 462) only compare `args.base64` with `Base64Mode::*`. `git diff base...HEAD --stat` changes no file under tests/, and `grep -rn base64 tests/` finds only an unrelated comment at tests/json.rs:113, while tests/feature.rs holds 82 `rgtest!` cases for other features. Changing line 290 back to `low.fixed_strings` would therefore leave every existing test passing."
+    }
+  ]
+}

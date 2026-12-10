@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "The reproducer in the PR body is wrong: a literal é in a bytes literal is invalid Python, so it can't produce the claimed INTERNAL ERROR, and the --fast output shows the x line unchanged despite claiming values change.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The only finding asks for the PR body's reproducer to be fixed before merging. The check confirmed it, and a false claim in the body counts as blocking, although the maintainers merged without asking for changes."
+}

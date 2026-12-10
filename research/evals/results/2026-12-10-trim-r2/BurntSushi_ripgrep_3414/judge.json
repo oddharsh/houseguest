@@ -1,0 +1,32 @@
+{
+  "findings": [
+    {
+      "summary": "-i/--ignore-case, including from a config file, makes the base64 literals match case-insensitively and gives wrong matches; force case sensitivity or reject the combination",
+      "class": "blocking"
+    },
+    {
+      "summary": "An empty pattern with --base64 matches nothing or is silently dropped, unlike -F ''",
+      "class": "nit"
+    },
+    {
+      "summary": "Help text wrongly says a regex is generated, has an over-long line, and overpromises literal byte string handling",
+      "class": "nit"
+    },
+    {
+      "summary": "No end-to-end rgtest integration test runs rg --base64, so the hiargs.rs override is untested",
+      "class": "blocking"
+    },
+    {
+      "summary": "Base64Mode enum duplicates Option<base64::Alphabet> and could be removed",
+      "class": "nit"
+    },
+    {
+      "summary": "Two unit tests repeat what stronger tests already check",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The only finding stating the maintainer's reason (out of scope, a wrapper script can do it) was the scope finding, which the check marked REFUTED, so it is excluded. None of the remaining findings say the feature doesn't belong in ripgrep."
+}

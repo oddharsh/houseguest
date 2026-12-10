@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The -pnp test case passes with or without the fix, so it can't catch a regression; drop it or add a comment.",
+      "class": "nit"
+    },
+    {
+      "summary": "Four cases are folded into one test function; split them to make failures easier to read.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: the combined-flag scan treats values of value-taking short options (e.g. -lbash, -ljson) as flags; out of scope, worth an issue.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The review raises no blocking findings: two optional test polish points and a pre-existing issue it calls out of scope. It recommends merging, which matches the real outcome."
+}

@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The PR force-disables paging for --list-themes, undoing the deliberately added paging feature (#3239, #3457), including an explicit --paging=always, and the body doesn't address it.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Missing CHANGELOG entry, which CONTRIBUTING requires and CI checks.",
+      "class": "blocking"
+    },
+    {
+      "summary": "If the override stays, the list-themes check at app.rs:305-306 becomes dead code (lean, -2 lines).",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding states the maintainer's reason: paging for --list-themes was added on purpose (#3239), and this PR force-disables it, reversing that choice."
+}

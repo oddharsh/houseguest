@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "The fix only closes the _prefer_paren_wrap_match path; other matchers can still hit the same remove-then-give-up sequence in StringSplitter (untested by the reviewer). Suggests moving the depth check before the leaf removal, or noting the limit in the body.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "Noise set: there are no blocking findings. The single finding is an optional, unverified follow-up about other code paths, and the reviewer says it would merge."
+}

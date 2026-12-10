@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "0723d18deddf",
+  "checks": [
+    {
+      "finding": "**1. The PR may break the org AI policy (`pallets/.github/CONTRIBUTING.md`, \"AI-Generated Contributions\").**\n> \"AI-generated PRs and issues are closed on sight, without review or discussion. This applies regardless of code quality or correctness.\"\n\nMaintainers are enforcing this rule actively. `policy.md` lists five PRs (#6047–#6051, 2026-06-09) closed with \"What made you think sending us this AI slop is even remotely acceptable?!\", plus #6018 and #6025. The body is a templated \"Summary / Usage Example\" with a padded example class, and that alone would trigger the check. I can't confirm authorship from the repo.\nHolds if: the change or body was produced with an LLM.",
+      "verdict": "HOLDS-IF",
+      "evidence": "The rule is real and covers this PR. `docs/pallets/.github/CONTRIBUTING.md:20-22`, under \"## AI-Generated Contributions\", says: \"AI-generated PRs and issues are closed on sight, without review or discussion.\" `policy.md:5-6` gives the full text, including \"This applies regardless of code quality or correctness.\" It is the org-wide default for pallets, and flask's own docs don't override it. Maintainers do enforce it: `policy.md:18-25` lists ThiefMaster's \"AI slop\" closures of #6047–#6051 on 2026-06-09, plus #6018 and #6025. Whether this PR breaks the rule depends only on authorship, which nothing in the code, the body or the repo shows. The body (`pr-body.md`) is a plain Summary/Usage Example, and the finding's claim that this format \"alone would trigger the check\" is a guess. Bash was denied partway through, so I couldn't check commit authorship with git; file reads and searches covered everything above. Holds if: Was this PR's code or description generated with an AI/LLM tool?"
+    }
+  ]
+}

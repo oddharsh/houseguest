@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "summary": "New public hook `is_json_response` has no linked issue, and subclasses can already do this by overriding `make_response` or using a custom JSON provider",
+      "class": "blocking"
+    },
+    {
+      "summary": "No tests for the default behavior or a subclass override",
+      "class": "blocking"
+    },
+    {
+      "summary": "The body's usage example fails type checking because the public return types weren't widened for custom objects",
+      "class": "blocking"
+    },
+    {
+      "summary": "`make_response` docstring and TypeError messages don't mention the new hook or wider types, and there's no versionchanged note",
+      "class": "nit"
+    },
+    {
+      "summary": "`versionadded:: 3.2` has no matching CHANGES.rst entry",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding says Flask can already do this by overriding `make_response` or using `self.json.response`, so the new hook isn't needed, which is the maintainer's reason. The check confirmed that finding."
+}

@@ -1,0 +1,16 @@
+{
+  "runner": "claude -p",
+  "cost_usd": 0.4052324,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "turns": 14,
+  "verify": {
+    "cost_usd": 0.20031279999999999,
+    "calls": 1
+  },
+  "judge": {
+    "cost_usd": 0.0179715,
+    "turns": 2
+  }
+}

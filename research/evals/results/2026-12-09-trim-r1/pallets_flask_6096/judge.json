@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Bug fix targets main, but CONTRIBUTING requires bug fixes to target the stable branch; rebase and retarget.",
+      "class": "blocking"
+    },
+    {
+      "summary": "No CHANGES.rst entry (optional per CONTRIBUTING).",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one blocking finding is the wrong target branch, a CONTRIBUTING rule that the check confirmed, and the reviewer would not merge until it is retargeted. The maintainers merged without asking for changes; the changelog point is only a nit."
+}

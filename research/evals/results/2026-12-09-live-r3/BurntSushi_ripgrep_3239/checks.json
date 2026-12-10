@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "bbc393b497f6",
+  "checks": [
+    {
+      "finding": "**1. Two scratch files are committed: `pullrequest.txt` and `purpose.txt` at the repo root (diff.patch:325–562).**\n- `purpose.txt` is an instruction prompt: \"I want to: Add a new CLI flag… Files to modify: crates/cli/src/args.rs… Add tests\".\n- `pullrequest.txt` is a 210-line generated description that doesn't match the real body.\n- Neither belongs in the tree, and together they mark the PR as unreviewed machine output. Delete both.",
+      "verdict": "CONFIRMED",
+      "evidence": "The PR adds both scratch files at the repo root. `git diff --stat base...HEAD` lists `pullrequest.txt | 210 +++` and `purpose.txt | 15 +++` as new files, next to the real source changes. `purpose.txt` is an instruction prompt that begins \"I want to: Add a new CLI flag called --suppress-error…\", lists \"Files to modify: crates/cli/src/args.rs …\", and ends \"Add tests\". `pullrequest.txt` is 210 lines and is a separate, much longer draft description (\"## Summary … ## Motivation … ## CLI changes\"), not the 25-line body in pr-body.md, so neither file belongs in the tree. The other quoted findings (2–5) that follow the finding block are outside this check, and I didn't evaluate them."
+    }
+  ]
+}

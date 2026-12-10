@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "The body's reproducibility claim is wrong: definitions() was already sorted, so this is no-op churn with no failing case, and the new test passes on base.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The one real behavior change, the order of select/negate(\"all\") and so which def is reported, is unmentioned and untested; the body should name it and a test should cover it.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The PR body appears to violate AI_POLICY.md: it asserts unverified benefits and should be rewritten in the author's own words.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The test comment mentions HashMap iteration quirks in a module that no longer uses HashMap.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1, confirmed by the check, says the output was already reproducible, the test guards nothing and there's no failing case, so the change is unjustified churn. That is the maintainer's reason of no demonstrated need to move off the status quo."
+}

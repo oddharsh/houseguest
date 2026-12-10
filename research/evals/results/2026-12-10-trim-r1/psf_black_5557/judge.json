@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The README adds a third-party commercial service's badge and tracking link, advertising a vendor demo the project doesn't run or control, without prior agreement (HOLDS-IF).",
+      "class": "nit"
+    },
+    {
+      "summary": "The badge line sits directly above `---`, so it renders as a setext H2 heading and the horizontal rule disappears.",
+      "class": "blocking"
+    },
+    {
+      "summary": "There is no changelog entry and the body doesn't ask for `ci: skip news`.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 gives the maintainer's reason: the README would advertise an outside vendor's demo that the project doesn't maintain, and this is the maintainers' call. The check marked it HOLDS-IF, so it counts as a nit, but it still states the cause and the review recommends closing."
+}

@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Bug fix targets main instead of stable, contrary to CONTRIBUTING; rebase and retarget before merging.",
+      "class": "blocking"
+    },
+    {
+      "summary": "PR title has an unbalanced backtick that renders wrong on GitHub.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one blocking finding is the target branch: a CONTRIBUTING rule that the check confirmed and the reviewer asks to be fixed before merging, although the maintainers merged without asking for it. The title backtick is cosmetic."
+}

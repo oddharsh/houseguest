@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "CHANGELOG entry still has the placeholder `see #XXXX`; CONTRIBUTING requires the PR number, and the reviewer would merge only after this fix.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The combined `else if` condition with a mid-condition comment is hard to read; extract a named bool.",
+      "class": "nit"
+    },
+    {
+      "summary": "Add a byte-level UTF-16BE unit test on `reader.first_line` in src/input.rs, following the existing utf16le tests; the integration test is weaker.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: `read_utf16_line` doesn't check byte parity, so later lines can split mid-character; belongs in a separate PR.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The only blocking finding is the leftover `#XXXX` changelog placeholder, a CONTRIBUTING rule that the reviewer wants fixed before merge, although it labels it a nit. The other findings are optional polish or explicitly out of scope."
+}

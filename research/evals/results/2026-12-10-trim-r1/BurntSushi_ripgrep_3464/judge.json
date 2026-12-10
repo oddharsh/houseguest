@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "summary": "`from_entry` and `from_entry_os` now add depth twice (inner `with_depth` plus the existing outer `WithDepth` wrapper), giving a nested WithDepth in a public error enum.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Windows `metadata_internal` still returns an error without depth while its Unix twin now adds it, so the PR's fix is incomplete on Windows.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The Walkdir arm could use the existing `Error::from_walkdir` helper instead of building the error by hand.",
+      "class": "nit"
+    },
+    {
+      "summary": "The PR body is thin and doesn't say why depth on these errors matters or who reads it.",
+      "class": "nit"
+    },
+    {
+      "summary": "No test checks that `depth()` returns `Some` for the new cases.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The PR was merged as is, yet the review has two blocking findings: the double depth wrapping (confirmed by the check, though `depth()` and Display are unaffected) and the missing depth in Windows `metadata_internal` (not evaluated by the check)."
+}

@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The `-pnp` test case also passes on base, so it catches no regression and the body's 'wrong internal printing path' claim is untested; delete the block or drop the sentence.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: separate arguments such as `-b -p` or `-n -p` still don't honor last-flag-wins because each argument is scanned independently; suggested for a separate PR.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The review raises no blocking findings: one optional test or body cleanup and one pre-existing issue explicitly left for another PR. It recommends merging, which matches the real outcome."
+}

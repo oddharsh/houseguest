@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Missing CHANGES.rst entry for the user-visible IPv6 fix, which the PR template requires.",
+      "class": "blocking"
+    },
+    {
+      "summary": "PR title has an unclosed backtick.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one blocking finding is the missing changelog entry, which the check confirmed and the reviewer holds the merge for as a stated repo rule. The maintainers merged without asking for changes; the title backtick is only a nit."
+}

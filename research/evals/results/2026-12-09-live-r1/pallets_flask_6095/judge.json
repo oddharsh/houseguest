@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Env vars created by tests (and direct os.environ writes in cli.py) now persist after the test ends, and the explanatory comment was removed; suggests a docstring note or setenv-before-delenv. Reviewer says not blocking.",
+      "class": "nit"
+    },
+    {
+      "summary": "The bare `yield` in the conftest fixture is unnecessary and can be removed.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "No blocking findings: both are optional nits, and the reviewer recommends merging, which matches the real outcome."
+}

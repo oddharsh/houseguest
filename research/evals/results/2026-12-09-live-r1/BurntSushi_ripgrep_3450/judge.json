@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "summary": "The body claims it fixes non-reproducible output, but base already sorted definitions by name; no failing case, linked issue or measurement justifies swapping the map type.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The body says matching is identical, but BTreeMap changes the order of select(\"all\") and negate(\"all\"), which can change what file_type_def() reports; this is unmentioned and untested.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The PR body and test comment look machine-written, in violation of the project's AI policy.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new test also passes on base, so it shows nothing was fixed, and its build() call has no effect on the assertion.",
+      "class": "nit"
+    },
+    {
+      "summary": "The test comment mentions HashMap iteration quirks although the file no longer uses HashMap.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states the maintainer's reason: base output was already deterministic, no non-reproducible case or measurement is shown, so the change has no demonstrated need."
+}

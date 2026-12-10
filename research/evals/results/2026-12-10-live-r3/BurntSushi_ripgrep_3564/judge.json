@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body omits that the change also affects -t/-T file-type filtering through Types::matched (e.g. `Makefile.` now matches); add a sentence about it.",
+      "class": "nit"
+    },
+    {
+      "summary": "Tests overlap: drop `file_name_basic` and `hidden_trailing_dot`, which cover untouched or already-tested behavior.",
+      "class": "nit"
+    },
+    {
+      "summary": "The `file_name` doc comment's 'path terminates in `.`, `..`' wording is loose; reword it to 'final component is' and drop the inline comment.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The review raises no blocking findings and says it would merge, which matches the real outcome. All three points are optional polish: a sentence in the body, trimming tests and rewording a comment."
+}

@@ -1,0 +1,36 @@
+{
+  "findings": [
+    {
+      "summary": "Scope: the Node/Leaf memory change is bundled with about a dozen unrelated, mostly cosmetic refactors with no tests; limit the PR to the memory change.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The body's memory and allocation claims are unsupported or wrong: the benchmark can't be reproduced, mypyc builds already lack __dict__, and the 'fewer allocations' rewrites don't reduce allocations.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Making Base an ABC may slow isinstance checks in pure-Python runs, and no timing comparison was run.",
+      "class": "nit"
+    },
+    {
+      "summary": "dataclass(slots=True) on mypyc-compiled classes may break or de-optimize the release wheels, and no mypyc build or test run is shown.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Leaf prefix logic now ignores an explicit empty prefix when context is also passed (latent).",
+      "class": "nit"
+    },
+    {
+      "summary": "Node no longer copies its children list, so later mutation by a caller would change the tree (latent).",
+      "class": "nit"
+    },
+    {
+      "summary": "used_names is half-removed: the reader is deleted but Parser still builds the set.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding, which the check confirmed, says the PR bundles many unrelated, mostly cosmetic rewrites under a memory-optimization title. That is the maintainer's reason of no clear focus and many opinionated small changes."
+}

@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "summary": "Syntax file is hand-copied outside the documented process (no submodule, no 'Non-submodule additions' entry in doc/assets.md), with no record of its source or license.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The archs context marks valid architectures (x86_64, aarch64) and macros as invalid.spec because of missing entries and typos, and the committed test output locks this in.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Tag keyword rules lack a ^ anchor, so free text such as 'License:' in descriptions is highlighted as a keyword.",
+      "class": "nit"
+    },
+    {
+      "summary": "Use scope: instead of captures: 0: to save lines.",
+      "class": "nit"
+    },
+    {
+      "summary": "CHANGELOG entry is missing a space before the parenthesis.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "Miss: the maintainer asked whether the syntax meets the popularity criteria for new syntaxes in doc/assets.md. The review cites doc/assets.md only for the submodule and provenance process and never mentions popularity."
+}

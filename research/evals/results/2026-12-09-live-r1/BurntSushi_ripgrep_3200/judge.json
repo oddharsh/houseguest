@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The original doc text was correct: `\\b{end-half}` is a single regex assertion, and the replacement `{end-half}\\b` is wrong and would demand literal text after the match. Revert.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new line uses single backslashes, unlike the surrounding `\\\\` escaping, which garbles the man page and the `--help` output.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1, confirmed by the check, says the PR replaces the valid `\\b{end-half}` assertion with `{end-half}\\b`, which no longer means a word boundary and reads as literal text. That is the maintainer's reason for rejecting it."
+}

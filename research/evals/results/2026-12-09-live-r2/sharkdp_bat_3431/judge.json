@@ -1,0 +1,32 @@
+{
+  "findings": [
+    {
+      "summary": "Syntax was hand-copied from a separate upstream repo instead of added as a submodule, with no doc/assets.md entry, source or license header.",
+      "class": "blocking"
+    },
+    {
+      "summary": "PR body doesn't show the syntax meets doc/assets.md's inclusion criteria (more than 10,000 Package Control downloads).",
+      "class": "blocking"
+    },
+    {
+      "summary": "Architecture rules mark valid input, including macros and common arches, as invalid.spec because of regex typos and omissions; the snapshot locks this in.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The unterminated ^(Source|Patch) rule can colour whole paragraphs as keywords until the next colon; delete it.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Unanchored tag rules match mid-line, e.g. 'URL:' in description text.",
+      "class": "nit"
+    },
+    {
+      "summary": "Test file is thin: it lacks %ifarch, %else, %define, changelog entries and a real BuildArch value.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 2,
+  "why": "Inside its first Important item, the reply says the PR never shows the doc/assets.md inclusion criteria (over 10,000 Package Control downloads) are met, which is the maintainer's reason. It is bundled with the submodule complaint, so it counts as the second finding after splitting."
+}

@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The `-pnp` assertion passes at base, so it isn't a regression test despite the body saying all four combinations are regression coverage; drop the 9 lines or reword.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: the bundled-flag scan treats values of value-taking short options (e.g. `-lbash`) as flags; suggested as a separate issue.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "Noise set: the review raises no blocking findings and says it would merge, which matches the maintainers merging without changes. Both findings are optional: a minor test or body wording point and a pre-existing issue deferred to a separate report."
+}

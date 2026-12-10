@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "bbc393b497f6",
+  "checks": [
+    {
+      "finding": "**Missing changelog entry** (`CHANGES.rst`, nothing added)\n- Flask's PR template (`.github/pull_request_template.md`, copied at the bottom of `pr-body.md`) says: \"Add an entry in CHANGES.rst summarizing the change and linking to the issue.\"\n- This PR changes what users see. `app.run()` with `SERVER_NAME=\"[::1]:8080\"` used to crash: `int(\":1]:8080\")` raised a ValueError. It now listens on `::1` port 8080.\n- `session_transaction` with an IPv6 `base_url` used to save the session cookie under the domain `\"[\"`. Now it uses `\"::1\"`, so the cookie is sent back.\n- But `CHANGES.rst` has nothing for it: no `:issue:`6093`` line in the Unreleased 3.2.0 section, or anywhere else.\n- The fix is to add one bullet, such as \"`run` and `session_transaction` handle IPv6 hosts. :issue:`6093`\", in whichever section the maintainers want (3.2.0, or a 3.1.x bugfix section if this gets backported).",
+      "verdict": "CONFIRMED",
+      "evidence": "The rule exists. `.github/pull_request_template.md:23` says \"Add an entry in CHANGES.rst summarizing the change and linking to the issue.\" The same text appears in the PR body at pr-body.md:13.\n\nThe PR changes behavior users can see:\n- `src/flask/app.py:724-727` now parses SERVER_NAME with `urlsplit(f\"//{server_name}\")` and `.hostname`/`.port`.\n- `src/flask/testing.py:180` uses `urlsplit(ctx.request.host_url).hostname`.\n\nThe PR body says this \"Fixes https://github.com/pallets/flask/issues/6093\".\n\n`CHANGES.rst` on HEAD has no entry for it. A search for `6093|IPv6|ipv6` in `CHANGES.rst` returns no matches. The Unreleased 3.2.0 section (CHANGES.rst:1-30) ends at the `select_jinja_autoescape` :pr:`6012` bullet, with nothing about IPv6, `run`, or `session_transaction`.\n\nI couldn't run `git diff`/`git blame` (Bash was denied), so I didn't run the IPv6 inputs; the behavior claims come from reading the code. Whether a changelog entry is there or not is settled by the HEAD contents of `CHANGES.rst`."
+    }
+  ]
+}

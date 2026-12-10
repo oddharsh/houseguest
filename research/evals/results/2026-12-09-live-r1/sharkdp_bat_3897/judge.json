@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The `-pnp` test case produces the same output with or without the fix, so it can't catch a regression; drop it or label it as coverage.",
+      "class": "nit"
+    },
+    {
+      "summary": "Four cases are packed into one test function; split into named tests matching neighbouring style.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: last-flag-wins still fails across separate arguments (`-b -p` still numbers lines); follow-up, not for this PR.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The reviewer raised no blocking findings: two test-style nits and one pre-existing issue it explicitly says isn't for this PR. It recommends merging once the nits are addressed or waved off, which matches the real outcome."
+}

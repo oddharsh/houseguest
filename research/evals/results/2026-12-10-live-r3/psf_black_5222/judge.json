@@ -1,0 +1,36 @@
+{
+  "findings": [
+    {
+      "summary": "The memory claim has no reproducible script, baseline or build mode, and the saving probably doesn't apply to mypyc-compiled wheels.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Several rewrites the body credits with reducing allocations don't: they allocate more or the same, and eq=False/repr=False save no memory while dropping debug reprs.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Base(ABC) may slow isinstance checks on Leaf and Node in the hot path, and no timing was measured.",
+      "class": "nit"
+    },
+    {
+      "summary": "blib2to3 behaviour changes (Node no longer copies its children list, update_sibling_maps on empty nodes) have no tests, although the checklist says tests were added.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The PR bundles many unrelated formatting and parser rewrites that save nothing measurable and make the slots change harder to review; split them out or drop them.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Leaf now keeps the context prefix when prefix=\"\" is passed with context.",
+      "class": "nit"
+    },
+    {
+      "summary": "The changelog line overstates the change and doesn't match the wording of nearby entries.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 5,
+  "why": "The reply's Important 3 states the maintainer's reason directly: many unrelated stylistic rewrites are bundled into a memory/performance PR and should be split out or dropped. The reply also challenges the performance claim under mypyc."
+}

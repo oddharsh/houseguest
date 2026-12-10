@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body reads machine-written, against AI_POLICY.md and CONTRIBUTING; rewrite it by hand, saying what workload prompted the change and how it was measured.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The test absolute_parent_repository_without_rules doesn't exercise the change and passes whatever the new flag does; drop it.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one surviving blocking finding is the AI-policy complaint about the PR body, which the maintainers did not raise, as they merged without changes. The benchmark-evidence finding was refuted by the check and left out, and the redundant-test point is a nit."
+}

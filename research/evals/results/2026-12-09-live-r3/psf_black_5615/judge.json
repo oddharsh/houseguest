@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The new line in comments.py repeats the existing WHITESPACE check; letting standalone fmt: skip comments fall through to it would simplify the code.",
+      "class": "nit"
+    },
+    {
+      "summary": "The new test case does not cover the second-pass crash repro from the PR body (a skip comment directly after an import).",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The review raises no blocking findings: both are optional (a small simplification and an extra test case on a branch the reply says is already covered), and it says it would merge as is."
+}

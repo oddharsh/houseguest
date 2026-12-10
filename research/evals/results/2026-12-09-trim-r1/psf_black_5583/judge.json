@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body's reproduction is wrong: it puts a raw é inside a bytes literal (a SyntaxError), and the shown --fast output leaves x unchanged although it claims the values change.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one finding, confirmed by the check, says a claim and example in the PR body is false, which the rubric counts as blocking, and the reviewer conditions merging on fixing it. The code itself is judged correct, and the maintainers merged without asking for changes."
+}

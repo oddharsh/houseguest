@@ -1,0 +1,44 @@
+{
+  "findings": [
+    {
+      "summary": "The flag misses directory-walker permission errors (and --files mode), so the body's 'during file traversal' claim is false.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Scratch files pullrequest.txt and purpose.txt are committed at the repo root, and AI assistance isn't disclosed.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new unit tests race on the global ERRORED flag and will fail intermittently.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new flag overlaps the existing --no-messages, which already hides these messages while keeping exit 2.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The flag's value names read backwards and are confusing, and there is no matching negation flag.",
+      "class": "nit"
+    },
+    {
+      "summary": "This new user-facing flag that changes exit status was never discussed or agreed in an issue first.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The zsh completion puts the option in the mutually exclusive messages group and lists no choices.",
+      "class": "nit"
+    },
+    {
+      "summary": "pr-body.md has a missing section heading and a stray capital.",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: simplify the nested control flow in handle_search_error into a single match.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 4,
+  "why": "The fourth finding says the new flag overlaps --no-messages and that the permission mode does exactly what that flag already does, which is the maintainer's duplication reason. It is bundled with naming and process complaints and ranked behind three other blocking findings."
+}

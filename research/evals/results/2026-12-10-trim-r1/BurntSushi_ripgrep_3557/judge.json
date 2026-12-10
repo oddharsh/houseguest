@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body gives performance numbers (including a 3.3% slowdown on the control) without saying how they were measured: no benchmark command, tool or run count.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "There are no blocking findings. The only finding asks for benchmark methodology in the PR body, which a maintainer would merge without, and the reviewer recommends merging."
+}

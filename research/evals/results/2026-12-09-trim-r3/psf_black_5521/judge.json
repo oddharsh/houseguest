@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The test only uses --line-length=8 at depth 1 and doesn't cover the deep-nesting crash case at the default line length that the changelog and body name.",
+      "class": "nit"
+    },
+    {
+      "summary": "The guard covers only one caller: StringSplitter.do_transform still removes the leaf before its depth check (pre-existing); moving the check earlier would fix all paths.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The reviewer raised no blocking findings and recommended merging, in line with the real outcome. Both points are optional: extra test coverage and a pre-existing hardening suggestion, with the Pre-existing section repeating the second."
+}

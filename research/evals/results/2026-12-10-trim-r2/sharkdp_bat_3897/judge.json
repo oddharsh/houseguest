@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The `-pnp` test case passes on the base code too, so it doesn't guard the fix; drop it or add a comment saying it only checks output.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: the raw-arg scan only looks within one argument, so `-n -p` as separate arguments still sets `number_from_cli` although clap resolves to plain.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The review raises no blocking findings and says it would merge, which matches the real outcome. Its two points are an optional test cleanup and a pre-existing limitation the PR doesn't touch."
+}

@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "The first-line fallback has no test, and its comment blames a custom BufRead when the real trigger is a short first read from a pipe.",
+      "class": "nit"
+    },
+    {
+      "summary": "The PR body's Compatibility section omits that text with a NUL after line 1 but within 1 KiB is now treated as binary.",
+      "class": "nit"
+    },
+    {
+      "summary": "The new integration test duplicates the unit test and existing header_binary coverage.",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: inspect the buffered slice directly, dropping the copy, the CONTENT_INSPECTION_LIMIT constant and the clear/extend block.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The review raises no blocking findings: all four are optional test, comment, description or simplification points. It says it would merge as is, which matches the real outcome."
+}

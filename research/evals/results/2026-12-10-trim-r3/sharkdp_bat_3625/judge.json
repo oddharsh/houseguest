@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Force-disables --list-themes paging, which was added on purpose in v0.26.0 (#3239) and later fixed. It also overrides an explicit --paging=always, leaves a now-ineffective check behind, and the PR gives no reason.",
+      "class": "blocking"
+    },
+    {
+      "summary": "No CHANGELOG entry for a user-visible behavior change, which CONTRIBUTING requires and CI enforces.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding states the maintainer's reason directly: the PR reverses paging for --list-themes that was recently and deliberately added (#3239), and the check confirmed it. The verdict is \"changes\" because the review only says it would close if the body can't justify the reversal."
+}

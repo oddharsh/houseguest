@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The README badge advertises the author's own third-party commercial demo service (Demoshell) with a tracked referral link; black would be endorsing and depending on a service it doesn't control.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The badge line sits directly above `---`, so it renders as a setext H2 heading and the horizontal rule disappears.",
+      "class": "blocking"
+    },
+    {
+      "summary": "No CHANGES.md entry and no request for `ci: skip news`.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding objects that the README would advertise and endorse a hosted demo that the project doesn't control, which is the maintainer's reason in substance. It recommends closing."
+}

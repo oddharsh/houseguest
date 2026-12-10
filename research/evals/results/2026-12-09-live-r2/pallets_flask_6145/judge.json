@@ -1,0 +1,32 @@
+{
+  "findings": [
+    {
+      "summary": "The PR reads as AI-generated, and the project's AI policy closes such PRs on sight.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The body falsely claims that serializing os.PathLike matches standard library behavior; no other justification or sign that maintainers want this type is given.",
+      "class": "blocking"
+    },
+    {
+      "summary": "str(o) is the wrong conversion for os.PathLike (breaks DirEntry and bytes paths); use os.fspath, and the test can't catch it.",
+      "class": "blocking"
+    },
+    {
+      "summary": "PR template steps skipped: no linked issue, no docstring or docs update, no CHANGES.rst entry, no versionchanged.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The unrelated dataclass-class guard only changes the TypeError message and isn't a bug; drop it and its test.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Test imports are inline inside test functions instead of at module top.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states the AI/LLM policy violation, which the maintainer's reason includes and which alone leads to closing; it was confirmed by the check. Finding 5 also matches the point that a different error on invalid data isn't a bug, though no finding squarely says the project doesn't want more types."
+}

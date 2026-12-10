@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The `-pnp` test case passes on both base and HEAD, so it can't catch a regression; drop it or make it assert something that differs.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: a `-p` in a later separate argument doesn't cancel an earlier `-b` (e.g. `bat -b -p`), so line numbers still print; suggested for a separate PR.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The review raises no blocking findings and recommends merging, which matches the real outcome. Its two points are a redundant test case and a pre-existing issue it explicitly defers to another PR."
+}

@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The new test test_deterministic_order passes on base, so it catches nothing the PR changes; its comment names a HashMap that no longer exists, and it discards the build() result.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The PR text reads as AI-written, with generic benefit claims and a stale test comment, which the repo's AI policy says gets contributions closed.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The one real behavior change (select/negate \"all\" now iterate alphabetically, which changes the reported matching type) is unmentioned and untested, and contradicts the body's \"matching behavior is identical\".",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The finding that argued there was no demonstrated need (no real nondeterminism, unmeasured speed claim) was refuted by the check and is left out. The surviving test finding faults the test's coverage rather than saying the change itself is unjustified, and the AI-policy finding rests on a different reason."
+}

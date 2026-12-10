@@ -1,0 +1,32 @@
+{
+  "findings": [
+    {
+      "summary": "PR reads as AI-generated; Pallets' CONTRIBUTING and LLM/AI policy close such PRs on sight.",
+      "class": "blocking"
+    },
+    {
+      "summary": "PR template steps skipped: no issue opened first, no CHANGES.rst entry, no docstring or versionchanged update.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Uses str(o) instead of os.fspath(o) for PathLike, so DirEntry or bytes paths serialize as reprs; the body's stdlib-behavior claim is also false.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Serializing paths by default is an unrequested feature that can leak server paths; users can already opt in through a custom default.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The unrelated dataclass-class guard only changes an existing TypeError message and should be dropped or split out.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Tests import pathlib and dataclasses inside functions instead of at module level.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1, confirmed by the check, says the PR breaks the LLM/AI policy and would be closed, which is one of the maintainer's stated reasons. Findings 4 and 5 also cover the other reasons: no new default type, and the changed error message not being worth it."
+}

@@ -1,0 +1,32 @@
+{
+  "findings": [
+    {
+      "summary": "-i, -w and -x are silently accepted with --base64, so an --ignore-case config causes unexplained false positives; force case-sensitivity or reject the combination.",
+      "class": "nit"
+    },
+    {
+      "summary": "Docs and comments describe the mechanism inaccurately (a regex rather than literals, skipping regex parsing, non-UTF-8 limit unstated), and one doc line exceeds the wrap width.",
+      "class": "nit"
+    },
+    {
+      "summary": "The 'free of duplicates' comment is false across offsets (e.g. three NUL bytes); soften it or deduplicate.",
+      "class": "nit"
+    },
+    {
+      "summary": "No end-to-end rgtest! integration test in tests/feature.rs for the new flags.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Lean: the Base64Mode enum duplicates base64::Alphabet and can be removed.",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: the with_capacity preallocations and their comments are unneeded.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The only finding raising scope was the Important process/scope one, which the check marked REFUTED, so it is left out. None of the remaining findings says base64 support doesn't belong in ripgrep and should be done by a wrapper script."
+}

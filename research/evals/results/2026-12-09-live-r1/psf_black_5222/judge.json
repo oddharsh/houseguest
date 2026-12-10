@@ -1,0 +1,36 @@
+{
+  "findings": [
+    {
+      "summary": "Memory and speed claims have no reproduction or build type, the mypyc-compiled wheels likely don't see the gain, and ABC may slow isinstance",
+      "class": "blocking"
+    },
+    {
+      "summary": "Body says used_names was removed, but the parser still creates and fills it",
+      "class": "blocking"
+    },
+    {
+      "summary": "Many unrelated refactors and style changes (some changing behavior) are bundled into a memory PR; split or drop them",
+      "class": "blocking"
+    },
+    {
+      "summary": "Checklist ticks tests, docs and preview style although the diff has none",
+      "class": "nit"
+    },
+    {
+      "summary": "`__slots__ = ()` on StringMerger and PgenGrammar has no effect",
+      "class": "nit"
+    },
+    {
+      "summary": "update_sibling_maps pre-fills dicts and then overwrites every key; only the empty-children guard is needed",
+      "class": "nit"
+    },
+    {
+      "summary": "Comment at pytree.py:490 says the opposite of what the code does",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 3,
+  "why": "Finding 3 states the maintainer's reason: a memory PR bundling many unrelated small refactors, which should be cut down or split. Finding 1 attacks the performance claim but not the lack of focus."
+}

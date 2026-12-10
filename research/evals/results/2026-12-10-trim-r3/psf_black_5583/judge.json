@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body's reproduction is invalid: the bytes literal contains a raw non-ASCII é, so it is a SyntaxError, and the shown output doesn't support the claim that values are silently changed for that line.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one finding, confirmed by the check, is a false reproduction in the PR body, which counts as blocking, and the reviewer holds the merge until it's fixed while calling the code correct. The maintainers merged without asking for changes."
+}

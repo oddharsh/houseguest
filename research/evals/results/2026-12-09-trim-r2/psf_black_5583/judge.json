@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body's first reproduction example is broken: a literal é inside a bytes literal is invalid Python, so it can't produce the error or the value change shown, and it should use an escape or keep only the \\N{bullet} example.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The only blocking finding is a false reproduction example in the PR body, which the check confirmed and the rubric counts as blocking. The reviewer calls the code correct but names the body as a blocker, while maintainers merged without asking for changes."
+}

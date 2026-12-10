@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "bbc393b497f6",
+  "checks": [
+    {
+      "finding": "**Broken repro in the body**\n\n- **`pr-body.md:8`**: The first example, `x = b'{\"name\": \"é\"}'`, is not valid Python. Bytes literals may contain only ASCII characters, so a maintainer who pastes it gets `SyntaxError: bytes can only contain ASCII literal characters` from Python, and `black` fails with \"cannot parse\". They don't get the \"not equivalent to the source\" error the body claims.\n- **`pr-body.md:16`**: The `--fast` output repeats `x = b'{\"name\": \"é\"}'` unchanged, which doesn't show a value changing. The source was probably `b'{\"name\": \"é\"}'` (which `--fast` turns into `é`), and the escape got decoded when the body was written.\n- **Why it blocks**: This is the PR's main evidence. The policy sweep shows cobaltt7 closing AI-generated PRs (#5372, #5370, #5151) when the submitter hadn't checked the output. This PR discloses AI use, so a repro that fails with a different error is the first thing a maintainer would push back on.\n- **Fix**: Change the source to an escape that is really there, such as `b'{\"name\": \"é\"}'`, and show the actual `--fast` output `b'{\"name\": \"é\"}'`.",
+      "verdict": "CONFIRMED",
+      "evidence": "pr-body.md:8 contains a literal non-ASCII `é` inside a bytes literal, not an escape. `sed -n '8p;16p' pr-body.md | od -c` shows `b ' { \" n a m e \" :   \" 303 251 \" } '` (UTF-8 for é) on line 8, and the same bytes on line 16. Python rejects non-ASCII characters in bytes literals with \"bytes can only contain ASCII literal characters\", so pasting this repro can't produce the \"not equivalent to the source\" error the body describes, and the `--fast` output on line 16 is identical to the input, so it shows no value changing. I didn't run Python or Black (offline, read-only). From the code path, Black's exact message may be the safe-mode AST failure at src/black/__init__.py:1878 (\"cannot use --safe with this file; failed to parse source file AST: …\") rather than \"cannot parse\", but either way it isn't the error the body claims."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The PR replaces the correct `\\b{end-half}` documentation, which matches what `-w` does in the code, with `{end-half}\\b`, which isn't valid regex syntax.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new help string uses bare `\\{` and `\\b`, which are roff escapes, so the man page would render incorrectly.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding says `{end-half}\\b` isn't valid regex syntax and that the original `\\b{end-half}` was correct, which is the maintainer's reason. The check confirmed it."
+}

@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body's reproduction is broken: the bytes literal contains a literal non-ASCII é, so it doesn't produce the claimed error, and the --fast output shows no value change.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The only finding, confirmed by the check, is a false repro claim in the PR body, which the rubric counts as blocking, and the reviewer holds the merge on it. The maintainers merged without asking for changes."
+}

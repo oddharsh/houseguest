@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "0723d18deddf",
+  "checks": [
+    {
+      "finding": "1. **The PR changes documentation that is already correct, and the body's premise is wrong.** `\\b{start-half}` and `\\b{end-half}` are real assertions in the `regex` crate, called \"half word boundaries\". `\\b{end-half}` means \"a non-word character, or end of input, comes next\". It is not a typo for `{end-half}\\b`. ripgrep implements `-w` using exactly these assertions. In `crates/regex/src/config.rs:316-331`, `into_word()` wraps the pattern in `Hir::look(WordStartHalfUnicode/Ascii)`, then `self.hir`, then `Hir::look(WordEndHalfUnicode/Ascii)`. `crates/regex/src/non_matching.rs:26-28` handles the same `WordEndHalf*` looks. So the existing text at `crates/core/flags/defs.rs:7539` matches the code line for line. The body says \"the feature itself works as intended\", and that is the reason the docs shouldn't change. The new text, `{end-half}\\b`, is not valid `regex` syntax, so a user who copies it gets a parse error or a different meaning. The fix is to close the PR. If the reader's confusion is worth addressing, a sentence linking to the `regex` crate's docs on half word boundaries would do it. The `{end-half}\\b` form should not replace anything.",
+      "verdict": "CONFIRMED",
+      "evidence": "-w is implemented with regex half word-boundary assertions, which the old docs described correctly as \\b{start-half} and \\b{end-half}. `crates/regex/src/config.rs:316-331` into_word() concatenates Hir::look(WordStartHalfUnicode/Ascii), self.hir, Hir::look(WordEndHalfUnicode/Ascii). `crates/regex/src/non_matching.rs:28` matches Look::WordEndHalfAscii | WordEndHalfUnicode. On HEAD, `crates/core/flags/defs.rs:7538-7539` reads `\\fB\\\\b{start-half}\\fP` / `and \\fB\\{end-half}\\b\\fP.`, which replaces the real assertion with `{end-half}\\b`. The PR body's premise that `\\b{end-half}` is a typo for `{end-half}\\b` (pr-body.md:11) is therefore wrong. I checked by reading the code; nothing was run because Bash was denied. A second item about roff escapes was appended after the finding in the request; it isn't part of the finding and wasn't evaluated."
+    }
+  ]
+}

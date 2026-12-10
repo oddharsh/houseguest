@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "PR body omits that the fix also changes file-type filtering for names ending in '.' (types.rs); suggests adding a sentence.",
+      "class": "nit"
+    },
+    {
+      "summary": "Some added test lines are redundant (e.g. file_name_basic, hidden_trailing_dot) and could be dropped.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "Noise set: the reviewer raised no blocking findings, only two optional nits (a body wording addition and test trimming), and recommended merging, which matches the real outcome."
+}

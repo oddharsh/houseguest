@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "No demonstrated problem: definitions() was already sorted, so the body's determinism claim is wrong; the only real change (winner order under select/negate \"all\") is unmentioned and untested, making this unjustified churn.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new test_deterministic_order passes on base too, so it guards nothing; replace it with a select(\"all\") winner test or drop it.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Add a comment on the types field saying the sorted output relies on BTreeMap order, so nobody switches back to HashMap unnoticed.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 says the PR shows no real problem, that the claimed determinism already held, and that swapping the map without a demonstrated benefit is churn, which is the maintainer's reason. It also notes a real select(\\\"all\\\") ordering effect but says nothing shows it matters."
+}

@@ -1,0 +1,36 @@
+{
+  "findings": [
+    {
+      "summary": "No end-to-end test that --base64/--base64url forces fixed-strings matching (check: CONFIRMED)",
+      "class": "blocking"
+    },
+    {
+      "summary": "-i and -w/-x still apply with --base64 and silently give wrong results",
+      "class": "nit"
+    },
+    {
+      "summary": "Flag docs describe a generated regex the code never builds, overrun line width, and overstate byte-string support",
+      "class": "nit"
+    },
+    {
+      "summary": "rg --base64 '' returns nothing, unlike an empty pattern without the flag",
+      "class": "nit"
+    },
+    {
+      "summary": "PR body doesn't say the encoder was copied from jsont.rs",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: replace the Base64Mode enum with Option<base64::Alphabet>",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: remove the redundant literals_are_unique test",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "No finding says base64 flags are out of scope or belong in a wrapper script. The preamble guesses that adding an unrequested flag will likely get the PR closed, but it explicitly declines to list this as a finding and recommends changes on code grounds."
+}

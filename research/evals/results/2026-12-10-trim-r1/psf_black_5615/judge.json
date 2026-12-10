@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The test omits the crash input named in the body and changelog (`import a` followed by `# foo  # fmt: skip` with no blank line), so a regression of that crash may go uncaught.",
+      "class": "nit"
+    },
+    {
+      "summary": "The PR body's claim that code which formatted before formats the same is overstated; it should say already-formatted code doesn't change.",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: the new check in comments.py duplicates the later one; the condition could be folded into the early return so `prev` needn't move.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The review raises no blocking findings and recommends merging, which matches the maintainers merging without changes. Its three points (extra test input, body wording, small simplification) are all optional."
+}

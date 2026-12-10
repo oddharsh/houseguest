@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "A comment that is both `fmt: off` and `fmt: skip` after a blank line now changes behavior (fmt: off is dropped); the condition could be narrowed to `is_fmt_skip and not is_fmt_off`.",
+      "class": "nit"
+    },
+    {
+      "summary": "The headline crash reproducer (the import case with a trailing blank line) is not covered in the new test case file.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Noise set: no blocking findings. The contrived dual-directive edge case and the extra test for the import reproducer are optional, since the PR already has a test that fails on main, and the reviewer says it would merge.",
+  "hit": null,
+  "hit_rank": null
+}

@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The PR advertises the contributor's own third-party commercial service (with tracking and upsell) on the README front page; it's outside the project's scope and depends on an outside host.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The badge sits directly above `---` with no blank line, turning it into a setext H2 heading and removing the horizontal rule.",
+      "class": "blocking"
+    },
+    {
+      "summary": "No changelog entry and no request for the `ci: skip news` label, so the changelog check would fail.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1, confirmed by the check, objects to putting an externally run, vendor-owned demo on the project's front page when no existing badge points to a vendor. That matches the maintainer's refusal to advertise demos the core team doesn't maintain and leads to the same decision to close."
+}

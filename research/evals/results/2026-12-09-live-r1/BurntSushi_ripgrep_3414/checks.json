@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "bbc393b497f6",
+  "checks": [
+    {
+      "finding": "**1. The flag silently accepts other flags that make its results wrong**\n\n`crates/core/flags/hiargs.rs:149-160` forces `fixed_strings = true`. It leaves `self.case` and `self.boundary` alone, and `matcher_rust` and `matcher_pcre2` still apply both to the base64 literals (`hiargs.rs:485-495`, `433-443`). Concrete cases:\n- `rg -i --base64 admin`: the literal `YWRtaW4` is matched case-insensitively. It hits `ywrtaw4`, which decodes to different bytes, so you get false positives. `-i` set in a `RIPGREP_CONFIG_PATH` file triggers this without the user ever typing it.\n- `rg -x --base64 admin`: each literal is a substring of a base64 blob, so it can never be the whole line. The search never matches and exits 1 without saying why.\n- `rg -w --base64 admin`: base64 text is almost always surrounded by word characters, so real hits get dropped.\n\nThe doc text in `defs.rs:375-379` admits these combinations are \"usually not meaningful\", but the code allows them anyway. Fix: when base64 mode is on, force `CaseMode::Sensitive` and clear `boundary`, or reject the combination with an error.",
+      "verdict": "CONFIRMED",
+      "evidence": "Traced the code but didn't run it (offline check). In the PR's new block at hiargs.rs:149-160, base64 mode only replaces the patterns and forces fixed_strings=true. case and boundary still come from low args (hiargs.rs:273 `boundary: low.boundary`, :276 `case: low.case`). matcher_rust (hiargs.rs:485-495) and matcher_pcre2 (hiargs.rs:433-443) then apply case-insensitive/smart case and whole_line/word to the expanded base64 literals. So -i/-x/-w are accepted silently and change how the base64 fragments match. defs.rs:375-379 says these combinations are \"usually not meaningful\", which confirms they are allowed rather than rejected. All of this lines are new in git diff base...HEAD. Note: the prompt also had findings 2 and 3 pasted after the instructions; only finding 1 was checked."
+    }
+  ]
+}

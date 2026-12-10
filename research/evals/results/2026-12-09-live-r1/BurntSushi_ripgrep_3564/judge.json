@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The fix also changes -t/-T file-type matching for trailing-dot names via Types::matched; the PR body doesn't mention it and no types test pins it down.",
+      "class": "nit"
+    },
+    {
+      "summary": "The three file_name_* unit tests duplicate coverage from hidden_trailing_dot and the walker test and could be dropped.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: the Unix and non-Unix file_name disagree on `a/.`, and the doc comment doesn't say so.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "No finding is blocking. The types-matching effect is confirmed, but the reviewer calls the new behavior probably right and asks only for a sentence in the body and a test, which a maintainer would merge without, as happened here. The verdict is \"changes\" because the reply makes merging conditional on disclosing that effect."
+}

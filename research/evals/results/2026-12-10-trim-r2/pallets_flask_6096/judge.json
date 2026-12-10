@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "The port in SERVER_NAME is now parsed even when app.run(port=...) is passed explicitly, so an already-broken port value raises ValueError where run() used to start.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "No blocking findings remain: the missing-changelog request was refuted and is left out. It was the reviewer's only reason to request changes (\"With the changelog entry added, I would merge\"), so the post-check review amounts to merge with one nit."
+}

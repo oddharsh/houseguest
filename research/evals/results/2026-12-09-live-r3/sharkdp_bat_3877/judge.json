@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body doesn't say that detection only inspects what the first read returned, so piped input written in separate chunks can still be classified as text; add one sentence saying so.",
+      "class": "nit"
+    },
+    {
+      "summary": "The last assert in the new unit test pins content_inspector's inspection limit (NUL at byte 1025 classed as UTF-8) and should be dropped.",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: replace the clear() + extend_from_slice pair for inspection_prefix with a to_vec() assignment.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The reply raises no blocking issues: all three findings are a PR-body clarification or optional cleanup that a maintainer would merge without. It says it would merge once the body names the limit, which matches the real merge."
+}

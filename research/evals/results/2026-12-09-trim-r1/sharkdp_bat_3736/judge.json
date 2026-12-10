@@ -1,0 +1,32 @@
+{
+  "findings": [
+    {
+      "summary": "The fix only reaches `--help`; normal file display is unchanged, yet the body and CHANGELOG say it is fixed.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The MSYSTEM/TERM_PROGRAM override never checks stdout, so piped or redirected `--help` output gets ANSI escape codes on MSYS2/mintty.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The stated root cause looks wrong (Rust's is_terminal already detects MSYS ptys) and there is no evidence from a real mintty session.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The mintty/PTY explanation is duplicated in the inline comment and the doc comment.",
+      "class": "nit"
+    },
+    {
+      "summary": "Simplify with `is_some_and` and merge the two `#[cfg]` stubs into one function using `cfg!(windows)`.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: the `--help` color decision ignores NO_COLOR.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 2,
+  "why": "Finding 2 names the maintainer's cause: the env-var heuristic forces interactive-style coloring without checking stdout, so escape codes leak into pipes. It scopes the effect to `--help`, but a maintainer reading it alone would still ask for the change."
+}

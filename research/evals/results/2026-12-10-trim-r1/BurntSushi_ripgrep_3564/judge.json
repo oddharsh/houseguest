@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "Policy: the PR body was drafted by tooling and must be rewritten in the contributor's own words under AI_POLICY.md (check: HOLDS-IF).",
+      "class": "nit"
+    },
+    {
+      "summary": "The body omits a second behavior change: Types::matched also calls file_name, so -t/-T matching changes for names like `foo.`.",
+      "class": "nit"
+    },
+    {
+      "summary": "The doc comment on file_name still has the old ambiguous 'path terminates in .' wording.",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: the file_name_basic and hidden_trailing_dot tests overlap with other coverage and can be removed.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "No blocking findings remain after the checks: the only Important one, the AI-policy complaint, is HOLDS-IF and so counts as a nit, and the rest are optional polish. The reviewer calls the code correct but never says it would merge."
+}

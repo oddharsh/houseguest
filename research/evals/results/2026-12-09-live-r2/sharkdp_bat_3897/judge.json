@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The `-pnp` test assertion passes on base too, so it doesn't test the fix; drop it or don't count it as regression coverage.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: the raw short-flag scan treats option values (e.g. `-lnim`, `-lpython`) as flags, which can number piped output; belongs in a separate issue.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The review raises no blocking findings and recommends merging, which matches the real outcome. Its two points are a minor redundant test case and a pre-existing issue it explicitly leaves out of this PR."
+}

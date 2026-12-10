@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "The README badge advertises the author's third-party commercial demo service, with vendor tracking and an ongoing maintenance burden (check: HOLDS-IF).",
+      "class": "nit"
+    },
+    {
+      "summary": "With no blank line before `---`, the badge line renders as a setext H2 heading, removes the horizontal rule, and would be rewritten by prettier, failing lint.",
+      "class": "blocking"
+    },
+    {
+      "summary": "There is no CHANGES.md entry or statement that none is needed, and the checklist boxes are left unaddressed.",
+      "class": "nit"
+    },
+    {
+      "summary": "The badge is standalone Markdown outside the existing HTML badge block, inconsistent with the other badges.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 names the maintainer's cause: Black's README shouldn't advertise a vendor-run demo that the maintainers don't control. It counts as a hit, although the HOLDS-IF check downgrades it to a nit."
+}

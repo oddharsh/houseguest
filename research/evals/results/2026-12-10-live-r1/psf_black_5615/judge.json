@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The headline crash input (own-line `# fmt: skip` after an import at end of file, with no blank line) isn't in the test data; add it.",
+      "class": "nit"
+    },
+    {
+      "summary": "The compound return at comments.py:273 repeats later checks; simplify it so `# fmt: skip` falls through to the existing logic.",
+      "class": "nit"
+    },
+    {
+      "summary": "The PR body's checklist claim that previously formatted code formats the same is inaccurate; reword it to refer to Black's previous output.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "Noise set: there are no blocking findings. The reply says \"No blocking issues\" and would merge once a small test addition is made; the three points are optional test, refactor and wording polish."
+}

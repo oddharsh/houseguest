@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body's reproduction doesn't reproduce: a non-ASCII bytes literal is a SyntaxError, the --fast output looks invented, and the body should be fixed with a real repro and real output.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The single finding is blocking under the rubric (a false claim in the body, confirmed by the check), and the reviewer conditions merging on fixing it. The maintainers merged the PR without asking for changes."
+}

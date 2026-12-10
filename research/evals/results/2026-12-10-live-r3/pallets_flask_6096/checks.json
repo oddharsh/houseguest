@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "0723d18deddf",
+  "checks": [
+    {
+      "finding": "1. **No `CHANGES.rst` entry.** The PR template (`.github/pull_request_template.md`) is quoted in the drafted body and asks the contributor to: \"Add an entry in CHANGES.rst summarizing the change and linking to the issue.\" The diff doesn't touch `CHANGES.rst`, and the 3.2.0 section has nothing for #6093. Both fixes change behavior users can see:\n   - `app.run()` with `SERVER_NAME=\"[::1]:8080\"` used to raise `ValueError` from `int(\":1]:8080\")`. It now binds `::1:8080`.\n   - `session_transaction()` against an IPv6 `base_url` used to store the cookie under domain `\"[\"`, so the next request never sent it.\n\n   Fix: add one bullet under Version 3.2.0 that links `:issue:\\`6093\\``.",
+      "verdict": "CONFIRMED",
+      "evidence": "The PR template asks for a CHANGES.rst entry and HEAD doesn't have one; the Pallets CONTRIBUTING guide makes it optional, so the finding overstates it as required. `.github/pull_request_template.md:23`: \"Add an entry in CHANGES.rst summarizing the change and linking to the issue.\" (also quoted at pr-body.md:13). CHANGES.rst lines 1-30 are the whole Version 3.2.0 section and nothing in it covers this fix; searching the file for `6093|IPv6|ipv6` finds nothing. The change is user-visible: src/flask/app.py:721-727 now parses SERVER_NAME with `urlsplit(f\"//{server_name}\")` and `.hostname`/`.port`, so CONTRIBUTING's exemption for documentation-only or internal changes doesn't apply. Caveat: docs/pallets/.github/CONTRIBUTING.md:102-105 says \"Adding a changelog entry is optional, a maintainer will write one if you're not sure how to.\" Bash was denied in this session, so I didn't run git diff against base or either IPv6 case; the conclusion rests on reading the files on HEAD. Nothing in the PR or repo tried to steer the check."
+    }
+  ]
+}

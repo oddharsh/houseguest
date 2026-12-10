@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The same `is_fmt_skip and prev.type in WHITESPACE` check now appears twice; move it above the STANDALONE_COMMENT early return and drop the compound condition and its comment.",
+      "class": "nit"
+    },
+    {
+      "summary": "The crash the PR headlines (own-line `# fmt: skip` after `import` at end of file) isn't covered by a test; add the reproduction as its own case file.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The only Important finding (the stable-style change) was refuted by the check, so no blocking findings remain. What's left is a small refactor and an extra test case, neither of which would hold the merge, so the review the contributor gets amounts to a merge."
+}

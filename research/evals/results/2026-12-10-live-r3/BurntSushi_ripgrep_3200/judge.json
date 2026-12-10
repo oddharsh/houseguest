@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The original `\\b{end-half}` is a real regex half word boundary used to implement -w; the replacement `{end-half}\\b` is not valid regex syntax, so the correct doc is made wrong and the PR should be closed.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new line drops the doubled backslash escape, producing broken roff that won't render as intended in the man page.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The PR body gives no evidence for calling it a typo; the CHANGELOG and config.rs show the half-boundary semantics were introduced on purpose.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding states the maintainer's reason directly: the existing pattern is valid, and `{end-half}\\b` is not valid regex syntax, so the change is wrong."
+}

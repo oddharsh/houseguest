@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "bbc393b497f6",
+  "checks": [
+    {
+      "finding": "**1. Two leftover AI-tooling files are committed: `pullrequest.txt` and `purpose.txt`.**\n- `diff.patch:325-562` adds both at the repo root.\n- `purpose.txt` is the prompt given to a code generator (\"I want to: … Files to modify: crates/cli/src/args.rs, … crates/searcher/src/searcher/glue.rs … Add tests\"). It names files this PR doesn't touch.\n- `pullrequest.txt` is a 210-line generated description.\n- Either file alone gets this closed on sight. The fix is to delete both. The maintainer has commented on AI use (`policy.md`, #3052), so this matters more here than usual.",
+      "verdict": "CONFIRMED",
+      "evidence": "CONFIRMED\n\nThe core claim checks out. The PR's only commit (930d51e) adds `purpose.txt` and `pullrequest.txt` at the repo root, and `purpose.txt` is a generator prompt that lists files the PR doesn't change. One side claim is off: the #3052 comment quoted in `policy.md:5` is about grep compatibility and not breaking existing users, not about AI.\n\nEvidence (read-only git):\n- `git diff --stat base...HEAD`: `pullrequest.txt | 210 +++`, `purpose.txt | 15 +++`, alongside the real changes under `crates/core/`. Both files exist on HEAD; `wc -l` gives 210 and 14 lines.\n- `purpose.txt` starts with \"I want to: Add a new CLI flag called --suppress-error …\", then \"Files to modify: - crates/cli/src/args.rs - crates/core/main.rs - crates/searcher/src/searcher/glue.rs\", then \"Add tests\". The diff never touches `crates/cli/src/args.rs` or `crates/searcher/src/searcher/glue.rs`.\n- `policy.md:7` says \"NO WRITTEN RULE, BUT MAINTAINERS HAVE COMMENTED ON AI USE\", but the comment it cites isn't about AI. So \"closed on sight\" is the reviewer's opinion, not a written rule.\n\nThe files are leftover AI-tooling artifacts committed by this PR."
+    }
+  ]
+}

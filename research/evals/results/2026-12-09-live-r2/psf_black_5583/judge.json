@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body's first repro has a literal é inside a bytes literal, which is invalid Python. It can't produce the quoted \"not equivalent\" error, and the shown --fast output doesn't demonstrate the claimed value change. Fix by using an escaped example and pasting real output.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one finding was confirmed by the check and is a false example in the PR body, which the rubric counts as blocking, and the reviewer makes merging conditional on fixing it. It concerns only the description, not the code, and the maintainers merged without asking for any change."
+}

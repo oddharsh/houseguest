@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Redundant tests: file_name_basic and hidden_trailing_dot duplicate existing coverage and could be removed (-16 lines).",
+      "class": "nit"
+    },
+    {
+      "summary": "PR body doesn't mention that names ending in '.' are now checked against --type globs (-t/-T behaviour in types.rs).",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The review raises no blocking findings, only two optional nits about trimming tests and adding a sentence to the body, and says it would merge. This matches the real outcome."
+}

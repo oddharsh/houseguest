@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "summary": "Two new flag pairs and a new module with no prior issue; the narrow feature only rewrites patterns into fixed strings, so a wrapper script with -F -f already does it",
+      "class": "blocking"
+    },
+    {
+      "summary": "Docs say the pattern becomes a regex but the code builds fixed strings, and one doc line is overlong",
+      "class": "nit"
+    },
+    {
+      "summary": "Docs say 'literal byte string' but patterns must be valid UTF-8",
+      "class": "nit"
+    },
+    {
+      "summary": "Docs mention certificates but don't warn that line-wrapped base64 (PEM/MIME) is missed",
+      "class": "nit"
+    },
+    {
+      "summary": "No end-to-end test in tests/ for --base64 or its interaction with -i/-w/-x",
+      "class": "blocking"
+    },
+    {
+      "summary": "Base64 encoder is copied from the printer crate and the copies may drift",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: encoder remainder arms can be replaced by zero-padding and slicing",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: two overlapping unit tests could be removed",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding says ripgrep shouldn't take on these flags because a short wrapper script with -F -f already does the job, and recommends closing. This matches the maintainer's reason, and the check confirmed it."
+}

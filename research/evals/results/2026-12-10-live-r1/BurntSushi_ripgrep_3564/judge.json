@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body doesn't mention the second caller of file_name (type matching in types.rs), a user-visible change for files like Makefile.",
+      "class": "nit"
+    },
+    {
+      "summary": "Trim redundant tests: file_name_basic and hidden_trailing_dot can go (-16 lines).",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "Noise set: the reviewer raised no blocking findings, only two optional nits (a body sentence and test trimming), and recommends merging, which matches the real outcome."
+}

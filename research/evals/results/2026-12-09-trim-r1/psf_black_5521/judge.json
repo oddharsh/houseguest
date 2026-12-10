@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The underlying bug remains: StringSplitter removes the string from the tree before the depth check, so other matchers could still reach that state. Consider reordering, or explain the workaround in the PR body.",
+      "class": "nit"
+    },
+    {
+      "summary": "The deeply nested case at default line length, named in CHANGES.md and the body, has no test.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The review has no blocking findings and says it would merge, which matches the real outcome. Both findings are optional follow-ups."
+}

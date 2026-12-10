@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "bbc393b497f6",
+  "checks": [
+    {
+      "finding": "**1. Scratch files committed to the repo root**\n- `pullrequest.txt:1-210` is a second copy of the PR description, much longer than the drafted body.\n- `purpose.txt:1-15` is the task prompt (\"I want to: Add a new CLI flag… Files to modify: crates/cli/src/args.rs … crates/searcher/src/searcher/glue.rs … Add tests\"). Neither of the two files in that crate list is touched by the diff.\n\nNeither file belongs in the tree. `purpose.txt` also shows the change was generated from a prompt and not checked against that prompt. On its own, this is enough for the maintainer to close the PR.",
+      "verdict": "CONFIRMED",
+      "evidence": "`purpose.txt` and `pullrequest.txt` are both in the repo root on HEAD. Bash was denied, so I couldn't confirm with `git diff` or `git ls-tree base` that base lacked them, but upstream ripgrep doesn't keep files like these.\n\n- `purpose.txt:1-15` is the task prompt. Line 1 is \"I want to:\", line 2 is \"Add a new CLI flag called --suppress-error…\", lines 10-13 list \"Files to modify: crates/cli/src/args.rs, crates/core/main.rs, crates/searcher/src/searcher/glue.rs\", and line 15 is \"Add tests\".\n- A grep for `suppress|SuppressError` under `crates/` hits only `core/flags/*`, `core/main.rs` and `searcher/src/sink.rs`. There are no matches in `crates/cli/src/args.rs` or `searcher/glue.rs`, so the change doesn't use either of those two files.\n- `pullrequest.txt` starts with \"Title: Add --suppress-error flag for permission-denied handling\" and runs to line 211. It is a much longer copy of the 23-line `pr-body.md`.\n\nWhether this alone gets the PR closed is the reviewer's opinion; the code doesn't settle it. The message also contained the text of findings 2–4, which I treated as context and didn't check."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "StringSplitter.do_transform still detaches the string leaf before the depth check returns TErr, so the bug stays reachable through other StringParenWrapper matchers; move the check above the removal (check: PRE-EXISTING).",
+      "class": "nit"
+    },
+    {
+      "summary": "_wrapped_line_can_fit duplicates StringSplitter's width limits and overlaps the existing no-space guard; merge them into one place (about -8 lines).",
+      "class": "nit"
+    },
+    {
+      "summary": "The test doesn't cover the deeply nested case at the default line length, or commented tuples and sets.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "No blocking findings remain after the checks: the only Important one was marked PRE-EXISTING, so it counts as a nit, and the other two are optional refactoring and extra test coverage. The reviewer still made merging conditional on finding 1, so its verdict is \"changes\"."
+}

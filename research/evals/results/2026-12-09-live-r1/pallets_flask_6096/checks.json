@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "bbc393b497f6",
+  "checks": [
+    {
+      "finding": "**No CHANGES.rst entry.** The PR template (`.github/pull_request_template.md:23`) says: \"Add an entry in CHANGES.rst summarizing the change and linking to the issue.\" The diff doesn't touch `CHANGES.rst`, and the \"Unreleased\" 3.2.0 section has nothing about #6093. The user-visible change needs a line there. Two things changed:\n   - `app.run()` now accepts an IPv6 `SERVER_NAME` such as `[::1]:8080`. Before, it crashed on `int(\":1]:8080\")`.\n   - `session_transaction` now stores cookies under the right host for an IPv6 `base_url`. Before, it used the domain `\"[\"`.\n\n   The PR also leaves the template's checklist comment in the body unchanged, which shows the checklist was seen but not acted on.",
+      "verdict": "CONFIRMED",
+      "evidence": "The PR template says to add a changelog line: `.github/pull_request_template.md:23` reads \"- Add an entry in CHANGES.rst summarizing the change and linking to the issue.\" The PR body still has that checklist comment, unedited (pr-body.md:8-15). On HEAD, the Unreleased 3.2.0 section of `CHANGES.rst` (lines 1-30) has no entry for this change. Searching the whole repo for `6093` or `IPv6` finds only the new test `tests/test_testing.py:174 test_session_transaction_ipv6`, so nothing in CHANGES.rst mentions the issue or the fix. The change is visible to users: HEAD `src/flask/app.py:724-727` now parses `SERVER_NAME` with `urlsplit(f\"//{server_name}\")`, using `.hostname` and `.port`, and `src/flask/testing.py:180` uses `urlsplit(ctx.request.host_url).hostname`. Both replace `.partition(\":\")`, as the PR body describes. `policy.md` has no CHANGES/changelog rule of its own, so the template is the only place this requirement is written down. I couldn't run `git diff` or the code here (Bash was denied), so the finding's crash and wrong-domain behavior on base is taken from its own description, not reproduced."
+    }
+  ]
+}

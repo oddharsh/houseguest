@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "The Windows `metadata_internal` still omits depth on its error, while the Unix twin and both `from_path` versions gained it.",
+      "class": "blocking"
+    },
+    {
+      "summary": "`from_entry` and `from_entry_os` add `with_depth` to errors already wrapped in `WithDepth`, which is redundant and changes no behaviour.",
+      "class": "nit"
+    },
+    {
+      "summary": "New sites wrap in `with_depth` then `with_path`, the reverse of the order used elsewhere in the file.",
+      "class": "nit"
+    },
+    {
+      "summary": "The PR body is thin on the use case, and no test shows `depth()` going from None to Some.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one blocking finding is the Windows `metadata_internal` gap, which the check confirmed and which leaves the PR's fix incomplete on one platform, although the maintainers merged without asking for it. The redundant wrapping, ordering and body/test points would not hold a merge."
+}

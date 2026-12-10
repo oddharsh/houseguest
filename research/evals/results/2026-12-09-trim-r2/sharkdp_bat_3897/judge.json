@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Four cases (-npn, -pnp, -pbp, -bpb) are packed into one test, unlike the neighbouring one-function-per-case tests, so a failure won't say which broke; the -pnp case also already passes on base.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: the raw pre-scan only looks within one argument at a time and misreads short options that take values (e.g. -lnp); the PR neither touches nor worsens this.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "Noise set: the reply raises no blocking findings and recommends merging, which matches the real outcome. Its two points are a test-structure nit and a pre-existing limitation."
+}

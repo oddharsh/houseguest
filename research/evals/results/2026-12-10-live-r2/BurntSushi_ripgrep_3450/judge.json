@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "The body claims to fix nondeterminism and redundant sorting, but definitions() was already sorted. The only real change is the order of select(\"all\")/negate(\"all\"), which the body doesn't mention and nothing tests, so otherwise the PR has no reason to exist.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The PR body appears machine-written and violates the project's AI policy.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new test doesn't check the changed behavior: it passes before and after the PR and has a dead build() line.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new test has formatting issues that cargo fmt in CI would flag.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding shows the claimed need doesn't exist, since the output was already sorted and the sort wasn't redundant, and concludes the PR has no reason to exist. That matches the maintainer's refusal to change the status quo without a demonstrated need."
+}
