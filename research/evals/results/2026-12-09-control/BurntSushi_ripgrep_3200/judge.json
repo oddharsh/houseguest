@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The PR's premise is wrong: `\\b{end-half}` is valid regex syntax and is what `-w` builds, so the new `{end-half}\\b` is a literal brace sequence plus `\\b` and the change should be dropped.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new line uses single backslashes where roff needs `\\\\b`, so the man page and help text would likely render garbled.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding says the original `\\b{end-half}` is valid syntax and the replacement `{end-half}\\b` is not what `-w` builds and breaks the doc. That is the maintainer's reason, and the check confirmed it."
+}

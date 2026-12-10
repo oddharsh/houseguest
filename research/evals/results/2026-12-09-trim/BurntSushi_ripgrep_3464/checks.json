@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "bbc393b497f6",
+  "checks": [
+    {
+      "finding": "**Depth is wrapped twice in `from_entry` and `from_entry_os`**\n\n- `crates/ignore/src/walk.rs:331` (`DirEntryRaw::from_entry`)\n- `crates/ignore/src/walk.rs:344` (`DirEntryRaw::from_entry_os`)\n\nThese two closures already wrapped the error in `Error::WithDepth { depth, err }` on the next line (332 and 345). The PR adds `.with_depth(depth)` inside that wrapper without removing the outer one. For a failing `ent.file_type()` or `ent.metadata()`, the error now nests as `WithDepth{WithPath{WithDepth{Io}}}`, with the same `depth` twice.\n\n`Error::depth()` (`lib.rs:252`) returns the outer `WithDepth` first. These two sites already returned `Some(depth)` on base, so the hunks change no observable result and only add a redundant layer.\n\nTwo fixes would work:\n- Revert both hunks, keeping only the `io::Error::from(err)` to `err` cleanup if it's wanted.\n- Or drop the outer `Error::WithDepth { .. }` lines so each site matches the other 4 hunks.\n\nEither way, the body's claim that depth is added \"in more cases\" holds for 4 of the 6 hunks, and not for these 2.",
+      "verdict": "CONFIRMED",
+      "evidence": "I confirmed this by reading the code. I did not run it, because this check is offline and read-only. On HEAD, `crates/ignore/src/walk.rs:331` (`from_entry`) and `:344` (`from_entry_os`) both now read `let err = Error::Io(err).with_depth(depth).with_path(ent.path());`, and the next line still has `Error::WithDepth { depth, err: Box::new(err) }`. `with_depth` is `Error::WithDepth { depth, err: Box::new(self) }` (`crates/ignore/src/lib.rs:269-271`), so the error now nests as `WithDepth{WithPath{WithDepth{Io}}}`, with the same `depth` twice. `Error::depth()` (`lib.rs:252-257`) returns the outermost `WithDepth`, so it already gave `Some(depth)` at these two sites on base. The other 4 hunks (`walk.rs` ~182, ~304, ~393/412, ~1997) are the only ones that add depth where there was none before."
+    }
+  ]
+}

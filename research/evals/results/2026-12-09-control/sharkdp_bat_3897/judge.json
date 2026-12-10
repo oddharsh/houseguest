@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "The `-pnp` test assertion also passes on base, so it guards nothing; drop it or assert something that differs.",
+      "class": "nit"
+    },
+    {
+      "summary": "The inner comment at app.rs:94-96 now duplicates the edited comment at 88-89 and omits 'last'.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: the raw scan reads values of short options (e.g. `-lbash`, `-ljson`) as flags, which can wrongly turn on line numbering.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: separate arguments like `-b -p` still produce numbered output because only orderings within one argument are handled.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "Noise set: there are no blocking findings. The two nits are minor test and comment polish, the two pre-existing issues are explicitly not caused by this PR, and the reviewer recommends merging."
+}

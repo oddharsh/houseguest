@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "bbc393b497f6",
+  "checks": [
+    {
+      "finding": "**1. Two machine-written artifacts are committed to the repo root**\n- `pullrequest.txt` (210 lines) is a generated PR writeup and contains a curly apostrophe (\"ripgrep’s\").\n- `purpose.txt` (15 lines) is an agent prompt: \"I want to: ... Files to modify: crates/cli/src/args.rs ... crates/searcher/src/searcher/glue.rs ... Add tests\". This PR doesn't touch either file it names. The prompt doesn't describe the diff.\n- Neither file belongs in the tree. Delete both.",
+      "verdict": "CONFIRMED",
+      "evidence": "`git diff --stat base...HEAD` shows the PR adds `pullrequest.txt` (210 lines) and `purpose.txt` (15 lines) at the repo root. `purpose.txt` is an agent-style prompt (\"I want to: Add a new CLI flag called --suppress-error … Files to modify: crates/cli/src/args.rs, crates/core/main.rs, crates/searcher/src/searcher/glue.rs … Add tests\"). The diff doesn't touch `crates/cli/src/args.rs` or `crates/searcher/src/searcher/glue.rs`. `pullrequest.txt:5` contains \"ripgrep’s\" with U+2019. Both files are new in this PR and aren't ripgrep source, docs or tests. Findings 2–6 were attached outside the `<finding>` block and were not checked."
+    }
+  ]
+}

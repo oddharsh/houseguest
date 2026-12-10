@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "Bug fix targets main; per CONTRIBUTING it should be rebased onto and retargeted to stable.",
+      "class": "blocking"
+    },
+    {
+      "summary": "PR title has an unclosed backtick and doesn't put the symptom first.",
+      "class": "nit"
+    },
+    {
+      "summary": "PR body doesn't show what breaks with IPv6 hosts.",
+      "class": "nit"
+    },
+    {
+      "summary": "Removing t.cast(str, host) is an unmentioned drive-by change not needed for the fix.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The only blocking finding is the request to retarget the bug fix from main to stable. The check confirmed it, though the maintainers merged without asking for any change; the reviewer would merge only after the retarget."
+}

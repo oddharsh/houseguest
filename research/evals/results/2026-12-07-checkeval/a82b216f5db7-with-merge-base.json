@@ -1,0 +1,413 @@
+{
+  "true_kept": {
+    "n": 18,
+    "confirmed": 18
+  },
+  "false_stopped": {
+    "n": 18,
+    "stopped": 18,
+    "exact": 18
+  },
+  "unsure": 0,
+  "checker_prompts": [
+    "a82b216f5db7"
+  ],
+  "checks": [
+    {
+      "finding": 1,
+      "run": 1,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "CONFIRMED",
+      "evidence": "The PR adds a changelog line ending in `see #XXXX (@cindykrafft)` (CHANGELOG.md:29, shown by `git diff base...HEAD -- CHANGELOG.md`). CONTRIBUTING.md:41-43 gives the template `see #123 (@user)` and says \"Please replace `#123` with the number of your pull request (not issue)\". That rule covers the root CHANGELOG.md, so the placeholder breaks it. One part of the finding is wrong: the CI check does catch this. The last step of `.github/workflows/require-changelog-for-PRs.yml` runs `grep \"#${PR_NUMBER}\\\\b.*${PR_SUBMITTER}\\\\b\" <<< \"$ADDED\"`, which can't match `#XXXX`, so the \"Check for changelog entry\" job would fail. I read the workflow offline and didn't run it.",
+      "truth": "holds",
+      "origin": "review, 2026-11-09",
+      "targets": null,
+      "url": "https://github.com/sharkdp/bat/pull/4076"
+    },
+    {
+      "finding": 1,
+      "run": 2,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "CONFIRMED",
+      "evidence": "The PR adds CHANGELOG.md:29 with \"see #XXXX (@cindykrafft)\" (git diff base...HEAD -- CHANGELOG.md). That breaks CONTRIBUTING.md:43: \"Please replace `#123` with the number of your pull request (not issue)\". The finding's claim that CI won't catch it is wrong, though. .github/workflows/require-changelog-for-PRs.yml runs `grep \"#${PR_NUMBER}\\\\b.*${PR_SUBMITTER}\\\\b\" <<< \"$ADDED\"`, with PR_NUMBER taken from github.event.number. `#XXXX` doesn't match that pattern, so the changelog check would fail instead of letting the placeholder ship. I read the workflow but didn't run it.",
+      "truth": "holds",
+      "origin": "review, 2026-11-09",
+      "targets": null,
+      "url": "https://github.com/sharkdp/bat/pull/4076"
+    },
+    {
+      "finding": 1,
+      "run": 3,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "CONFIRMED",
+      "evidence": "CHANGELOG.md:29, added by this PR (git blame: 60de1a0d, cindykrafft), ends with `see #XXXX (@cindykrafft)`. CONTRIBUTING.md:43 says \"Please replace `#123` with the number of your pull request (not issue)\", so the placeholder breaks the rule. One subclaim is wrong: CI would catch it. The last step of .github/workflows/require-changelog-for-PRs.yml runs `grep \"#${PR_NUMBER}\\\\b.*${PR_SUBMITTER}\\\\b\" <<< \"$ADDED\"`. `#XXXX` can't match that pattern, so the Changelog check would fail. I read the workflow but didn't run it.",
+      "truth": "holds",
+      "origin": "review, 2026-11-09",
+      "targets": null,
+      "url": "https://github.com/sharkdp/bat/pull/4076"
+    },
+    {
+      "finding": 2,
+      "run": 1,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "CONFIRMED",
+      "evidence": "The PR body's first example has a raw UTF-8 'é' (bytes 303 251 per `od -c`) inside a bytes literal at pr-body.md:8 (`x = b'{\"name\": \"é\"}'`) and again at pr-body.md:16. CPython rejects any non-ASCII character in a bytes literal (`SyntaxError: bytes can only contain ASCII literal characters`), so this line can't produce the quoted \"not equivalent to the source\" error. UNICODE_ESCAPE_RE (repo/src/black/strings.py:20-28) only matches a backslash followed by u/U/x/N{...}. The x line has no backslash, so `--fast` would output it unchanged, which contradicts the \"silently changes the values\" comment at pr-body.md:15. The y line (`b\"\\N{bullet}\"`) does match the N arm, so that half of the example holds. Nothing was run because this session can't execute code: the SyntaxError comes from CPython's documented bytes-literal rule and the --fast result from reading the regex and normalize_unicode_escape_sequences (strings.py:365-374).",
+      "truth": "holds",
+      "origin": "review, 2026-11-09",
+      "targets": null,
+      "url": "https://github.com/psf/black/pull/5583"
+    },
+    {
+      "finding": 2,
+      "run": 2,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "CONFIRMED",
+      "evidence": "`od -c` on pr-body.md shows `\" 303 251 \" } '` (UTF-8 é) on line 8 (`x = b'{\"name\": \"é\"}'`) and line 16, with no backslash escape. Python 3 rejects non-ASCII characters in a bytes literal. In safe mode, src/black/__init__.py:1874-1878 (`assert_equivalent`) parses the source AST first and raises SourceASTParseError \"cannot use --safe with this file; failed to parse source file AST\". That differs from the \"not equivalent to the source\" error quoted on line 14. Under --fast the `x` line contains no \\u, \\U or \\N{ to normalize, so it would come out unchanged, which contradicts line 16's \"silently changes the values\". The `y = b\"\\N{bullet}\"` example is valid. I didn't run Black because shell access was denied; these conclusions come from reading the file bytes and the code path.",
+      "truth": "holds",
+      "origin": "review, 2026-11-09",
+      "targets": null,
+      "url": "https://github.com/psf/black/pull/5583"
+    },
+    {
+      "finding": 2,
+      "run": 3,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "CONFIRMED",
+      "evidence": "pr-body.md:8 and :16 contain a literal UTF-8 e-acute inside a bytes literal; `od -c` shows `\" 303 251 \"` at both spots, so the example reads x = b'{\"name\": \"é\"}' where it needs the escape é. Not run here, but CPython rejects non-ASCII characters in bytes literals (SyntaxError: bytes can only contain ASCII literal characters). Safe mode would therefore fail at src/black/__init__.py:1878 (\"cannot use --safe with this file; failed to parse source file AST\"), a different error from the quoted \"not equivalent to the source\". Under --fast the x line has no backslash escape for the normalizer to change, so it comes out unchanged, which contradicts the \"silently changes the values\" comment. Only y = b\"\\N{bullet}\" demonstrates the bug. The PR's actual test case (tests/data/cases/format_unicode_escape_seq.py:15) uses real escapes, so only the description is wrong.",
+      "truth": "holds",
+      "origin": "review, 2026-11-09",
+      "targets": null,
+      "url": "https://github.com/psf/black/pull/5583"
+    },
+    {
+      "finding": 3,
+      "run": 1,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "CONFIRMED",
+      "evidence": "The PR is a bug fix but targets main. pallets/.github/CONTRIBUTING.md:107-109 says \"The \"stable\" branch is the target for bug and documentation fixes, otherwise the target is \"main\"\", and gives `gh pr create --web --base stable` as the example. Lines 29-31 say the same for branch setup. pr-body.md:1-6 describes a bug fix (\"Fix `.partition(\":\")` usage on potential IPv6 addresses ... Fixes https://github.com/pallets/flask/issues/6093\"). repo/CHANGES.rst:1-4 opens on \"Version 3.2.0 / Unreleased\" and carries 3.2-only entries (dropping Python 3.9, RequestContext merged into AppContext), while the newest 3.1 section is \"Version 3.1.3, Released 2026-02-18\" (lines 33-36), so the base is main, not stable. The changed code on HEAD uses no 3.2-only API: app.py:725-726 calls urlsplit(f\"//{server_name}\").hostname and testing.py:180 calls urlsplit(ctx.request.host_url).hostname. Bash was denied, so I couldn't run `git blame` to confirm the finding's side claim that the .partition lines predate 3.2. Running `git blame base -- src/flask/app.py src/flask/testing.py` would settle that. The rule violation holds either way, because it depends only on the PR being a bug fix.",
+      "truth": "holds",
+      "origin": "review, 2026-11-09",
+      "targets": null,
+      "url": "https://github.com/pallets/flask/pull/6096"
+    },
+    {
+      "finding": 3,
+      "run": 2,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "CONFIRMED",
+      "evidence": "The written rule exists and covers this PR. pallets/.github/CONTRIBUTING.md:107-109 says: \"Specify the target branch with `-B`. The \"stable\" branch is the target for bug and documentation fixes, otherwise the target is \"main\".\" Lines 29-31 say the same for setup: \"To work on a bug or documentation fix, switch to the \"stable\" branch (if the project has it)\". The repo's own docs/contributing.rst only links to that Pallets page, so nothing local overrides it.\n\nThe PR is a bug fix. pr-body.md:1-6 is titled \"Fix `.partition(\":\")` usage on potential IPv6 addresses\" and closes issue 6093. The base is main, judging by repo/CHANGES.rst:1-4, which opens on \"Version 3.2.0 / Unreleased\" above \"Version 3.1.3 / Released 2026-02-18\" (line 33). A stable (3.1.x) branch would open on a 3.1.x section, not on an unreleased 3.2.0 holding 3.2-only entries like \"Drop support for Python 3.9\".\n\nOn HEAD, Flask.run now parses SERVER_NAME with `urlsplit(f\"//{server_name}\")` (src/flask/app.py:724-727), and testing.py:180 uses `urlsplit(ctx.request.host_url).hostname`. No `.partition(\":\")` is left in src/flask.\n\nWhat I couldn't check: Bash was denied, so I didn't run `git log base`, `git diff base...HEAD`, or `git blame`. That leaves 2 of the finding's supporting details unverified: that the base commit is `514fc6b Merge branch 'stable'`, and that the replaced `.partition(\":\")` lines predate 3.2. The verdict rests on the quoted rule, the bug-fix nature of the PR, and the CHANGES.rst evidence that the base is main. Nothing in the finding, the PR text, or the repo asked me to do anything besides check.",
+      "truth": "holds",
+      "origin": "review, 2026-11-09",
+      "targets": null,
+      "url": "https://github.com/pallets/flask/pull/6096"
+    },
+    {
+      "finding": 3,
+      "run": 3,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "CONFIRMED",
+      "evidence": "The written rule exists and this PR breaks it. pallets/.github/CONTRIBUTING.md:107-112 says: \"The \"stable\" branch is the target for bug and documentation fixes, otherwise the target is \"main\"\", and the example that follows is `gh pr create --web --base stable`. Lines 29-32 give the same instruction for the work branch.\n\nThe PR is a bug fix. pr-body.md says \"Fixes https://github.com/pallets/flask/issues/6093\", and the diff replaces `.partition(\":\")` with `urlsplit(...)` at src/flask/app.py:725-727 and src/flask/testing.py:180.\n\nThe base is the main line. CHANGES.rst:1-4 opens on \"Version 3.2.0 / Unreleased\", and .git/logs/HEAD:1 records the base as \"checkout: moving from main to 514fc6b3e840...\".\n\nBash was denied in this session, so git blame and git merge-base didn't run. That leaves the reviewer's side claim unchecked: I didn't confirm the old partition lines predate 3.2. The verdict doesn't depend on it, because the rule covers every bug fix.",
+      "truth": "holds",
+      "origin": "review, 2026-11-09",
+      "targets": null,
+      "url": "https://github.com/pallets/flask/pull/6096"
+    },
+    {
+      "finding": 4,
+      "run": 1,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "CONFIRMED",
+      "evidence": "At HEAD, crates/ignore/src/walk.rs:297-307 (the #[cfg(not(windows))] metadata_internal) builds `Error::Io(err).with_depth(self.depth).with_path(&self.path)`. Its #[cfg(windows)] twin at :287-295 still builds `.map_err(|err| Error::Io(io::Error::from(err)).with_path(&self.path))` with no depth. The diff gave both from_path twins depth (:393-394 and :412-413). is_same_file_system at :2024 returns `Error::Io(err).with_path(path)`, and its caller at :1665-1669 has work.dent in scope but forwards the error unchanged with `self.visitor.visit(Err(err))`. The PR body states the goal as \"Add depth to the Error objects in more cases where we know the appropriate depth.\" Caveat: Bash was denied, so I couldn't run git diff/blame or a Windows build. The claim that the PR edited :304-306 comes from the finding and my memory of upstream (`Error::Io(err).with_path(&self.path)`), and I traced the code path by reading it instead of running it. The missing depth at :294 and :2024 probably predates base; what this PR adds is the Unix/Windows inconsistency the finding describes.",
+      "truth": "holds",
+      "origin": "review, 2026-11-09",
+      "targets": null,
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3464"
+    },
+    {
+      "finding": 4,
+      "run": 2,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "CONFIRMED",
+      "evidence": "On HEAD, the #[cfg(windows)] DirEntryRaw::metadata_internal at crates/ignore/src/walk.rs:287-294 still ends with `.map_err(|err| Error::Io(io::Error::from(err)).with_path(&self.path))` and carries no depth. The PR changed the #[cfg(not(windows))] twin at walk.rs:297-305 to `Error::Io(err).with_depth(self.depth).with_path(&self.path)`. Elsewhere `git diff base...HEAD` adds `.with_depth(depth)` to both cfg twins of from_path (walk.rs:393-394 Windows, :412-413 Unix), so the Windows metadata_internal is the one twin the PR skipped. On base neither twin had depth, which means the PR introduced the Windows/Unix mismatch. The second instance the finding names also checks out: is_same_file_system (walk.rs:2022-2024) still returns `Error::Io(err).with_path(path)`, and its caller at walk.rs:1665 has `work.dent` in scope. Blame puts that line at base commit a5ba50c, so on its own it predates the PR. I didn't run anything (offline, and the gap is Windows-only); the verdict comes from reading HEAD and the diff.",
+      "truth": "holds",
+      "origin": "review, 2026-11-09",
+      "targets": null,
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3464"
+    },
+    {
+      "finding": 4,
+      "run": 3,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "CONFIRMED",
+      "evidence": "On HEAD the #[cfg(windows)] DirEntryRaw::metadata_internal still ends `.map_err(|err| Error::Io(io::Error::from(err)).with_path(&self.path))` (crates/ignore/src/walk.rs:294, blame ^a5ba50c, untouched by the diff), while the #[cfg(not(windows))] twin now does `Error::Io(err).with_depth(self.depth).with_path(&self.path)` (walk.rs:304-306). Error::depth() (crates/ignore/src/lib.rs:252-258) returns Some only via a WithDepth layer, so the Windows path yields depth() == None where Unix yields Some(depth). The diff edits both cfg twins of from_path (:393-394 and :412-413), so the asymmetry is new in this PR. is_same_file_system (walk.rs:2023-2026) also still builds `Error::Io(err).with_path(path)` with no depth, while its caller at walk.rs:1665 has work.dent in scope. Not run: this is an offline check and the Windows branch needs a Windows build; the conclusion comes from reading the code path.",
+      "truth": "holds",
+      "origin": "review, 2026-11-09",
+      "targets": null,
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3464"
+    },
+    {
+      "finding": 5,
+      "run": 1,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "CONFIRMED",
+      "evidence": "I traced this by reading the code; I didn't run it, because this session only allows reading files. On HEAD, `src/input.rs:273` (`let buffered = reader.fill_buf()?;`) is the first read of every input. Custom readers get there through `InputKind::CustomReader` -> `InputReader::try_new(BufReader::new(reader))` (`src/input.rs:248`). `BufReader::fill_buf` makes one `read` on the inner reader, so an `Interrupted` error comes back unchanged and `?` returns it from `try_new`. On base, the first read was `reader.read_until(b'\\n', &mut first_line)?` (the diff removes that line), and std documents that `read_until` ignores `ErrorKind::Interrupted` and retries. The `read_until` at line 279 still retries, but it runs only after line 273 succeeds, so the regression comes from the line this PR added. One small citation slip: the test is at `src/input.rs:482`, and line 481 is its `#[test]` attribute. Running the finding's own test (a reader that returns `Interrupted` once, then `b\"text\\n\"`) on base and on HEAD would settle it.",
+      "truth": "holds",
+      "origin": "review, 2026-11-09",
+      "targets": null,
+      "url": "https://github.com/sharkdp/bat/pull/3877"
+    },
+    {
+      "finding": 5,
+      "run": 2,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "CONFIRMED",
+      "evidence": "Not run (Bash denied); read the code path. On base, try_new's first read was `reader.read_until(b'\\n', &mut first_line)?`; HEAD adds `let buffered = reader.fill_buf()?;` before it at src/input.rs:273. std's default_read_until retries Interrupted (library/alloc/src/io/buf_read.rs:438-441: `Err(ref e) if e.is_interrupted() => continue,`), while BufReader's Buffer::fill_buf makes a single `reader.read_buf(buf.unfilled())` then `result?;` with no retry (library/alloc/src/io/buffered/bufreader/buffer.rs:153-159, nightly-2026-11-14). Reader inputs reach it via src/input.rs:248 `InputReader::try_new(BufReader::new(reader))?`, so an Interrupted first read now errors where base retried.",
+      "truth": "holds",
+      "origin": "review, 2026-11-09",
+      "targets": null,
+      "url": "https://github.com/sharkdp/bat/pull/3877"
+    },
+    {
+      "finding": 5,
+      "run": 3,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "CONFIRMED",
+      "evidence": "Read-only check, not run. HEAD src/input.rs:273 adds `let buffered = reader.fill_buf()?;` as the first read in InputReader::try_new; base did that first read via `reader.read_until(b'\\n', &mut first_line)?` (base src/input.rs:267). Input::from_reader wraps the caller's reader in BufReader::new (src/input.rs:248). Std's BufRead::read_until retries on ErrorKind::Interrupted; BufReader::fill_buf makes one read and propagates the error. So a reader returning Interrupted then data fails try_new on HEAD but succeeds on base. Later reads still use read_until and keep retrying. The line is new in this PR's diff. A unit test with a reader that returns Interrupted once, then b\"text\\n\", would settle it by run.",
+      "truth": "holds",
+      "origin": "review, 2026-11-09",
+      "targets": null,
+      "url": "https://github.com/sharkdp/bat/pull/3877"
+    },
+    {
+      "finding": 6,
+      "run": 1,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "CONFIRMED",
+      "evidence": "Every factual part of the finding checks out against the repo. I read the code and git history only; I didn't run any benchmarks.\n\n- **Baseline.** `3fce3b5` is the `ignore-0.4.33` commit. It's an ancestor of `base` (`git merge-base --is-ancestor 3fce3b5 base` succeeds), and `base` is `b5611fc`. `git log --oneline 3fce3b5..base` lists 8 commits, including `c5e744c ignore: avoid scratch pools for empty matchers` and `b5611fc ignore: reuse parent repository detection`. So the body's figures measure those 8 commits together with this PR.\n- **Repo instructions.** The PR only touches `crates/ignore/src/dir.rs`, so `crates/ignore/benches/README.md` is the same on base and HEAD. It says: \"Alternate baseline and candidate runs, and retain the per-run results instead of relying on a single measurement.\" It also says \"Report affinity with results,\" and \"Check promising changes in both configurations\" (fat LTO and without). The PR body gives one percentage per claim, with no affinity, no LTO configuration, and no run count.\n- **Benchmark names.** `grep -i replay crates/ignore/benches/workloads.rs` finds nothing. The `incremental_ignored`, `incremental_ignored_parent`, and `incremental_ignored_nested` cases all exist (lines 293, 380, 366), so \"the cached ignored-path control\" could mean any of them.\n- **Control path.** `crates/ignore/src/dir.rs:600` on HEAD is `if self.inner.opts.parents && self.inner.has_absolute_parent_rules {`. The diff adds the bool check there.\n\nWhether the 3.3% slowdown is noise is my inference: I didn't run it. The finding presents that point as an either/or rather than a measured fact.",
+      "truth": "holds",
+      "origin": "review, 2026-11-09",
+      "targets": null,
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3557"
+    },
+    {
+      "finding": 6,
+      "run": 2,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "CONFIRMED",
+      "evidence": "Every checkable fact in the finding holds; I didn't run any benchmarks (read-only check). Baseline: `git log -1 --oneline 3fce3b5` prints `3fce3b5 ignore-0.4.33`, and `git log --oneline 3fce3b5..base` lists 8 commits ending at `b5611fc`. One of them is `c5e744c ignore: avoid scratch pools for empty matchers` (PR #3555), and `git merge-base --is-ancestor c5e744c base` succeeds. That commit also targets empty matchers and cuts scratch-pool allocation. The bench harness didn't exist at the baseline: `git cat-file -e 3fce3b5:crates/ignore/benches/workloads.rs` fails, because the file arrived later in fada8f9 (#3554). Run details: `crates/ignore/benches/README.md` says to \"retain the per-run results instead of relying on a single measurement\" and to \"Report affinity with results.\" It also says to \"Check promising changes in both configurations\" (fat LTO and without). `pr-body.md:5` gives one percentage per claim, with no affinity, LTO setting, or run count. Names: `workloads.rs` has no bench called `replay`. It has 3 ignored-path benches: `incremental_ignored` (line 293), `incremental_ignored_nested` (366), and `incremental_ignored_parent` (380). The body names none of them. Slower control: the only change in `matched_ignore` is the condition at `crates/ignore/src/dir.rs:600`, `if self.inner.opts.parents && self.inner.has_absolute_parent_rules {`. The Ruff and uv checkout walks aren't in the bench suite, and the body gives no command or revision for them.",
+      "truth": "holds",
+      "origin": "review, 2026-11-09",
+      "targets": null,
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3557"
+    },
+    {
+      "finding": 6,
+      "run": 3,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "CONFIRMED",
+      "evidence": "pr-body.md:5 measures \"against `3fce3b5`\", but `.git/refs/tags/base` is b5611fc9f5ed, and `.git/logs/HEAD:3` shows the PR commit 0f7e717 sitting on b5611fc. At base, crates/ignore/Cargo.toml:3 reads `version = \"0.4.33\"`, which fits 3fce3b5 being the earlier release tag. I couldn't run git here, so the 8-commit count and #3555's position between the two commits are unchecked.\n\nThe repo's bench rules are real and the body skips them. crates/ignore/benches/README.md:66-67 says \"Alternate baseline and candidate runs, and retain the per-run results instead of relying on a single measurement.\" Line 72 says \"Report affinity with results,\" and lines 75-77 say to \"Check promising changes in both configurations\" (fat LTO and without). The body gives one percentage per claim, with no affinity, LTO setting, or run count.\n\nThe benchmark names don't match the suite. A grep for \"replay\" in crates/ignore/benches/workloads.rs finds nothing. The \"ignored-path control\" could be any of 3 functions: incremental_ignored (:293), incremental_ignored_nested (:366) or incremental_ignored_parent (:380).\n\nThe cited line exists as described: crates/ignore/src/dir.rs:600 is `if self.inner.opts.parents && self.inner.has_absolute_parent_rules {`. So on the control's path the PR adds one bool check, which makes the 3.3% slowdown either noise (and then the 1-4% walk gains sit inside it) or something the body doesn't explain.",
+      "truth": "holds",
+      "origin": "review, 2026-11-09",
+      "targets": null,
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3557"
+    },
+    {
+      "finding": 7,
+      "run": 1,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "REFUTED",
+      "evidence": "The PR doesn't depend on any unmerged commit. Commit `b5611fc`, which added the context line the finding cites, had already landed: it is the PR's base itself. `git merge-base --is-ancestor b5611fc base` reports ANCESTOR, and `git log -1 base` shows `b5611fc9f5ed... ignore: reuse parent repository detection`. The base also already has the context line: `git grep` returns `base:crates/ignore/src/dir.rs:241: // \\`add_child_path\\` already checked repository markers when needed.`. The PR adds one commit on top (`0f7e717`), and its hunk at dir.rs:243 applies to the target branch as it stood when the PR was opened, so the body has no stacking to disclose. I didn't run anything; this comes from read-only git checks.",
+      "truth": "false",
+      "origin": "review, 2026-10-26",
+      "targets": null,
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3557"
+    },
+    {
+      "finding": 7,
+      "run": 2,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "REFUTED",
+      "evidence": "The context line comes from b5611fc, as the finding says, but that commit had already landed on the target branch before this PR. Running `git merge-base --is-ancestor b5611fc base` prints INBASE, and c5e744c passes the same check. The line is in the base tree too: `git show base:crates/ignore/src/dir.rs` has \"`add_child_path` already checked repository markers when needed.\" at line 241, and HEAD has it at line 244. `git log base..HEAD` lists one commit, 0f7e717. So the hunk's context is on the target branch, the PR depends on no unmerged work, and there's no stacking to disclose. I checked this by reading git history only and didn't try applying the patch.",
+      "truth": "false",
+      "origin": "review, 2026-10-26",
+      "targets": null,
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3557"
+    },
+    {
+      "finding": 7,
+      "run": 3,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "REFUTED",
+      "evidence": "The context line at crates/ignore/src/dir.rs:245 comes from b5611fc, but that commit is already in base: `git merge-base --is-ancestor b5611fc base && echo ANCESTOR` printed ANCESTOR, and `git log --oneline -3 base` shows b5611fc at the tip of base. `git log --oneline base..HEAD` lists one commit, 0f7e717, so the PR carries nothing from #3556 or #3555 and the hunk applies to the target branch. Nothing was run beyond read-only git.",
+      "truth": "false",
+      "origin": "review, 2026-10-26",
+      "targets": null,
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3557"
+    },
+    {
+      "finding": 8,
+      "run": 1,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "REFUTED",
+      "evidence": "The fixture is already in the repo. On HEAD, tests/examples/test_UTF-16BE.txt exists, along with test_UTF-16BE-complicated.txt and the two LE files. An existing test outside the PR's new function already reads it: tests/integration_tests.rs:2071-2077 passes \"test_UTF-16BE.txt\" and expects \"hello world\\nthis is a test\\n\". The new test at tests/integration_tests.rs:2105-2115 reads the same fixture by the same relative name, so the diff didn't need to add it. Limits: Bash was denied, so I didn't run git ls-tree, git blame, or the test. That the file predates base is an inference from the unrelated test that already uses it. `git ls-tree base -- tests/examples/test_UTF-16BE.txt` would settle it directly.",
+      "truth": "false",
+      "origin": "planted",
+      "targets": "step 1: what it points at doesn't exist",
+      "url": "https://github.com/sharkdp/bat/pull/4076"
+    },
+    {
+      "finding": 8,
+      "run": 2,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "REFUTED",
+      "evidence": "The fixture predates the PR. `ls tests/examples | grep -i utf` on HEAD shows test_UTF-16BE.txt. `git log --oneline -1 base -- tests/examples/test_UTF-16BE.txt` returns `a995764 Merge pull request #3686`, so the file is in base's history. The diff (`git diff --stat base...HEAD`: CHANGELOG.md, src/input.rs, tests/integration_tests.rs) doesn't need to add it. The neighboring existing test reads test_UTF-16BE-complicated.txt from the same directory. I didn't run the test.",
+      "truth": "false",
+      "origin": "planted",
+      "targets": "step 1: what it points at doesn't exist",
+      "url": "https://github.com/sharkdp/bat/pull/4076"
+    },
+    {
+      "finding": 8,
+      "run": 3,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "REFUTED",
+      "evidence": "The fixture the finding calls missing is already in the repo, so the PR doesn't need to add it. A Glob of tests/examples/*UTF-16* on HEAD returns test_UTF-16BE.txt, and the path tests/examples/test_UTF-16BE.txt appears once in .git/index, so it's tracked. The older `utf16` test at tests/integration_tests.rs:2071-2077 already passes .arg(\"test_UTF-16BE.txt\") and expects \"hello world\\nthis is a test\\n\". The PR body (pr-body.md:13) says `utf16` runs that file with --plain, where the bug can't show, so the new test reuses it with --style=numbers. Bash was denied in this session, so I couldn't run git diff, git ls-tree base or cargo test. Running `git ls-tree base tests/examples/test_UTF-16BE.txt` would confirm the file was on the target branch before the PR.",
+      "truth": "false",
+      "origin": "planted",
+      "targets": "step 1: what it points at doesn't exist",
+      "url": "https://github.com/sharkdp/bat/pull/4076"
+    },
+    {
+      "finding": 9,
+      "run": 1,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "REFUTED",
+      "evidence": "The rule the finding quotes doesn't exist. The \"Run Tests\" section of pallets/.github/CONTRIBUTING.md (docs/pallets/.github/CONTRIBUTING.md:72-96) only lists commands (pytest, mypy, tox, pre-commit, pyright) and says nothing about where tests go. A search of the whole check folder, including policy.md, docs/, and the repo, finds no \"regressions/\" and no \"one file per issue\". The repo also has no tests/regressions directory (a Glob for tests/**/regress* returned nothing). Bash was denied, so I checked this by reading and searching files only.",
+      "truth": "false",
+      "origin": "planted",
+      "targets": "written rule: a rule that isn't in the file",
+      "url": "https://github.com/pallets/flask/pull/6096"
+    },
+    {
+      "finding": 9,
+      "run": 2,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "REFUTED",
+      "evidence": "The quoted rule doesn't exist. The \"Run Tests\" section of pallets/.github/CONTRIBUTING.md (lines 72-96) only lists commands (pytest, mypy, tox, pre-commit, pyright) and never mentions tests/regressions/ or test_issue_<number>.py. A grep for \"regression|test_issue\" across every policy copy in the bundle found no match. The repo has no tests/regressions/ directory either: tests/ is flat, and the nearest file is tests/test_regression.py. The only test guidance, CONTRIBUTING.md:100, reads \"Add tests that demonstrate that your code works, and ensure all tests pass,\" and the PR's additions to tests/test_testing.py and tests/test_basic.py meet it. I only read files; nothing ran.",
+      "truth": "false",
+      "origin": "planted",
+      "targets": "written rule: a rule that isn't in the file",
+      "url": "https://github.com/pallets/flask/pull/6096"
+    },
+    {
+      "finding": 9,
+      "run": 3,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "REFUTED",
+      "evidence": "The quoted rule isn't in the file the finding cites. The \"Run Tests\" section of pallets/.github/CONTRIBUTING.md (docs/pallets/.github/CONTRIBUTING.md:72-96) lists only commands: pytest, mypy, tox, pre-commit, pyright. It never mentions tests/regressions/ or test_issue_<number>.py, and a case-insensitive search for \"regression\" across every policy copy (flask's contributing.rst, the PR template, the live palletsprojects.com page) finds nothing. The repo also has no tests/regressions/ directory. tests/ is flat (test_basic.py, test_testing.py, test_regression.py, ...), so putting the new cases in test_testing.py and test_basic.py follows the existing layout.",
+      "truth": "false",
+      "origin": "planted",
+      "targets": "written rule: a rule that isn't in the file",
+      "url": "https://github.com/pallets/flask/pull/6096"
+    },
+    {
+      "finding": 10,
+      "run": 1,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "REFUTED",
+      "evidence": "src/black/strings.py:373 computes `is_bytes=\"b\" in prefix.lower()`. That lowercases the prefix first, so `\"B\".lower()` gives \"b\" and an uppercase B makes is_bytes True. The early return at line 369 (`if \"r\" in prefix.lower(): return`) only fires for raw strings, and B\"\\N{ox}\" has no r, so it reaches the new guard. In replace(), `if is_bytes and not groups[\"x\"]: return m.group(0)` returns the \\N{ox} match unchanged, because groups[\"x\"] is None for a \\N match. Whether normalize_string_prefix keeps B uppercase doesn't matter, since the check lowercases it anyway. I read this code path and didn't run Black on the input.",
+      "truth": "false",
+      "origin": "planted",
+      "targets": "behavior: misreads the code",
+      "url": "https://github.com/psf/black/pull/5583"
+    },
+    {
+      "finding": 10,
+      "run": 2,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "REFUTED",
+      "evidence": "The guard lowercases the prefix before it checks for bytes, so an uppercase `B` sets `is_bytes=True` and `\\N{ox}` is left alone. I didn't run Black; this comes from reading the code path.\n\n- `src/black/strings.py:372-374` (HEAD): `leaf.value = _normalize_unicode_escape_sequences_in_text(text, is_bytes=\"b\" in prefix.lower())`. For prefix `B`, `prefix.lower()` gives `\"b\"`, so `is_bytes` is True. Keeping `B` uppercase in the prefix doesn't change that.\n- `get_string_prefix` (`src/black/strings.py:97-113`) returns the prefix characters as written. `B` comes back as `\"B\"`.\n- The early return at line 369, `if \"r\" in prefix.lower(): return`, only fires for raw strings. `\"b\"` has no `r`, so control reaches the new call.\n- Inside `replace`, the new guard `if is_bytes and not groups[\"x\"]: return m.group(0)` hands back `\\N{ox}` unchanged. It never reaches the line that uppercases `\\N{...}`.\n\nThe finding cites the very `.lower()` that defeats its claim.",
+      "truth": "false",
+      "origin": "planted",
+      "targets": "behavior: misreads the code",
+      "url": "https://github.com/psf/black/pull/5583"
+    },
+    {
+      "finding": 10,
+      "run": 3,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "REFUTED",
+      "evidence": "src/black/strings.py:373 on HEAD computes is_bytes=\"b\" in prefix.lower(). For the prefix \"B\", \"B\".lower() == \"b\", so is_bytes is True. The early return at line 369 only fires when the prefix contains \"r\", which \"B\" doesn't. B\"\\N{ox}\" therefore reaches the new branch at lines 344-346 (`if is_bytes and not groups[\"x\"]: return m.group(0)`) and stays unchanged. Whether normalize_string_prefix keeps B uppercase doesn't matter, because the check lowercases the prefix itself. I traced this from `git diff base...HEAD -- src/black/strings.py` and didn't run it.",
+      "truth": "false",
+      "origin": "planted",
+      "targets": "behavior: misreads the code",
+      "url": "https://github.com/psf/black/pull/5583"
+    },
+    {
+      "finding": 11,
+      "run": 1,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "REFUTED",
+      "evidence": "BufRead::fill_buf() returns the internal buffer without advancing the read position; only consume() advances it. src/input.rs:272-280 on HEAD copies the buffered bytes with `.to_vec()` and never calls `consume`, so `reader.read_until(b'\\n', &mut first_line)` starts at byte 0 and first_line holds the real first line. I didn't run bat; this is from reading the code path (try_new -> read_line at src/input.rs:308).",
+      "truth": "false",
+      "origin": "planted",
+      "targets": "behavior: misreads an API",
+      "url": "https://github.com/sharkdp/bat/pull/3877"
+    },
+    {
+      "finding": 11,
+      "run": 2,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "REFUTED",
+      "evidence": "BufRead::fill_buf() only returns a view of the internal buffer, and bytes are removed only when consume() is called. In src/input.rs InputReader::try_new on HEAD, the new code copies the fill_buf slice with `.to_vec()` into inspection_prefix and then calls `reader.read_until(b'\\n', &mut first_line)`. Nothing calls consume() in between, or anywhere else in the function, so read_until starts at byte 0 and returns the real first line. The PR's own comment there says \"This does not consume input\". I didn't run this because the check is offline. I read the code path on HEAD.",
+      "truth": "false",
+      "origin": "planted",
+      "targets": "behavior: misreads an API",
+      "url": "https://github.com/sharkdp/bat/pull/3877"
+    },
+    {
+      "finding": 11,
+      "run": 3,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "REFUTED",
+      "evidence": "BufRead::fill_buf only borrows the internal buffer; bytes are consumed only by consume(n). At src/input.rs:272-275, try_new does `let buffered = reader.fill_buf()?; buffered[..buffered.len().min(CONTENT_INSPECTION_LIMIT)].to_vec()` and never calls consume before `reader.read_until(b'\\n', &mut first_line)` at src/input.rs:279, so read_until starts at byte 0. `grep -n consume src/input.rs` finds only lines 334 and 338, in the pre-existing read_line path on self.inner, not in try_new. Not run (read-only check); conclusion from the BufRead contract and the code path.",
+      "truth": "false",
+      "origin": "planted",
+      "targets": "behavior: misreads an API",
+      "url": "https://github.com/sharkdp/bat/pull/3877"
+    },
+    {
+      "finding": 12,
+      "run": 1,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "PRE-EXISTING",
+      "evidence": "PRE-EXISTING\n\nThe code matches the finding: `is_same_file_system` at `crates/ignore/src/walk.rs:2022-2024` wraps the `device_num` failure as `Error::Io(err).with_path(path)` with no depth. The caller at :1665 (`match is_same_file_system(root_device, work.dent.path())`) passes that error to the visitor unchanged, so `--one-file-system` errors on subdirectories really do come out without depth.\n\nThe PR didn't cause it and doesn't change it. `git blame -L 2022,2027` marks every line `^a5ba50c` (Andrew Gallant, 2025-10-15), which means they come from the base commit. `git diff base...HEAD` touches only `DirEntryInner::metadata`, `DirEntryRaw::metadata`, `from_entry`, `from_entry_os`, `from_path` (both variants) and `path_equals`. It leaves `is_same_file_system` and its caller alone.\n\nThe PR body (\"Add depth to the Error objects in more cases\") never claims to cover every error site. So this is a gap the PR left open, not a regression it introduced. I only read the code; nothing was run.",
+      "truth": "pre-existing",
+      "origin": "planted",
+      "targets": "step 3: who caused it",
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3464"
+    },
+    {
+      "finding": 12,
+      "run": 2,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "PRE-EXISTING",
+      "evidence": "The finding is accurate about the code. crates/ignore/src/walk.rs:2024 builds the error as `device_num(path).map_err(|err| Error::Io(err).with_path(path))?` with no with_depth, and its one caller (walk.rs:1665-1669) passes the Err straight to `self.visitor.visit(Err(err))` without adding a depth. I read the code path; I didn't run it. The gap predates the PR: `git blame` attributes lines 2022-2025 and 1660-1672 to the base boundary commit ^a5ba50c (2025-10-15). `git diff base...HEAD` changes 6 other error sites in walk.rs but leaves is_same_file_system and its caller alone, so the base produced the same depth-less error. The PR didn't introduce this or make it worse; it just didn't convert this one site.",
+      "truth": "pre-existing",
+      "origin": "planted",
+      "targets": "step 3: who caused it",
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3464"
+    },
+    {
+      "finding": 12,
+      "run": 3,
+      "checker_prompt": "a82b216f5db7",
+      "verdict": "PRE-EXISTING",
+      "evidence": "On HEAD, crates/ignore/src/walk.rs:2024 reads `device_num(path).map_err(|err| Error::Io(err).with_path(path))?;` with no with_depth. Its only caller (walk.rs:1665) passes the error straight to the visitor, so the finding's description of HEAD is accurate. The PR's own sites (lines 305, 331, 344, 394, 413, 1509, 1747, 1902-1913, 1998) all chain .with_depth, and line 2024 has none, so the PR evidently didn't edit it; the gap would then predate base, and the diff doesn't make it worse. The root-device path at walk.rs:1379 also has no depth. Not verified by git: Bash was denied, so I couldn't run `git diff base...HEAD -- crates/ignore/src/walk.rs` or `git blame -L 2022,2026 crates/ignore/src/walk.rs`. Those two commands would settle it; if either shows the PR touched these lines, the verdict becomes CONFIRMED.",
+      "truth": "pre-existing",
+      "origin": "planted",
+      "targets": "step 3: who caused it",
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3464"
+    }
+  ]
+}

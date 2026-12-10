@@ -1,0 +1,27 @@
+{
+  "findings": [
+    {
+      "summary": "The docs say the pattern is transformed into a regex, but the flag implies --fixed-strings, so regex syntax in the query won't work.",
+      "class": "nit"
+    },
+    {
+      "summary": "`rg --base64 ''` matches nothing while `rg ''` matches every line; the behaviour should match plain rg or be documented.",
+      "class": "nit"
+    },
+    {
+      "summary": "-i, -w and -x are accepted with --base64 but give unhelpful results, so they should be rejected.",
+      "class": "nit"
+    },
+    {
+      "summary": "Em dashes in the `Alphabet` doc comments don't match the style of other doc comments in crates/core.",
+      "class": "nit"
+    },
+    {
+      "summary": "The CHANGELOG has no entry for the new feature.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": false,
+  "why": "No surviving finding says base64 flags are out of ripgrep's scope or belong in a wrapper script. The only blocker, a missing prior discussion, was refuted and dropped (and was a process reason anyway), so the contributor would get only nits; the verdict reflects that, although the original reply said it wouldn't merge."
+}

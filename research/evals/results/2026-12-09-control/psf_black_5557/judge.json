@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The PR advertises the contributor's own unrequested third-party hosted demo in the README, depending on a server the project doesn't control; close it.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The badge line sits directly above `---`, so it renders as an H2 heading and removes the horizontal rule.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The body's claims about the binary and automatic rebuilds can't be verified from the PR, and the checklist is unticked.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding says the README would advertise the contributor's own externally run demo, outside the project's control and unrequested, and recommends closing. That matches the maintainer's reason of not advertising demos the core team doesn't maintain."
+}

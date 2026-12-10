@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "summary": "--base64 forces fixed_strings but leaves -i, -w and -x in effect, giving false positives or near-zero matches",
+      "class": "blocking"
+    },
+    {
+      "summary": "Tests don't run rg --base64 end to end and never assert what must not match",
+      "class": "blocking"
+    },
+    {
+      "summary": "Flag docs say 'regex' but the code builds literals",
+      "class": "nit"
+    },
+    {
+      "summary": "A doc_long line exceeds 79 columns",
+      "class": "nit"
+    },
+    {
+      "summary": "Em dashes in doc comments",
+      "class": "nit"
+    },
+    {
+      "summary": "Module and function docs describe grep-regex internals",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: Base64Mode enum duplicates Option<Alphabet> and could be removed",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: aligned_encoding_is_a_literal test is redundant",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "No surviving finding says base64 flags are out of scope for ripgrep or belong in a wrapper script. The only one that came close, about the missing linked issue and whether the flag should exist, was marked REFUTED and is left out."
+}

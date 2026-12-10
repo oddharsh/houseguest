@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Replacing the _setitem workaround with delenv(raising=False) means keys written by load_dotenv in test_load_dotenv and test_dotenv_path are no longer removed at teardown, so they leak into later tests.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The bare `yield` with no teardown in the tests/conftest.py fixture is unnecessary.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one blocking finding is the dotenv environment leak, which the check confirmed. It is a new test-isolation regression that a maintainer who agreed would want fixed before merging, although the real PR was merged unchanged."
+}

@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "README badge advertises the author's own third-party commercial demo service (with tracking parameter) on black's front page and PyPI page; nobody asked for it.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Badge line sits directly above `---` with no blank line, turning it into a setext H2 heading and removing the horizontal rule.",
+      "class": "blocking"
+    },
+    {
+      "summary": "No CHANGES.md entry and no skip-news request, so the news check would fail.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding says the PR puts a third party's commercial demo service on black's README and PyPI page and that this is the likely reason to close it. That matches the maintainer's refusal to advertise demos the core team doesn't maintain."
+}

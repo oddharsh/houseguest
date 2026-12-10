@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "bbc393b497f6",
+  "checks": [
+    {
+      "finding": "### `--color=auto` now checks environment variables that don't describe stdout\n\n**`src/bin/bat/app.rs:117`** (with `is_mintty_terminal`, `:200-205`). The new fallback is `interactive_output || is_mintty`, and `is_mintty` is true whenever `MSYSTEM` is set or `TERM_PROGRAM=mintty`. Every MSYS2 or Git Bash shell exports `MSYSTEM`, and so does every process started from one. The variable says nothing about where stdout goes. So in Git Bash:\n\n- `bat --help > help.txt` writes ANSI escape codes into the file.\n- `bat --help | grep color` gets escape codes, and the matches break.\n- Base sends plain text in both cases, because `is_terminal()` is false for a file or a pipe.\n\nThe new comment at `:64-66` says piping \"still works correctly.\" That's true only for file display, and only because the PR never touches `:458`. On the help path, the one this PR changes, piping gets worse. A fix that only applies to a real terminal has to inspect the stdout handle, not the environment.",
+      "verdict": "CONFIRMED",
+      "evidence": "I read the code but didn't run it (that needs a Windows MSYS2 or Git Bash session). HEAD `src/bin/bat/app.rs:117` sets help-path auto color to `interactive_output || is_mintty`. `is_mintty_terminal()` (`app.rs:200-205`) is `TERM_PROGRAM == \"mintty\" || MSYSTEM.is_some()`, with no check of the stdout handle. `display_help` passes `use_color` straight into `colored_output`, `true_color` and `language: Some(\"help\")` (`app.rs:181-183`). So under Git Bash, `bat --help > file` or `bat --help | grep` would get ANSI escapes. Base used `_ => interactive_output` (`stdout().is_terminal()`), which is false for pipes and files. The diff introduces the behavior. The comment's \"piping still works correctly\" claim covers only the untouched file-display path."
+    }
+  ]
+}

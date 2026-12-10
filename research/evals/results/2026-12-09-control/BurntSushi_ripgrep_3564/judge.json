@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "The fix also changes -t/-T type filtering through Types::matched (e.g. LICENSE., Dockerfile.), which the body doesn't mention and no test pins; add a sentence and a types.rs test.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The doc comment wording is ambiguous and duplicates the new inline comment; reword it and delete the inline comment.",
+      "class": "nit"
+    },
+    {
+      "summary": "The body's claim that the ignore crate tests pass has no output behind it.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: the doc's root-path case (file_name returning None) doesn't match Unix behavior and has an 'of'/'or' typo.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one blocking finding is the undisclosed and untested change to type filtering, which the check confirmed. The reviewer conditions merging on it, while the maintainers merged without asking for changes."
+}
