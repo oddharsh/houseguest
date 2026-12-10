@@ -16,11 +16,35 @@
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 
+# Phase id, whether the skip file may turn it off, label, and what to launch. The order is the
+# graph: the first phase that fails runs next.
+#
 # The skip file turns phases off, to measure whether a newer model still needs them: meter.sh
 # logs the list beside each run's version, and outcomes.sh splits jobs by it. Only phases whose
-# cost falls on you can go. The intent check, recon, proof, and final check each stop a PR that
-# a maintainer would have to close, so they always run.
-SKIPPABLE="style review"
+# cost falls on you are "skip". The intent check, recon, proof, and final check each stop a PR
+# that a maintainer would have to close, so they're "keep".
+PHASES='intent|keep|0 intent check|agents/intent-check.md, in its own subagent and a scratch clone
+recon|keep|1 recon|references/recon.md
+style|skip|2 style fingerprint|references/style.md
+write|keep|3 write the change|references/lean.md, then housecheck.sh
+proof|keep|4 proof|references/proof.md
+copy|keep|5 copy|references/pr-copy.md
+review|skip|6 maintainer review|agents/maintainer-review.md, then a finding check per Important finding
+final|keep|7 final check|agents/final-check.md, in its own subagent and a scratch clone
+recheck|keep|recheck|scripts/recheck.sh --save, right before the PR'
+# A row with anything else in that column is a bug in this file. Printed on stdout, because the
+# PR gate reads next.sh's stdout and would pass on an error it never saw.
+SKIPPABLE="" table=""
+while IFS='|' read -r id skippable _; do
+  case "$skippable" in
+    skip) SKIPPABLE="${SKIPPABLE:+$SKIPPABLE }$id" ;;
+    keep) ;;
+    *) table="${table:+$table, }$id has '$skippable'" ;;
+  esac
+done <<EOF
+$PHASES
+EOF
+[ -z "$table" ] || { echo "next.sh: in PHASES, $table where skip or keep goes"; exit 2; }
 skipfile="${XDG_CONFIG_HOME:-$HOME/.config}/houseguest/skip"
 skips="" bad=""
 if [ -f "$skipfile" ]; then
@@ -186,17 +210,6 @@ p_recheck() {
     || { why="recheck.md is over an hour old (Checked: ${checked:-missing}): rerun recheck.sh --save \"$ledger/recheck.md\" right before opening the PR"; return 1; }
 }
 
-# Phase id, label, and what to launch. The order is the graph: the first phase that fails runs next.
-PHASES='intent|0 intent check|agents/intent-check.md, in its own subagent and a scratch clone
-recon|1 recon|references/recon.md
-style|2 style fingerprint|references/style.md
-write|3 write the change|references/lean.md, then housecheck.sh
-proof|4 proof|references/proof.md
-copy|5 copy|references/pr-copy.md
-review|6 maintainer review|agents/maintainer-review.md, then a finding check per Important finding
-final|7 final check|agents/final-check.md, in its own subagent and a scratch clone
-recheck|recheck|scripts/recheck.sh --save, right before the PR'
-
 held="" after="" next="" failed="" skipped=""
 # A skip file the table can't honor is the first thing to fix, and the gate blocks on it too.
 if [ -n "$bad" ]; then
@@ -205,7 +218,7 @@ if [ -n "$bad" ]; then
   [ -n "$all" ] && echo "$why"
   next="skip file|edit $skipfile"; first_why="$why"
 fi
-while IFS='|' read -r id label launch; do
+while IFS='|' read -r id _ label launch; do
   case " $skips " in *" $id "*) skipped="${skipped:+$skipped, }$label"; continue ;; esac
   [ -n "$next" ] && [ -z "$all" ] && { after="${after:+$after, }$label"; continue; }
   why=""
