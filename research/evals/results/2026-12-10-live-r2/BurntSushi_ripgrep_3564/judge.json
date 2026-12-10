@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The body doesn't mention that the change also alters file-type (-t/-T) matching for names ending in '.', and no test covers that path.",
+      "class": "nit"
+    },
+    {
+      "summary": "The `file_name_basic` test only covers unchanged behavior and could be dropped (about 6 lines).",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The review has no blocking findings: it says \"No blocking issues\" and recommends merging, asking only for a sentence in the body about the file-type side effect. Both findings are optional polish, which matches the maintainers merging without changes."
+}

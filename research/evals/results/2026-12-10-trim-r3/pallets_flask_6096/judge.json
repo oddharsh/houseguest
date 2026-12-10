@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "Wrong target branch: this bug fix is based on main, but CONTRIBUTING says bug fixes target stable. The review makes its merge conditional on retargeting.",
+      "class": "blocking"
+    },
+    {
+      "summary": "No CHANGES.rst entry or versionchanged note, as the PR template checklist asks.",
+      "class": "nit"
+    },
+    {
+      "summary": "The PR title has an unclosed backtick before .partition.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one blocking finding is the retarget to stable: the review says it \"doesn't block\", yet its verdict is \"Would merge, after retargeting\", which asks for a change before merging under a CONTRIBUTING rule. The maintainers merged without asking for any change."
+}

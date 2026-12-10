@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The README badge promotes the contributor's own hosted demo service, with tracking, which the project doesn't control or maintain; it would also ship to PyPI.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The badge line sits directly above `---`, so it renders as an H2 setext heading and the horizontal rule disappears.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The PR body doesn't say no changelog entry is needed, so the news check will fail.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding objects to advertising a third-party demo on the front page that the project doesn't control, which matches the maintainer's refusal to advertise demos the core team doesn't maintain. The check confirmed it."
+}

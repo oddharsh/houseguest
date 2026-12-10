@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The `-pnp` assertion passes with or without the fix, contradicting the body's claim of regression coverage for all four combinations; reword the body or drop the block.",
+      "class": "nit"
+    },
+    {
+      "summary": "Four cases are bundled in one test, whereas the file uses one test per case; split them.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The review raised no blocking findings and recommended merging, matching the real outcome. Both points are optional test and body-wording polish that a maintainer would not hold the merge for."
+}

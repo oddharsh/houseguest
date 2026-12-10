@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "The PR replaces the correct `\\b{end-half}` assertion with `{end-half}\\b`, which is not valid syntax for that assertion; it also yields broken roff/help output and mismatches the `start-half` line. Drop the change.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The only finding gives the maintainer's reason: the old `\\b{end-half}` was valid and the new `{end-half}\\b` is not, so the change should be dropped. The check confirmed it."
+}

@@ -1,0 +1,32 @@
+{
+  "findings": [
+    {
+      "summary": "Doesn't show it meets the doc/assets.md inclusion criterion (more than 10,000 Package Control downloads); the body never mentions it.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The architecture list is broken and incomplete and the push context lacks the macro rule, so common arches and %{…} macros are scoped invalid.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The `^(Source|Patch)` rule has no end-of-line exit, so keyword scope bleeds across lines until a colon; it duplicates an existing rule and should be deleted.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Tag rules aren't anchored to line start, so tags get keyword colour inside description or shell text.",
+      "class": "nit"
+    },
+    {
+      "summary": "The changelog header regex only matches lines ending in `)`, missing real headers that end in a version.",
+      "class": "nit"
+    },
+    {
+      "summary": "The test file doesn't cover %ifarch, the arch list, or %changelog entries.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first remaining finding (original #2; #1 was refuted and left out) says the PR doesn't show the syntax meets the popularity criterion in doc/assets.md, which is the maintainer's reason."
+}

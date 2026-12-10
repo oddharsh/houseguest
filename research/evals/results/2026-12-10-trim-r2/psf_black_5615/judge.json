@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The body's checklist claim that code which formatted before formats the same isn't literally true; reword it to say output changes only for input that wasn't already Black-formatted.",
+      "class": "nit"
+    },
+    {
+      "summary": "A combined `# fmt: off  # fmt: skip` standalone comment after a blank line is now ignored rather than handled as fmt: off; check `not is_fmt_off` or add a test recording the choice.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The reviewer raised no blocking findings, only two nits (body wording and a rare combined-comment edge case), and recommended merging. This matches the maintainers merging without changes."
+}

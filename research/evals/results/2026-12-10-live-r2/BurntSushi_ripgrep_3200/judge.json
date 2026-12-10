@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The existing `\\b{end-half}` is correct syntax (what -w compiles to); the replacement `{end-half}\\b` is not a valid regex assertion, so the change should be dropped.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new roff escaping `\\{end-half}\\b\\fP` is broken and would render garbage or swallow the font reset in the man page.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding gives the maintainer's reason: the original `\\b{end-half}` is valid and the PR replaces it with `{end-half}\\b`, which isn't valid regex syntax."
+}

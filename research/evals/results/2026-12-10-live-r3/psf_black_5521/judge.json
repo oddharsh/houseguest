@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The new helper duplicates the existing width and splittability checks; fold it into the existing check and drop or test the comments clause, which changes output on commented short strings without a test.",
+      "class": "nit"
+    },
+    {
+      "summary": "The depth formula is copied from StringSplitter's max_break_width with nothing linking them; add a comment.",
+      "class": "nit"
+    },
+    {
+      "summary": "The body's claim that a deeply nested list at the default line length is fixed has no test; add one.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "There are no blocking findings: they cover a refactor of code the review calls correct, a linking comment and an extra test. The reviewer still asks for the first one before merging (\"merge this after a small cleanup\"), so the verdict is changes."
+}

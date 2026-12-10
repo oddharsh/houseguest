@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The original `\\b{end-half}` was correct and matches what -w builds; the replacement `{end-half}\\b` is not a valid regex, so the doc goes from right to wrong.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new line's single backslash breaks roff and --help escaping, so the man page and help output would render incorrectly.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding, confirmed by the check, states the maintainer's reason: the change replaces a valid assertion with an invalid pattern."
+}

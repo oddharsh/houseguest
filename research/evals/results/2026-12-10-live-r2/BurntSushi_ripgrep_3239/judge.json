@@ -1,0 +1,52 @@
+{
+  "findings": [
+    {
+      "summary": "Directory-walk permission errors bypass the new helper (haystack.rs), so the main use case still prints errors and exits 2 (check: CONFIRMED)",
+      "class": "blocking"
+    },
+    {
+      "summary": "New unit tests race on the process-wide ERRORED flag and will fail at random",
+      "class": "blocking"
+    },
+    {
+      "summary": "Scratch files pullrequest.txt and purpose.txt (AI prompt and generated description) are committed",
+      "class": "blocking"
+    },
+    {
+      "summary": "nopermission reverses the documented exit-status behaviour; the permission mode adds little over the existing --no-messages and the body doesn't justify it",
+      "class": "blocking"
+    },
+    {
+      "summary": "No end-to-end test, and the 'Existing tests pass' claim is unsupported",
+      "class": "blocking"
+    },
+    {
+      "summary": "SuppressError flag struct is placed out of FLAGS list order",
+      "class": "nit"
+    },
+    {
+      "summary": "Choice names 'permission' and 'nopermission' are confusing",
+      "class": "nit"
+    },
+    {
+      "summary": "zsh completion lists no values for the choices",
+      "class": "nit"
+    },
+    {
+      "summary": "zsh exclusion group treats the flag as exclusive with --messages/--no-messages although the code doesn't",
+      "class": "nit"
+    },
+    {
+      "summary": "Simplify handle_search_error to a single match",
+      "class": "nit"
+    },
+    {
+      "summary": "reset_errored can be deleted once tests stop reading the global",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 4,
+  "why": "Finding 4 names the maintainer's cause: users can already hide these errors with --no-messages, and the only new narrowing is unjustified. It is a secondary point under an exit-status objection and covers only the `permission` mode, so the hit is a modest one."
+}

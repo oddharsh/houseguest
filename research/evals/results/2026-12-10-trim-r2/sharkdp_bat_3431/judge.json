@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "The syntax is vendored as a loose file: no submodule, no upstream license for acknowledgements, and no non-submodule entry in doc/assets.md.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Common architectures (x86_64, aarch64, etc.) and macros are highlighted as invalid.spec, which the PR's own fixture shows; the arch list also has typos.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The Source/Patch push rule never fires for real tags and mis-highlights prose lines starting with those words, so it should be deleted.",
+      "class": "nit"
+    },
+    {
+      "summary": "Tag patterns aren't anchored to line start, directives lack a word boundary, and %elif is missing.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "Miss: no finding raises the popularity criteria for new syntaxes in doc/assets.md. The review cites that document only for submodule, licensing and visual-check steps."
+}

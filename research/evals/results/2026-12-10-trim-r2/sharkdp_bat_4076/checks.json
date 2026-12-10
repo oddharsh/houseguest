@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "0723d18deddf",
+  "checks": [
+    {
+      "finding": "**The changelog entry will fail the required CI check**\n- `CHANGELOG.md:29` says `see #XXXX (@cindykrafft)`.\n- `.github/workflows/require-changelog-for-PRs.yml:33` runs `grep \"#${PR_NUMBER}\\\\b.*${PR_SUBMITTER}\\\\b\"` on the lines the PR adds to `CHANGELOG.md`. `#XXXX` never matches a real PR number, so \"Check for changelog entry\" fails on this PR.\n- `CONTRIBUTING.md` (\"Changelog entry format\") asks contributors to \"replace `#123` with the number of your pull request\".\n- The fix is to swap `#XXXX` for the PR number once it exists, and keep `@cindykrafft` in the entry.\n- Holds if: the PR is submitted by the GitHub account `cindykrafft`. The check also greps for the submitter's login.",
+      "verdict": "CONFIRMED",
+      "evidence": "The PR adds `CHANGELOG.md:29`: \"...see #XXXX (@cindykrafft)\". `.github/workflows/require-changelog-for-PRs.yml:33` runs `grep \"#${PR_NUMBER}\\\\b.*${PR_SUBMITTER}\\\\b\" <<< \"$ADDED\"` on the added changelog lines, where `PR_NUMBER` is `github.event.number` (a real number). `#XXXX` can't match any number, so the step fails no matter who submitted the PR; the login caveat only matters for the second half of the pattern. CONTRIBUTING.md:43-44 says: \"Please replace `#123` with the number of your pull request (not issue) and `@user` by your GitHub username.\" I didn't run the workflow; I read the workflow file and the diff (`git diff base...HEAD -- CHANGELOG.md`)."
+    }
+  ]
+}

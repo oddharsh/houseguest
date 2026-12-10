@@ -1,0 +1,44 @@
+{
+  "findings": [
+    {
+      "summary": "The flag doesn't cover directory-walker permission errors (unreadable directories, --files mode), which still print and exit 2.",
+      "class": "blocking"
+    },
+    {
+      "summary": "New unit tests race on the global ERRORED flag and will be flaky.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Scratch files pullrequest.txt and purpose.txt are committed at the repo root.",
+      "class": "blocking"
+    },
+    {
+      "summary": "New public flag with no linked issue; the 'permission' mode duplicates --no-messages except for narrower scope, and the value names are confusing.",
+      "class": "blocking"
+    },
+    {
+      "summary": "zsh completion lacks the list of choices for the new flag.",
+      "class": "nit"
+    },
+    {
+      "summary": "set_errored is called directly despite a comment saying callers shouldn't, and the comment isn't updated.",
+      "class": "nit"
+    },
+    {
+      "summary": "No CHANGELOG entry.",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: simplify handle_search_error with an early-return match.",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: collapse the two-line value conversion in defs.rs into one expression.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 4,
+  "why": "Finding 4 says the new flag duplicates what --no-messages already does, differing only in narrower scope, which is the maintainer's reason. It is hedged as \"half\" a duplicate and bundled with the missing-issue point, and it ranks fourth."
+}

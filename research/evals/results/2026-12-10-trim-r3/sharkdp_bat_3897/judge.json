@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The `-pnp` test passes both before and after the fix, so it doesn't guard the change; note it's there for symmetry or drop it.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: the combined-flag scan reads values attached to short options (e.g. `-lnginx`) as flags; this PR doesn't make it worse.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "Noise set: the review raised no blocking findings, only a test nit and a pre-existing scanner issue, and recommended merging, which matches the maintainers merging without changes."
+}

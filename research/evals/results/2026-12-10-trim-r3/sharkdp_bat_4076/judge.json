@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The CHANGELOG entry still has the `#XXXX` placeholder instead of the PR number.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: `read_utf16_line` doesn't check character alignment (even buffer length) when detecting line ends, so some BE/LE character pairs split lines mid-character.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The review raises no blocking findings. The changelog placeholder is a trivial fill-in, and the alignment issue is explicitly pre-existing, which matches the maintainers merging without changes."
+}

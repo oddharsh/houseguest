@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "CHANGELOG entry still has the placeholder PR number `#XXXX`, which CONTRIBUTING says to replace with the real number.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The comment splits the `else if` condition; nest the check or name the boolean to remove the double negative.",
+      "class": "nit"
+    },
+    {
+      "summary": "The new test goes only through the binary; add a reader-level UTF-16BE unit test for `first_line`.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: `read_utf16_line` ignores 2-byte character boundaries when matching `00 0A`; belongs in its own PR.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The only blocking finding is the `#XXXX` placeholder in the CHANGELOG, which the check confirmed and CONTRIBUTING requires to be filled in. The reviewer would merge only after that fix; the other findings are optional or pre-existing."
+}

@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The performance claims can't be reproduced (no commands, harness or timings), and the 3.3% control regression suggests the 1–4% end-to-end gains are noise. It asks for benchmarks before merging.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The test absolute_parent_repository_without_rules passes with or without the new guard, so it isn't a regression test; drop it or add a comment.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one blocking finding is the demand for reproducible benchmarks, which the check confirmed and the reviewer made a condition of merging. The maintainers merged without asking for it. The test remark is a nit."
+}

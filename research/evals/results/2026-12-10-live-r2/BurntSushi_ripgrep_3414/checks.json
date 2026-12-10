@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "0723d18deddf",
+  "checks": [
+    {
+      "finding": "**The flag adds a feature ripgrep can already do through existing flags, and it's the most likely reason this gets closed.** The diff adds two new CLI flags, a new enum, a new module and docs (about 430 lines). All `--base64` does is turn each pattern into a list of literals and turn on `-F` (`crates/core/flags/hiargs.rs:149-161`). Users can get the same matcher today by generating those same literals outside ripgrep and running `rg -F -f <(script admin)`, because `Patterns::from_low_args` (`hiargs.rs:1042-1063`) already reads `-f` files and removes duplicates. The body links no issue or maintainer request, and `.github/ISSUE_TEMPLATE/feature_request.md` is the place to propose a new feature first. No written rule forbids this PR, so this is judgment and not a rule violation. *Holds if: no maintainer has asked for or approved a base64 search mode.*",
+      "verdict": "HOLDS-IF",
+      "evidence": "I read the code but didn't run it. The finding's code claims are correct. At hiargs.rs:149-161, `--base64` replaces the patterns with `base64::expand_patterns(...)` and sets fixed_strings to `true`. That gives the same matcher as passing those literals with `-F`. At hiargs.rs:1042-1063, patterns from `-f` are read through `patterns_from_path`/`patterns_from_stdin` and de-duplicated with a HashSet. The module docs at crates/core/base64.rs:41-56 say it returns literal substrings \"as fixed-string patterns\". The PR body links no issue and cites no maintainer request. .github/ISSUE_TEMPLATE/feature_request.md exists but doesn't require an issue before a PR, and policy.md has no written rule against this PR. So whether the PR gets closed comes down to the maintainer's judgment. The prompt also contained two other findings pasted after this one; I didn't check them. Holds if: Has BurntSushi, or any ripgrep maintainer, asked for or approved a base64 search mode in an issue or discussion?"
+    }
+  ]
+}

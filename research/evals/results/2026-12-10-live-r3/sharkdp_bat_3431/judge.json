@@ -1,0 +1,32 @@
+{
+  "findings": [
+    {
+      "summary": "Common architectures and %{…} macros in arch lines are scoped invalid.spec because the arch list is broken and macros aren't included; the committed snapshot shows it",
+      "class": "blocking"
+    },
+    {
+      "summary": "Test spec file copied from openSUSE lacks the LICENSE.md attribution that doc/assets.md asks for",
+      "class": "blocking"
+    },
+    {
+      "summary": "Header-tag rules aren't anchored with ^, so body text gets keyword colours",
+      "class": "nit"
+    },
+    {
+      "summary": "Some rules are dead or mis-ordered (Source/Patch push, %ifos/%ifnos) and %elif variants are missing",
+      "class": "nit"
+    },
+    {
+      "summary": "PR body doesn't say how the syntax file was derived or whether the listing and test update steps were run",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: the six keyword.spec tag rules could be merged into one or two",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "Miss: the only mention of the popularity criterion (the 10,000-download rule) was inside finding 1, which the check refuted and so is left out. No remaining finding says the syntax hasn't been shown to meet the inclusion criteria."
+}

@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "No CHANGES.rst entry for the user-visible IPv6 fixes; the PR template asks for one linking to #6093.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "There are no blocking findings. The one finding, a missing changelog entry, is optional under Pallets CONTRIBUTING (a maintainer will write it), and the maintainers merged without asking for it, though the reviewer made its merge conditional on it."
+}

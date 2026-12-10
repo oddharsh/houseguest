@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The badge advertises the contributor's own third-party commercial service in the README and on PyPI, with a tracking parameter and a risk of going stale; close the PR.",
+      "class": "blocking"
+    },
+    {
+      "summary": "No CHANGES.md entry and no request for the skip-news label, so the changelog workflow will fail.",
+      "class": "blocking"
+    },
+    {
+      "summary": "With no blank line before `---`, the badge line becomes a setext H2 heading and the horizontal rule disappears on GitHub and PyPI.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding says the README shouldn't carry an ad for a third-party service run by the contributor and not part of the project, which is the maintainer's reason for not advertising demos the core team doesn't maintain. A maintainer reading it alone would close the PR."
+}

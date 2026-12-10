@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "0723d18deddf",
+  "checks": [
+    {
+      "finding": "**1. No `CHANGES.rst` entry, which the PR template asks for.**\n- **Rule:** `.github/pull_request_template.md`, which is also the comment block left at the bottom of `pr-body.md`, says: \"Add an entry in CHANGES.rst summarizing the change and linking to the issue.\"\n- **What's missing:** the diff touches `src/flask/app.py`, `src/flask/testing.py` and two test files, but not `CHANGES.rst`.\n- **Why it matters:** this fix changes behavior users can see. `app.run()` with `SERVER_NAME = \"[::1]:8080\"` used to crash on `int(\":1]:8080\")` and now starts the server. `session_transaction(base_url=\"http://[::1]:8000/\")` used to set the session cookie for the host `\"[\"` and now sets it for `::1`. That belongs under \"Unreleased\" for 3.2.0 (`CHANGES.rst:1-4`) with `:issue:`6093``.\n- **Fix:** add one bullet.",
+      "verdict": "REFUTED",
+      "evidence": "The diff really doesn't touch CHANGES.rst (`git diff base...HEAD --stat` lists only src/flask/app.py, src/flask/testing.py, tests/test_basic.py and tests/test_testing.py). But the contributing guide that applies makes a changelog entry optional, so its absence isn't a defect. The template line the finding quotes is real: .github/pull_request_template.md:18,23 says \"Ensure each step in CONTRIBUTING.rst is complete… Add an entry in CHANGES.rst summarizing the change and linking to the issue.\" It points at a CONTRIBUTING.rst the repo doesn't have (a glob for **/CONTRIBUTING* in the repo finds nothing). That leaves the pallets org-wide guide in charge, and docs/pallets/.github/CONTRIBUTING.md:102-103 says: \"Adding a changelog entry is optional, a maintainer will write one if you're not sure how to.\""
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body's lead example is invalid Python (a non-ASCII é in a bytes literal), has no \\u, \\U or \\N escape, and shows no change in the --fast output, so it doesn't demonstrate the bug.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The only finding is a confirmed false example in the PR body, which counts as blocking under the rubric's false-claim rule and which the reviewer makes a condition of merging. It doesn't touch the code, and the maintainers merged without asking for changes, so it is a borderline block."
+}

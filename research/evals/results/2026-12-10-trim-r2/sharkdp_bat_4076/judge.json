@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The CHANGELOG entry still has the `#XXXX` placeholder, so the required changelog CI check will fail and CONTRIBUTING's entry format isn't met.",
+      "class": "blocking"
+    },
+    {
+      "summary": "No unit test for the UTF-16BE first-line case; only an integration test covers the fix.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one blocking finding is the `#XXXX` changelog placeholder, which the check confirmed: it would fail the changelog CI step and breaks CONTRIBUTING's format. The reviewer says it would merge only after that is filled in; the unit-test suggestion is a nit."
+}

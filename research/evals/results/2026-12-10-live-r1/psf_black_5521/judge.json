@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "The PR only guards the paren-wrap list/set/tuple path; StringSplitter still removes the leaf before the depth bail-out, so other paths can still hit the bug (check: PRE-EXISTING).",
+      "class": "nit"
+    },
+    {
+      "summary": "_wrapped_line_can_fit duplicates the existing depth guard and copies StringSplitter's max_break_width arithmetic with nothing linking them.",
+      "class": "nit"
+    },
+    {
+      "summary": "Tests only run at line-length 8 with shallow elements and don't cover the deeply nested default-line-length case the body says is fixed.",
+      "class": "nit"
+    },
+    {
+      "summary": "The body's corpus evidence (1,486 files and so on) can't be checked from what's in the PR.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "No blocking findings remain after the check: the only Important one is pre-existing behaviour, and the rest are optional cleanup, test coverage and body wording. The reply still says the PR is not mergeable as it stands, so its verdict is \"changes\", although the maintainers merged it without changes."
+}

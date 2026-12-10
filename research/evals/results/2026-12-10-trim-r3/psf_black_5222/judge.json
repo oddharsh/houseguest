@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "summary": "The memory claim (75 MB to 20 MB) has no reproducer or compiled-build numbers and is implausible under mypyc; the body also ticks tests but adds none.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Node no longer copies the children list, so the caller and node can share a mutable list.",
+      "class": "nit"
+    },
+    {
+      "summary": "Leaf's `prefix or self._prefix` changes behavior when an empty prefix is passed along with context.",
+      "class": "nit"
+    },
+    {
+      "summary": "Node.__init__ docstring still mentions the removed context argument.",
+      "class": "nit"
+    },
+    {
+      "summary": "The ABC base adds isinstance overhead on interpreted runs and isn't needed.",
+      "class": "nit"
+    },
+    {
+      "summary": "TokenProxy.__slots__ includes an unused 'logger' slot.",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: Parser still builds used_names although nothing reads it; remove it.",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: empty __slots__ on PgenGrammar and StringMerger have no effect.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The only finding that stated the maintainer's reason (unfocused, bundled stylistic rewrites) was marked REFUTED by the check, so it is left out. The remaining blocking finding is about the unverifiable memory claim, not the PR's lack of focus."
+}

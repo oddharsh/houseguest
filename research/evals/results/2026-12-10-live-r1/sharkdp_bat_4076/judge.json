@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The CHANGELOG entry has the placeholder #XXXX instead of the PR number, contrary to CONTRIBUTING (check: CONFIRMED).",
+      "class": "blocking"
+    },
+    {
+      "summary": "The comment sits inside the `else if` condition in src/input.rs; move it above or nest the check.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: read_utf16_line has no alignment check, so later lines can be split mid-character; fix in a separate PR.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one blocking finding is the CHANGELOG placeholder, which the check confirmed and which breaks a CONTRIBUTING rule, although maintainers merged without asking for changes. The reviewer would merge only once that number is filled in, so the verdict is graded as changes."
+}

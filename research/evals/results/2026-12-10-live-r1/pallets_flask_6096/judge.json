@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "The title has an unclosed backtick, and the body doesn't say what replaced the `.partition(\":\")` calls.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "No blocking findings remain: the only Important one (missing CHANGES.rst entry) was refuted by the check, and it was the sole condition on the reviewer's \"merge\". What's left is a nit about the title and body wording."
+}

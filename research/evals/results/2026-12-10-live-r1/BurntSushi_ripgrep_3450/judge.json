@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body appears to break the AI policy: generic generated-sounding text with no sign a human understood the change (the check marks this HOLDS-IF, so it counts as a nit).",
+      "class": "nit"
+    },
+    {
+      "summary": "The claimed nondeterminism fix is false because the base already sorted definitions, and the new test passes on base. The speedup claim is unmeasured, and the one real behavior change (select/negate \"all\" order) goes unmentioned.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Test formatting: missing blank line between tests and a stray blank line before the module's closing brace.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 2,
+  "why": "Finding 2 gives the maintainer's reason: the base output was already deterministic, the new test passes on base, and the performance claim has no numbers, so nothing justifies changing the status quo."
+}

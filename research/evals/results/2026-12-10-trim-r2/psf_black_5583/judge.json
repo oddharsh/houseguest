@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body's reproduction is invalid Python (non-ASCII é in a bytes literal), and its sample --fast output shows no change on that line despite claiming values are silently changed.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The single finding is a false example in the PR body, which the check confirmed and the rubric counts as blocking; the reviewer holds the merge on it while accepting the code. The maintainers merged without asking for changes."
+}

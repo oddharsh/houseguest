@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "No CHANGES.rst entry, though the PR template checklist asks for one linking the issue.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "There are no blocking findings. The only one is the missing changelog entry, which the reviewer labels a nit and a maintainer could add or merge without; the AI-policy paragraph explicitly raises no issue."
+}

@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "summary": "The vendored syntax skips the doc/assets.md process: no submodule, no non-submodule or modification entry, no license, and the body doesn't show it meets the >10,000 Package Control downloads criterion (check: HOLDS-IF).",
+      "class": "nit"
+    },
+    {
+      "summary": "Common architectures (x86_64, aarch64 and others) and %{…} macros are scoped invalid.spec, the arch list has typos and a duplicate, and the fixture records this output.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The conditional keyword rule has no word boundary, so %ifos and %ifnos alternatives are dead, and %elif and %elifarch are missing.",
+      "class": "nit"
+    },
+    {
+      "summary": "Tag rules aren't anchored to line start, so prose in %description gets keyword scope.",
+      "class": "nit"
+    },
+    {
+      "summary": "The Source/Patch rule (lines 31-35) never runs and can be removed.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 names the maintainer's cause: doc/assets.md requires >10,000 Package Control downloads and the PR doesn't say whether RPMSpec meets it. It is bundled with submodule and license points, and the HOLDS-IF check downgrades it to a nit."
+}

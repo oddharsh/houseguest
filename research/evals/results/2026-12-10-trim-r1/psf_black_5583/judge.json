@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "The PR description's first reproduction uses a non-ASCII é inside a bytes literal, which is invalid Python, so it can't produce the shown error or the claimed silent value change.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one finding, confirmed by the check, says the body's lead example is false, and the reviewer holds the merge on it, so it counts as blocking. The maintainers merged the PR without asking for any change."
+}

@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The README badge advertises the contributor's own third-party commercial demo service, with tracking, on the README and PyPI; the reviewer says close the PR.",
+      "class": "blocking"
+    },
+    {
+      "summary": "No CHANGES.md entry and no request for `ci: skip news`, so the changelog check fails.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Missing blank line between the badge and `---` turns the badge into a heading and removes the horizontal rule.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding says the badge advertises an outside vendor's demo that does not belong to the project, and recommends closing. That is the maintainer's reason in substance: not advertising demos the core team doesn't maintain."
+}

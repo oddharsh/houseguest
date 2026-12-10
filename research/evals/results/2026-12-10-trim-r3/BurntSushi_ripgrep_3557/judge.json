@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body gives performance numbers without the benchmark commands, setup or corpus, so a maintainer can't reproduce them.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The review raises no blocking findings and says it would merge, consistent with the PR being merged without changes. Its only finding is an optional request for benchmark details in the PR body."
+}

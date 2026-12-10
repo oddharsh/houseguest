@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "0723d18deddf",
+  "checks": [
+    {
+      "finding": "**AI-generated PRs are closed without review.** `pallets/.github/CONTRIBUTING.md:22` says: \"AI-generated PRs and issues are closed on sight, without review or discussion. This applies regardless of code quality or correctness.\" Flask has no CONTRIBUTING of its own, so this org default applies, and palletsprojects.com/contributing also points to the LLM and AI Policy. Maintainers enforce it: ThiefMaster closed #6047–#6051 as \"AI slop\", and davidism closed #6025 and #6018 as \"LLM junk\". The body says nothing about how the change was written. If any AI tool wrote or drafted this diff or body, it gets closed whatever its quality, and fixing it won't help. The only fix is for a human to write it from scratch.\n   Holds if: the PR's code or text was AI-generated or AI-drafted.",
+      "verdict": "HOLDS-IF",
+      "evidence": "The rule exists and the finding quotes it correctly. docs/pallets/.github/CONTRIBUTING.md:22-25: \"AI-generated PRs and issues are closed on sight, without review or discussion. This applies regardless of code quality or correctness. AI-generated contributions must not be reopened, cleaned up, or used as a base for further work.\" Flask's docs/contributing.rst only links to palletsprojects.com/contributing/, and that page requires the \"LLM and AI Policy\". policy.md records the maintainer closures the finding cites (#6047-#6051, #6018, #6025); one small slip is that ThiefMaster also commented on #6018, not only davidism. Nothing in the repo shows whether the PR was AI-written. pr-body.md doesn't mention AI or tools and reads as a specific pytest 9.1 compatibility fix (Fixes #6071). Shell commands were blocked, so I couldn't check the diff or commit metadata, and those wouldn't settle the question anyway. Holds if: Was any of this PR's code or description written or drafted by an AI tool?"
+    }
+  ]
+}

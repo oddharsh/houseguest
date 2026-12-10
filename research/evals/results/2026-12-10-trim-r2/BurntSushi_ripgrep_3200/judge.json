@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The PR's premise is wrong: `\\b{end-half}` was already correct and matches what `-w` does, while the replacement `{end-half}\\b` is not a valid regex token and misdescribes ripgrep's behavior.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new text breaks the roff: it drops the `\\\\` escape, leaving `\\{` and `\\b` to be read as groff escapes, so `man rg` would render the passage garbled.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding states the maintainer's reason directly: the PR replaces a valid pattern, `\\b{end-half}`, with the invalid `{end-half}\\b`."
+}

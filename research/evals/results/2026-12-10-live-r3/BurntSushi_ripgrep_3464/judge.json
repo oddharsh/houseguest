@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "Some error sites still lack depth, notably the Windows twin of the patched metadata_internal, plus is_same_file_system and the root device_num failure.",
+      "class": "blocking"
+    },
+    {
+      "summary": "from_entry and from_entry_os now attach depth twice, since an outer WithDepth already wraps the error.",
+      "class": "nit"
+    },
+    {
+      "summary": "No tests check Error::depth() on the changed paths.",
+      "class": "nit"
+    },
+    {
+      "summary": "The PR body gives no reason or consumer for the change.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one blocking finding is the incomplete coverage, mainly the unpatched Windows metadata_internal that leaves depth platform-dependent (confirmed by the check), though maintainers merged without asking for it. The double wrap, missing tests and thin body wouldn't hold a merge."
+}

@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "summary": "MSYSTEM/TERM_PROGRAM env check forces auto color even when stdout is piped or redirected, so ANSI codes go into pipes and files (confirmed by check).",
+      "class": "blocking"
+    },
+    {
+      "summary": "Body and CHANGELOG claim a fix for normal file display, but the diff only changes the --help path.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The body's root cause conflicts with std's IsTerminal handling of msys ptys, so the PR likely fixes nothing, and nothing was run on mintty.",
+      "class": "blocking"
+    },
+    {
+      "summary": "No test covers the new mintty branch.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: the help path's auto color ignores NO_COLOR.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding states the maintainer's concern: under mintty/MSYS2 bat is effectively treated as interactive for color, so piped or redirected output gets ANSI escapes. The check confirmed it, scoped to the help path."
+}

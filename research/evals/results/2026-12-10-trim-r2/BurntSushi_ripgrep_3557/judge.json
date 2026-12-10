@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body's performance claims don't follow benches/README.md reporting rules (named benchmarks, CPU affinity, per-run results, LTO setting, unexplained 3.3% slowdown).",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "There are no blocking findings: the only one, about benchmark reporting in the PR body, was marked HOLDS-IF by the check and so counts as a nit. The reviewer said it would merge the code but held the PR on that body rewrite, so the verdict is \"changes\"."
+}

@@ -1,0 +1,36 @@
+{
+  "findings": [
+    {
+      "summary": "The arch regex omits common architectures and has typos, and the arch contexts don't match macros, so valid lines are scoped invalid. The committed fixture records this for %{rust_arches}.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The ^(Source|Patch) rule pushes a keyword scope that only pops on ':', so it runs across lines in description or changelog text. It is also redundant and can be deleted.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The syntax was hand-copied instead of added as a submodule, with no Non-submodule additions entry and no upstream license.",
+      "class": "blocking"
+    },
+    {
+      "summary": "doc/assets.md requires the syntax to meet the inclusion criterion of more than 10,000 Package Control downloads, and the PR body doesn't claim or show this.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Header-tag and %-directive patterns are unanchored or lack word boundaries, so they match inside prose and user macros, and %elif is missing.",
+      "class": "nit"
+    },
+    {
+      "summary": "Scope names don't follow the usual conventions (cosmetic).",
+      "class": "nit"
+    },
+    {
+      "summary": "The body doesn't say whether the file is a verbatim copy, a conversion or modified from upstream.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 4,
+  "why": "The popularity part of the third Important finding cites doc/assets.md's criterion of more than 10,000 Package Control downloads and says the PR doesn't show it, which is the maintainer's reason. It is bundled with the submodule complaint in the reply, and I split it out as its own finding."
+}

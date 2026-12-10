@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The new condition duplicates the existing check just below it and could be simplified (about 2 lines saved).",
+      "class": "nit"
+    },
+    {
+      "summary": "The PR body's claim that code which formatted before formats the same is overstated; it should say Black-formatted code is unchanged and mention any case that would now reformat.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "Noise set: there are no blocking findings. Both are optional polish (a small code simplification and PR body wording), and the reviewer says it would merge once tests are green, which matches the real outcome."
+}

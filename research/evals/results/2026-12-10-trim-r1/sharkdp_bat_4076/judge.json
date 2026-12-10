@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The CHANGELOG entry still has the placeholder `#XXXX` instead of the PR number, which CONTRIBUTING asks contributors to fill in.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: `read_utf16_line` can split lines off a character boundary on lines after the first; the diff doesn't change or worsen this.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The review raises no blocking findings, which matches the maintainers merging without changes. The changelog placeholder is a trivial fill-in and the other point is explicitly pre-existing."
+}

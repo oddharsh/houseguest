@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "No CHANGES.rst entry for the user-visible IPv6 SERVER_NAME fix, which the PR template asks for.",
+      "class": "nit"
+    },
+    {
+      "summary": "PR title has a missing backtick and renders badly.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "There are no blocking findings: the reply says \"No blocking issues\" and lists only two nits. It does condition the merge on a changelog line, but that is small polish a maintainer could add or skip, and the PR was merged without any requested changes."
+}

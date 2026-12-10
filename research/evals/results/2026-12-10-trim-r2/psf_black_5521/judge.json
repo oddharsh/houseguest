@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The deeply nested list case at default line length, which the body says also crashes, has no test; only --line-length=8 at depth 1 is covered.",
+      "class": "nit"
+    },
+    {
+      "summary": "The older no-spaces/too-wide check now overlaps with the new _wrapped_line_can_fit guard and could be folded in, though the reviewer would leave both.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "Noise set: the reviewer raised no blocking findings, only an optional extra test and an overlapping check it suggested leaving alone. It recommends merging, which matches the real outcome."
+}

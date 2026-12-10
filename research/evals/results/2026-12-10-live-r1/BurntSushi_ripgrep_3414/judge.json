@@ -1,0 +1,36 @@
+{
+  "findings": [
+    {
+      "summary": "-i, -w and -x still apply to the generated base64 literals, silently changing what matches (case folding gives false positives, including via a config file); force case-sensitive and no boundary, or reject the combination.",
+      "class": "blocking"
+    },
+    {
+      "summary": "No end-to-end test covers the flag forcing fixed_strings in hiargs.rs; add an rgtest in tests/feature.rs.",
+      "class": "blocking"
+    },
+    {
+      "summary": "An empty pattern with --base64 matches nothing, unlike plain rg, and is silently dropped alongside other patterns.",
+      "class": "nit"
+    },
+    {
+      "summary": "Docs say patterns are transformed into a regex when they are fixed-string literals, and one doc line exceeds 79 columns.",
+      "class": "nit"
+    },
+    {
+      "summary": "The PR body's claim that the two alphabets differ only for text with many bits set is wrong.",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: Base64Mode, Alphabet and the mapping between them duplicate each other; collapse into one.",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: the unmeasured Vec::with_capacity(264) and its comment can be replaced with Vec::new().",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "No finding says base64 flags are out of scope or belong in a wrapper script. The reply mentions that new flags are often rejected and may cause a quick close, but explicitly does not count this as a finding and recommends changes."
+}

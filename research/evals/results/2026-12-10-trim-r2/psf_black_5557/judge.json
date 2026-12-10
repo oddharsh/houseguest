@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "Scope: the README (and the PyPI description built from it) would advertise a third-party commercial demo service with tracking, run by the PR author and outside the project's control.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The badge line sits directly above `---`, so it renders as a setext heading and the horizontal rule disappears, on both GitHub and PyPI.",
+      "class": "blocking"
+    },
+    {
+      "summary": "No changelog entry and no request to skip news, so the changelog check will fail.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding, confirmed by the check, objects to putting a third-party vendor's demo, which the project doesn't control, in the README and on PyPI. That matches the maintainer's refusal to advertise demos the core team doesn't maintain."
+}

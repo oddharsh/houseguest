@@ -1,0 +1,36 @@
+{
+  "findings": [
+    {
+      "summary": "The memory claim (75→20 MB) has no reproducible measurement and likely doesn't apply to mypyc-compiled builds (check: HOLDS-IF).",
+      "class": "nit"
+    },
+    {
+      "summary": "Most of the diff is unrelated small stylistic refactoring and dataclass behaviour changes that don't reduce Node/Leaf memory; it should be split out.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Some changes allocate more (`Line.__str__` slicing, `update_sibling_maps` dict copy), contradicting the body's allocation claims.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The PR template ticks tests and docs that aren't in the diff; behaviour changes are untested and the body reads as machine-written.",
+      "class": "blocking"
+    },
+    {
+      "summary": "`used_names` is only half removed: the parser still builds a set nothing reads.",
+      "class": "nit"
+    },
+    {
+      "summary": "Some new `__slots__` save nothing and should be dropped.",
+      "class": "nit"
+    },
+    {
+      "summary": "The empty-children guard in `update_sibling_maps` can't fire and its comment reads oddly.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 2,
+  "why": "Finding 2 states the maintainer's reason: the PR lacks focus and bundles many unrelated small stylistic changes under a memory/performance claim, so they should be split out."
+}
