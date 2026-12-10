@@ -255,7 +255,21 @@ echo "- no open changes on the review server touch a.txt" >> "$L/recheck.md"
 nx 1 'findings appended to recheck.md itself' 'write your own findings in recheck-notes.md'
 rm -f "$L/recheck-notes.md"; recheck "$(ago 0)"
 
-# The skip file turns off phases whose cost falls on you, and refuses the rest.
+# The skip file turns off phases whose cost falls on you, and refuses the rest. Every id it
+# takes must name a row of the phase table: a renamed row would leave its old id accepted and
+# matching nothing, so the phase would run while the log said it was skipped.
+skippable=$(sed -n 's/^SKIPPABLE="\(.*\)"$/\1/p' "$SC/next.sh")
+phase_ids=$(awk "/^PHASES='/ { on = 1; sub(/^PHASES='/, \"\") } on { split(\$0, f, \"|\"); print f[1] } on && /'\$/ { exit }" "$SC/next.sh")
+cases=$((cases + 1))
+if [ -z "$skippable" ]; then
+  miss "no SKIPPABLE=\"...\" line found in next.sh"
+elif [ "$(printf '%s\n' "$phase_ids" | grep -c .)" -lt 9 ]; then
+  miss "read $(printf '%s\n' "$phase_ids" | grep -c .) ids from next.sh's PHASES table, want at least 9: $phase_ids"
+else
+  for id in $skippable; do
+    printf '%s\n' "$phase_ids" | grep -q -x -F "$id" || miss "SKIPPABLE lists '$id', which isn't an id in next.sh's PHASES table ($(echo $phase_ids))"
+  done
+fi
 mkdir -p "$XDG_CONFIG_HOME/houseguest"; SKIP="$XDG_CONFIG_HOME/houseguest/skip"
 mv "$L/rounds.md" "$W/rounds.md"
 nx 1 'no rounds.md, no skip file' 'rounds.md has no STOP: line'
