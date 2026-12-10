@@ -255,6 +255,34 @@ echo "- no open changes on the review server touch a.txt" >> "$L/recheck.md"
 nx 1 'findings appended to recheck.md itself' 'write your own findings in recheck-notes.md'
 rm -f "$L/recheck-notes.md"; recheck "$(ago 0)"
 
+# The skip file turns off phases whose cost falls on you, and refuses the rest.
+mkdir -p "$XDG_CONFIG_HOME/houseguest"; SKIP="$XDG_CONFIG_HOME/houseguest/skip"
+mv "$L/rounds.md" "$W/rounds.md"
+nx 1 'no rounds.md, no skip file' 'rounds.md has no STOP: line'
+printf '# trying without review\nreview\nfinding-check' > "$SKIP"
+nx 0 'no rounds.md, review skipped (comment line, no final newline)'
+gate 0 'gh pr create --fill'
+cases=$((cases + 1))
+out=$(bash "$SC/next.sh" "$L" 2>&1)
+case "$out" in *"skipped: 6 maintainer review, 6b finding check"*) ;; *) miss "next.sh doesn't name the skipped phases: $out" ;; esac
+same_skipped() {  # same_skipped <exit> <output> <what the skip file holds>
+  local out rc
+  cases=$((cases + 1))
+  out=$(bash "$SC/next.sh" --skipped 2>/dev/null); rc=$?
+  out=$(printf '%s' "$out" | tr '\n' ' ')
+  [ "$rc|$out" = "$1|$2" ] || miss "next.sh --skipped gave $rc|$out, want $1|$2: $3"
+}
+same_skipped 0 'review finding-check' 'review and finding-check'
+printf 'proof\n' > "$SKIP"
+same_skipped 2 '' 'proof'
+nx 1 'proof listed, which always runs' "lists 'proof', which can't be skipped"
+gate 2 'gh pr create --fill' "lists 'proof', which can't be skipped"
+printf 'style review\n' > "$SKIP"
+nx 1 'two ids on one line' "lists 'style review'"
+rm -f "$SKIP"; mv "$W/rounds.md" "$L/rounds.md"
+same_skipped 0 '' 'no skip file'
+nx 0 'rounds.md back, no skip file'
+
 # --- Your own repos: no skip flag needed --------------------------------------------------
 # origin is yours (gh login "me"); upstream is the template it came from, which gh targets
 # first when nothing names a repo. The branch's ledger is empty, so a gated command blocks.
