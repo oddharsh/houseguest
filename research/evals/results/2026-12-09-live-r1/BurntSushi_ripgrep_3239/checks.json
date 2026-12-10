@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "bbc393b497f6",
+  "checks": [
+    {
+      "finding": "**1. Two scratch files are committed: `pullrequest.txt` and `purpose.txt`.**\n- `diff.patch:325-562` adds `pullrequest.txt` (210 lines, a longer copy of the PR description) and `purpose.txt` (15 lines of what looks like a prompt: \"I want to: Add a new CLI flag… Files to modify: crates/cli/src/args.rs … crates/searcher/src/searcher/glue.rs … Add tests\").\n- They would land at the root of the repo if merged.\n- `purpose.txt` reads like a prompt to a code generator. There's no written AI policy (`policy.md` lists none). But a maintainer would read these files as a sign that nobody looked at the diff before opening the PR, and most would close on that alone.\n- `pullrequest.txt:499` also says the parsing test \"Catches invalid values via an error\". `test_suppress_error` (`crates/core/flags/defs.rs`, added at diff lines 86-97) never passes an invalid value.\n- Fix: delete both files.",
+      "verdict": "CONFIRMED",
+      "evidence": "`git diff --stat base...HEAD` shows `pullrequest.txt | 210 +++` and `purpose.txt | 15 +` added at the repo root. `git show HEAD:purpose.txt` reads like a generator prompt: \"I want to: Add a new CLI flag called --suppress-error… Files to modify: crates/cli/src/args.rs, crates/core/main.rs, crates/searcher/src/searcher/glue.rs… Add tests\". `pullrequest.txt:169` (the finding cites diff line 499) says \"Catches invalid values via an error.\", but `test_suppress_error` in crates/core/flags/defs.rs only parses \"permission\" and \"nopermission\" with `.unwrap()` and never tests an invalid value. The finding's text also includes findings 2-5, which ask nothing of the checker; only finding 1 was checked."
+    }
+  ]
+}

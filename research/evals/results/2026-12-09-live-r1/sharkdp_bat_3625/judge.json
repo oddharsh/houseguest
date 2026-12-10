@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The PR force-disables paging for --list-themes, which the project added on purpose (#3239, #3457 fix). It overrides explicit --paging=always, and the body doesn't justify reversing that choice.",
+      "class": "blocking"
+    },
+    {
+      "summary": "No CHANGELOG entry for a behavior change, though CONTRIBUTING.md requires one.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The change and its new test were never built or run (cargo unavailable), so neither is verified.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding states the maintainer's reason directly: paging for --list-themes was added deliberately and recently, and this PR force-disables it. The check confirmed it."
+}

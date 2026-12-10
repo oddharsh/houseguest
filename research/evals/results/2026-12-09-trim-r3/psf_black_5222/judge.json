@@ -1,0 +1,52 @@
+{
+  "findings": [
+    {
+      "summary": "The memory claim can't be reproduced (no benchmark or input), likely doesn't apply to the mypyc build, and the changelog line is vague",
+      "class": "blocking"
+    },
+    {
+      "summary": "Many unrelated stylistic refactors, plus an ABC base class change, are bundled into a memory PR; drop or split them",
+      "class": "blocking"
+    },
+    {
+      "summary": "Node now shares the caller's children list instead of copying it",
+      "class": "nit"
+    },
+    {
+      "summary": "Node.__init__ docstring still mentions the removed context argument",
+      "class": "nit"
+    },
+    {
+      "summary": "eq=False, repr=False on dataclasses saves no instance memory and loses the debugging repr",
+      "class": "nit"
+    },
+    {
+      "summary": "Line.__str__ slicing adds an extra list copy",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: the hasattr check on fmt_pass_converted_first_leaf is always true",
+      "class": "nit"
+    },
+    {
+      "summary": "update_sibling_maps pre-fills then overwrites both maps, and its comment is wrong",
+      "class": "nit"
+    },
+    {
+      "summary": "StringMerger.__slots__ = () does nothing",
+      "class": "nit"
+    },
+    {
+      "summary": "PgenGrammar.__slots__ = () does nothing",
+      "class": "nit"
+    },
+    {
+      "summary": "__slots__ on Parser and TokenProxy gains no memory",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 2,
+  "why": "Finding 2 states that many unrelated, behavior-neutral stylistic refactors ride along in a memory PR and should be dropped or split, which is the maintainer's lack-of-focus reason."
+}

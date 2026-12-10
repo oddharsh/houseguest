@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The PR advertises the author's own commercial third-party demo service (tracking parameter, vendor-controlled image, also shown on PyPI); close it, and any demo link should be to one the maintainers host.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The badge line sits directly above `---` with no blank line, so it renders as an H2 heading and the horizontal rule disappears.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 objects to the README advertising the author's own third-party demo and says maintainers would link only one they host themselves. That is the maintainer's reason of not advertising demos the core team doesn't maintain."
+}

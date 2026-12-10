@@ -1,0 +1,44 @@
+{
+  "findings": [
+    {
+      "summary": "Many refactors unrelated to Node/Leaf memory are bundled in, so the PR isn't one concern; split them out or drop them (includes the lean 'Rung 1' restatement).",
+      "class": "blocking"
+    },
+    {
+      "summary": "The memory figure can't be reproduced and the mypyc-compiled wheels may not benefit; the body should say which build was measured.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Making Base and BasePattern subclass ABC adds isinstance overhead in pure Python and saves no memory; drop or measure it.",
+      "class": "blocking"
+    },
+    {
+      "summary": "`prefix or self._prefix` silently ignores an explicit empty prefix.",
+      "class": "nit"
+    },
+    {
+      "summary": "`used_names` removal is incomplete: it is still created, slotted and populated.",
+      "class": "nit"
+    },
+    {
+      "summary": "TokenProxy declares a `logger` slot it never sets.",
+      "class": "nit"
+    },
+    {
+      "summary": "Body checklist claims tests and a preview style change that the diff doesn't have.",
+      "class": "nit"
+    },
+    {
+      "summary": "Empty `__slots__` on StringMerger and PgenGrammar do nothing.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-filling the sibling maps with None is redundant.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding, confirmed by the check, says the PR bundles many unrelated small refactors under a memory claim and isn't one concern. That is the maintainer's reason of no clear focus and many small stylistic changes."
+}

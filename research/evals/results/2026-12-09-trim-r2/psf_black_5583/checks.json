@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "bbc393b497f6",
+  "checks": [
+    {
+      "finding": "**The PR body's reproduction example is broken (`pr-body.md:7-18`)**\n- The first example is `x = b'{\"name\": \"é\"}'`, with a literal `é` inside a bytes literal. That isn't valid Python: bytes literals can only contain ASCII characters (`SyntaxError: bytes can only contain ASCII literal characters`). So this line can't produce the \"INTERNAL ERROR: Black produced code that is not equivalent to the source\" shown. Black fails earlier, because it can't parse the source into an AST.\n- The `black --fast` output shown for that line is identical to the input, so it doesn't show the \"silently changes the values\" problem it claims to.\n- It looks like the source was `b'{\"name\": \"é\"}'` and the escape got turned into `é` somewhere while the body was being written.\n- This matters for this maintainer in particular. cobaltt7 has said (in #5407, #5372, #5370 and #5151) that AI use is allowed only if \"you've reviewed the code it writes\". This PR openly says it was written with Claude Code. A first example that can't run and output that doesn't match it are exactly what makes a maintainer think nobody checked the result.\n- **Fix:** use `b'{\"name\": \"é\"}'` and show the real `--fast` output (`é`), or just keep the `b\"\\N{bullet}\"` line, which is correct as it is.",
+      "verdict": "CONFIRMED",
+      "evidence": "pr-body.md:8 is `x = b'{\"name\": \"é\"}'` and `od -c` shows a literal UTF-8 é (303 251) inside a bytes literal. Python rejects that (`SyntaxError: bytes can only contain ASCII literal characters`), so Black's safe-mode check would fail with \"cannot use --safe with this file; failed to parse source file AST\" (src/black/__init__.py:1878), not the \"not equivalent\" error shown at pr-body.md:14. The --fast output for x (pr-body.md:16) matches the input, so it shows no value change; only the `\\N{bullet}` line demonstrates the bug. I read the code instead of running Black or Python because shell execution was denied. I didn't check the maintainer quotes the finding cites (#5407 etc.), and the verdict doesn't rest on them."
+    }
+  ]
+}

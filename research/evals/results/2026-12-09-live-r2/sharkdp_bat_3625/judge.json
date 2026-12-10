@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "Force-disabling paging for --list-themes reverses paging the project added on purpose (PR #3239, #3457), also overriding explicit --paging=always, with no justification.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new override leaves the earlier --list-themes stdin special case and its comment ineffective without cleaning it up.",
+      "class": "nit"
+    },
+    {
+      "summary": "No CHANGELOG entry despite CONTRIBUTING and CI requiring it, and the new test was never run.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The validation section in the PR body reads as machine-written and isn't real validation.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding says the PR undoes paging for --list-themes that was deliberately added in #3239 and should be closed without a maintainer decision to reverse it, which is the maintainer's reason. The check confirmed it."
+}

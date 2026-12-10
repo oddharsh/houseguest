@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The first example in the PR description is a SyntaxError (non-ASCII é in a bytes literal) and shows no change under --fast, so it doesn't demonstrate the bug; fix or drop it.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The CHANGES.md entry is wordier than neighbouring entries and could be shortened.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one blocking finding is the invalid example in the description, a false body claim that the check confirmed; the reviewer makes merging conditional on fixing it, although maintainers merged without asking for changes. The CHANGES.md wording point is a nit."
+}

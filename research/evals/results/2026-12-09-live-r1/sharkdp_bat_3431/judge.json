@@ -1,0 +1,32 @@
+{
+  "findings": [
+    {
+      "summary": "Arch list is wrong (x86_64, aarch64 and others missing, typos, no macro include), so valid arch lines show as invalid and the fixture records this as expected output",
+      "class": "blocking"
+    },
+    {
+      "summary": "Addition doesn't follow doc/assets.md: doesn't show it meets the inclusion criterion (10,000+ Package Control downloads), isn't a submodule, and has no Non-submodule additions entry or license",
+      "class": "blocking"
+    },
+    {
+      "summary": "The ^(Source|Patch) push leaks keyword scope across lines until a later colon",
+      "class": "blocking"
+    },
+    {
+      "summary": "Test fixture doesn't exercise many grammar rules",
+      "class": "nit"
+    },
+    {
+      "summary": "Keyword matches aren't anchored to line start, so description text gets coloured as headers",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: the two near-duplicate arch-list push blocks could share one named context",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 2,
+  "why": "Finding 2 cites doc/assets.md's inclusion criterion (more than 10,000 Package Control downloads) and says the PR doesn't show the syntax meets it, which is the maintainer's reason."
+}

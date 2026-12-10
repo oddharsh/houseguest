@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "The PR's premise is false: output was already deterministic because definitions() sorted by name, and the speed claim has no numbers, so this is churn with no issue or bug that a maintainer would close.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new test_deterministic_order also passes at base, so it guards nothing the PR introduces and should be dropped or replaced with a select(\"all\") order test.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The generic PR body, with a wrong factual claim and no human reason for the change, runs against AI_POLICY.md and is likely grounds for closing.",
+      "class": "blocking"
+    },
+    {
+      "summary": "`let _ = btypes.build().unwrap();` in the test does nothing for the assertion.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding says output was already deterministic, the performance claim is unsupported by any measurement, and the change is churn with no demonstrated bug. That matches the maintainer's reason of no clear need to move off the status quo."
+}

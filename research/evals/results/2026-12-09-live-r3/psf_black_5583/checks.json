@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "bbc393b497f6",
+  "checks": [
+    {
+      "finding": "1. **The first example in the description is a `SyntaxError`, so it doesn't show the bug.** This is a claim the proof doesn't support. `pr-body.md:8` reads `x = b'{\"name\": \"é\"}'`. A bytes literal can't contain a non-ASCII character: Python rejects it with \"bytes can only contain ASCII literal characters\", and Black can't parse it either. It also has no `\\u`, `\\U` or `\\N` in it, so the fix never touches it. The \"silently changes the values\" output at `pr-body.md:16` shows that same line unchanged, so the example shows no change at all. It looks like an escape such as `é` got turned into the literal character somewhere while the body was being written. Since maintainers have already said they expect AI-assisted PRs to be reviewed by the author (cobaltt7 on #5407, #5372, #5370), a reviewer who runs this example and gets a parse error will doubt the rest of the description. Fix: use an example that actually fails, such as `x = b'{\"name\": \"é\"}'`, and show the real `--fast` output (`é`). Or drop that line and keep only the `b\"\\N{bullet}\"` case, which is correct.",
+      "verdict": "CONFIRMED",
+      "evidence": "`cat -v` on pr-body.md shows line 8 as `x = b'{\"name\": \"M-CM-)\"}'`, which is the literal UTF-8 character é inside a bytes literal. Python rejects that with \"SyntaxError: bytes can only contain ASCII literal characters\". Line 16, the `--fast` output that is supposed to show the value changing, prints the same line with no change. Line 8 also has no `\\u`, `\\U` or `\\N`, which are the only escapes the fix handles: `normalize_unicode_escape_sequences` in src/black/strings.py:365-374 passes `is_bytes` for b-prefixed strings. So this example does not show the bug, and only the `b\"\\N{bullet}\"` line does. I didn't run Black or Python on it because this check is read-only. One caveat: the finding's own suggested replacement has the same literal é, so that part of its fix text is garbled as well."
+    }
+  ]
+}

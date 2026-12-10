@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body's performance claims don't follow the benches README reporting rules (no benchmark names, commands, affinity, LTO setting or per-run results), and the 3.3% slowdown on the ignored path is unexplained.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "No blocking findings. The only finding concerns how benchmark evidence is reported in the PR body, not the code, which the reviewer itself judged correct. A busy maintainer wouldn't hold the merge for it, although the reviewer said it would, so its verdict is \"changes\"."
+}

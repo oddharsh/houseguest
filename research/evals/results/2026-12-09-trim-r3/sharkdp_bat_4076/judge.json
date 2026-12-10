@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "CHANGELOG.md entry still has the `see #XXXX` placeholder; replace it with the real PR number.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: `read_utf16_line` checks for the newline without checking alignment, so UTF-16BE can still split mid-character; suggested as a follow-up.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "There are no blocking findings. The changelog placeholder is a trivial text fix, and the alignment issue is explicitly pre-existing and left to a follow-up, which matches the maintainers merging without requesting changes."
+}

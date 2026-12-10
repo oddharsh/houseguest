@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The new branch repeats the existing fmt:skip/WHITESPACE check; a simpler `not is_fmt_skip` condition could fall through to the existing checks.",
+      "class": "nit"
+    },
+    {
+      "summary": "The new test case doesn't reproduce the second-pass crash (comment directly after an import) that the title and changelog describe.",
+      "class": "nit"
+    },
+    {
+      "summary": "The body's stability claim ('code that formatted before formats the same') overstates what was checked; reword it or run the branch over base-formatted output.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "Noise set: the reply raises no blocking findings. All three are optional: a small refactor, extra test coverage and PR-body wording. It recommends merging, which matches the real outcome."
+}

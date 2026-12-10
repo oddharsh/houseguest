@@ -1,0 +1,44 @@
+{
+  "findings": [
+    {
+      "summary": "Syntax file is copied in rather than added as a git submodule, with no 'Non-submodule additions' or 'Manual modifications' entry in doc/assets.md",
+      "class": "blocking"
+    },
+    {
+      "summary": "PR doesn't show the syntax meets the inclusion criterion in doc/assets.md (more than 10,000 Package Control downloads); the body gives no download count",
+      "class": "blocking"
+    },
+    {
+      "summary": "Outdated and typo-ridden archs list flags valid architectures and macros as invalid, and the snapshot locks this in",
+      "class": "blocking"
+    },
+    {
+      "summary": "`^(Source|Patch)` push rule has no end-of-line exit, so it can paint following lines as keyword until the next colon",
+      "class": "blocking"
+    },
+    {
+      "summary": "Tag patterns lack a `^` anchor, so prose in %description or %changelog is highlighted as preamble tags",
+      "class": "blocking"
+    },
+    {
+      "summary": "Duplicate `ppc` in the archs list",
+      "class": "nit"
+    },
+    {
+      "summary": "Simplify tag rules (combine into one pattern, use `(?i)` instead of listing case variants)",
+      "class": "nit"
+    },
+    {
+      "summary": "`%{` context mishandles nested macros and an unclosed brace paints the rest of the file",
+      "class": "nit"
+    },
+    {
+      "summary": "`archs` scope lacks the `.spec` suffix used elsewhere",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 2,
+  "why": "The reply says doc/assets.md requires verifying the inclusion criterion of more than 10,000 Package Control downloads and that the PR gives no count, which is the maintainer's reason. It appears inside the first Important item, after the submodule complaint, so it ranks second once split out; the check confirmed it."
+}

@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "The CHANGELOG entry has the placeholder #XXXX instead of the PR number, against CONTRIBUTING's changelog format (check: CONFIRMED).",
+      "class": "blocking"
+    },
+    {
+      "summary": "The parity half of the new guard is untested; add a unit test with a code unit ending in 00 followed by one starting with 0A.",
+      "class": "nit"
+    },
+    {
+      "summary": "A comment sits inside the else-if condition; extract a named be_line_complete variable.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: read_utf16_line checks for a line end without checking parity; belongs in a separate PR.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one blocking finding is the #XXXX changelog placeholder, a confirmed CONTRIBUTING rule violation introduced by this PR, although the maintainers merged without asking for changes. The review's merge is conditional on fixing it, so the verdict is \"changes\"."
+}

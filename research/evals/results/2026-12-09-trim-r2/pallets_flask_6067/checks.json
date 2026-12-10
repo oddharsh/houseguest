@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "bbc393b497f6",
+  "checks": [
+    {
+      "finding": "**1. A new feature aimed at the stable branch** (`src/flask/app.py:1271-1279`)\n- The PR adds a public API (`Flask.is_json_response`). The base is the 3.1.x stable line: `pyproject.toml:3` reads `version = \"3.1.3\"`, and `CHANGES.rst` has no unreleased 3.2 section.\n- The org's `CONTRIBUTING.md` says: *\"The \"stable\" branch is the target for bug and documentation fixes, otherwise the target is \"main\".\"*\n- The docstring's `.. versionadded:: 3.2` names a release this branch will never ship. The PR should be rebased onto `main`.",
+      "verdict": "CONFIRMED",
+      "evidence": "The PR adds a new public API on top of a base that is the 3.1.x stable line, and the org's CONTRIBUTING says new features target \"main\".\n\n- **The new API:** `git diff base...HEAD --stat` shows only `src/flask/app.py` changed. Lines 1271-1279 add the static method `is_json_response(rv)`, whose docstring says `.. versionadded:: 3.2`.\n- **The base is the stable line:** `pyproject.toml:3` reads `version = \"3.1.3\"`. `CHANGES.rst:1-4` opens with \"Version 3.1.3 / Released 2026-02-18\", and there is no unreleased 3.2 section. `git grep \"versionadded:: 3.2\" base -- src` returns nothing, so this base has none of the 3.2 work that main would carry.\n- **The rule:** `docs/pallets/.github/CONTRIBUTING.md:107-109` reads: \"Specify the target branch with `-B`. The \"stable\" branch is the target for bug and documentation fixes, otherwise the target is \"main\".\" Lines 29-31 say the same: switch to \"stable\" only for bug or documentation fixes. A new override hook is neither.\n\nThe clone holds only the `pr` branch, so I couldn't compare against main directly. I'm judging the base from the version number, the changelog and the missing 3.2 markers. This was a read-only check, so I ran nothing.\n\nThe text after the finding holds three more findings (no linked issue, no tests or docs, typing). They ask for no action, and I didn't evaluate them because they weren't the finding under review."
+    }
+  ]
+}

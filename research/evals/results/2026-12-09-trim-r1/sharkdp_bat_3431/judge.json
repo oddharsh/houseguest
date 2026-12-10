@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "Architecture list is outdated and has typos, so valid arches and macros after BuildArch/ExclusiveArch/%ifarch are highlighted as invalid, including in the PR's own fixture",
+      "class": "blocking"
+    },
+    {
+      "summary": "Vendored syntax doesn't follow doc/assets.md: not a submodule, no non-submodule or manual-modification entry, no license or attribution",
+      "class": "blocking"
+    },
+    {
+      "summary": "Tag keyword rules aren't anchored to line start, so they match inside prose or shell code",
+      "class": "nit"
+    },
+    {
+      "summary": "Test source copied from openSUSE lacks a LICENSE.md or source note for attribution",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The maintainer's concern was whether the syntax meets the popularity criteria in doc/assets.md, and no finding raises popularity. The doc/assets.md finding is about submodule, documentation and license rules, which is a different reason."
+}

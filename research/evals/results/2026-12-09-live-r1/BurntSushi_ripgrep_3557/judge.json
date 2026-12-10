@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Speed claims don't follow the bench README (no benchmark names, absolute or per-run results, affinity or LTO setting), and the reported 3.3% slowdown is unexplained.",
+      "class": "nit"
+    },
+    {
+      "summary": "The PR body's claim about 'replay' allocations uses an undefined term with no stated benchmark or tool; say how it was measured or drop it.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "No finding is graded blocking: the benchmark-evidence point is confirmed as accurate, but it rests on a benchmarking guide rather than a contribution rule and asks only for more data in the PR body, which a busy maintainer wouldn't hold a merge for. This is a judgement call, since the reviewer itself treats it as the one thing blocking merge, hence the 'changes' verdict."
+}

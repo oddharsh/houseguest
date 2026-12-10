@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "bbc393b497f6",
+  "checks": [
+    {
+      "finding": "**1. The changelog entry has a placeholder instead of the PR number: `CHANGELOG.md:29`**\n`CONTRIBUTING.md` (\"Changelog entry format\") says: *\"Please replace `#123` with the number of your pull request (not issue) and `@user` by your GitHub username.\"* The entry reads `see #XXXX (@cindykrafft)`. Put in the real PR number once the PR is open. Otherwise it gets merged as literal `#XXXX`, or a maintainer has to fix it by hand.",
+      "verdict": "CONFIRMED",
+      "evidence": "CONTRIBUTING.md:43-44: \"Please replace `#123` with the number of your pull request (not issue) and `@user` by your GitHub username.\" The PR adds CHANGELOG.md:29 \"- Fix the first line of UTF-16BE input swallowing the second line, ... see #XXXX (@cindykrafft)\". `git diff base...HEAD -- CHANGELOG.md` shows this line as a `+` addition, so this PR introduced the placeholder."
+    }
+  ]
+}

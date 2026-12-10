@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The PR puts an unrequested third-party commercial promotion, a demo the project doesn't control, on the README front page; deciding which outside services to endorse is a maintainer call.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The badge line sits directly above `---` with no blank line, so it renders as a setext H2 heading and the horizontal rule disappears.",
+      "class": "blocking"
+    },
+    {
+      "summary": "There is no CHANGES.md entry or request for the `ci: skip news` label, so the changelog CI will fail, and the PR template checklist is unticked.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding objects to the README advertising a vendor's demo that the project doesn't control and didn't ask for, which is the maintainer's reason for declining. The check confirmed it."
+}

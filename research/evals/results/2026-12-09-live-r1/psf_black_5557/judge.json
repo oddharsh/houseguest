@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "summary": "README adds a third-party commercial badge with tracking that advertises the author's own service on GitHub and PyPI; the vendor controls its content.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Missing blank line before --- turns the badge into a setext H2, removes the horizontal rule and fails the prettier pre-commit check.",
+      "class": "blocking"
+    },
+    {
+      "summary": "No CHANGES.md entry and no request for the skip-news label, so the changelog CI check fails.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Title says it adds a link to a demo, but the diff adds a vendor-branded image badge.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1, confirmed by the check, objects to putting a third party's self-promotional demo on the project's front page, outside the project's control. That is the maintainer's reason for not advertising demos the core team doesn't maintain, and it leads to the same decision to close."
+}

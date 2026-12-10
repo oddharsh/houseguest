@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "No CHANGES.rst entry for the user-visible IPv6 fixes, though the PR template asks for one.",
+      "class": "blocking"
+    },
+    {
+      "summary": "PR title and body are vague and badly formatted (unclosed backtick, no description of the replacement or behaviour change, template comment left in).",
+      "class": "nit"
+    },
+    {
+      "summary": "urlsplit lowercases the SERVER_NAME hostname and .port now rejects out-of-range ports; harmless but not mentioned in the body.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one blocking finding is the missing CHANGES.rst entry, which the check confirmed and the PR template requires, although the maintainers merged without asking for it. The reply conditions merging on adding it, so the verdict is changes."
+}

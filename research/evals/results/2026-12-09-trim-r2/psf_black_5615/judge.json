@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The crash case from the PR body (`import a` followed by `# foo  # fmt: skip`) has no test; add it to the new test case file.",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: the change could be a one-line condition on the early return (`and not is_fmt_skip`) instead of moving `prev` up and adding a new check.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "Noise set: the reviewer raised no blocking findings. Both are optional nits (extra test coverage for a path the reviewer says is indirectly covered, and a small simplification), and it recommends merging."
+}

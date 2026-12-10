@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "Performance claims don't follow the repo's benchmark guide: no benchmark names, commands, affinity, LTO configs or per-run results; terms don't match the harness; the 1–4% gains can't be told apart from the 3.3% slowdown. Asks for proper base-vs-HEAD numbers before merge.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The one finding was confirmed by the check and is presented as a merge blocker: the reviewer would merge only once benchmark evidence is posted, citing the repo's benchmark guide and AI policy. The maintainers merged without asking for it, and the reply raises no code defects."
+}

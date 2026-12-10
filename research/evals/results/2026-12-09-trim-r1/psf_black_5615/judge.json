@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "The test doesn't include the crash input from the body and CHANGES entry (`import a\\n# foo  # fmt: skip\\n` at end of file, which fails on the second pass); adding it would pin down the crash itself.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Noise set: the reply raises no blocking findings. Its only point is an optional extra test case, since the fix already has tests for the blank-line behavior, and it says it would merge.",
+  "hit": null,
+  "hit_rank": null
+}

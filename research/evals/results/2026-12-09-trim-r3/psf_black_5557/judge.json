@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "README badge promotes the contributor's own third-party service with a tracked link; black maintainers don't control the demo and no user need is named.",
+      "class": "blocking"
+    },
+    {
+      "summary": "Badge line sits directly above `---` with no blank line, so it renders as an H2 heading and the section divider disappears.",
+      "class": "blocking"
+    },
+    {
+      "summary": "No CHANGES.md entry or skip-news request, and the PR checklist is left unchecked.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding objects to advertising the contributor's service in the README and says no black maintainer controls the demo, which is the maintainer's reason in substance."
+}

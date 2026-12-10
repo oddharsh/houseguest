@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Dotenv-loaded variables now stay in os.environ after the dotenv tests, since delenv on a missing key records no teardown.",
+      "class": "nit"
+    },
+    {
+      "summary": "The bare yield in the autouse fixture in tests/conftest.py does nothing and can be removed.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "Noise set: there are no blocking findings. The env leak is explicitly one the reviewer would merge without, the yield is trivial lean, and the AI-policy note is context rather than a finding."
+}

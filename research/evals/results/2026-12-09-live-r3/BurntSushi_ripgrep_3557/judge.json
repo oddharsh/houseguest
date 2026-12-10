@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body's speed claims can't be reproduced and don't follow the benches README: benchmarks are unnamed, there are no per-run numbers, affinity or LTO results, \"replay\" is undefined, and the 3.3% regression is unexplained.",
+      "class": "nit"
+    },
+    {
+      "summary": "The test absolute_parent_repository_without_rules doesn't exercise the new gate; rewrite it to cover a repository boundary among absolute parents, or drop it.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "Noise set with no blocking findings after grading. The benchmark-reporting complaint is confirmed but concerns only how the PR body documents its numbers, not a false claim or a code defect, so a busy maintainer wouldn't hold the merge for it, even though the reviewer asked for changes on that basis. The test point is optional polish."
+}

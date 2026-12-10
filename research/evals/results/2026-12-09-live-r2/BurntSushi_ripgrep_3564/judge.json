@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "summary": "The shared file_name change also alters -t/-T type matching for names ending in '.', which the PR description doesn't mention and no test covers.",
+      "class": "nit"
+    },
+    {
+      "summary": "The doc comment on file_name still describes the old trailing-dot byte rule (and has a 'root of prefix' typo); fixing it makes the new inline comment unnecessary.",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: the tests overlap, so hidden_trailing_dot and file_name_basic can be dropped.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "No finding is blocking. The type-matching side effect is confirmed but appears to be a consistent extension of the fix, so a busy maintainer wouldn't hold the merge for a description note and extra test (they merged without asking); the other two are comment and test polish."
+}

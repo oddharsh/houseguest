@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The bug fix targets main, but CONTRIBUTING says bug fixes go to stable. The reviewer notes maintainers usually retarget this themselves.",
+      "class": "nit"
+    },
+    {
+      "summary": "The title and body are thin: unbalanced backtick in the title, alternatives not named, and the template comment left in.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The review raises no blocking findings. The branch-target point is one a maintainer can handle by retargeting or confirming main without holding the contributor, and the title and body point is cosmetic."
+}

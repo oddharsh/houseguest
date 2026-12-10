@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "bbc393b497f6",
+  "checks": [
+    {
+      "finding": "**1. A new feature opened without an issue: the PR template's first step was skipped.**\n`.github/pull_request_template.md` says: \"Before opening a PR, open a ticket describing the issue or feature the PR will address. An issue is not required for fixing typos in documentation, or other simple non-code changes.\" This PR adds a public API: `Flask.is_json_response`, `src/flask/app.py:1271-1279`. The body links no issue and no prior discussion. Whether Flask wants a hook for this at all is the maintainers' call. Today, `make_response` treats only `dict` and `list` as JSON, by design: the 1.1 and 2.2 `versionchanged` notes at `app.py:1174-1179` show each type was added deliberately. Fix: open a feature request and link it with `fixes #N`.",
+      "verdict": "CONFIRMED",
+      "evidence": "Everything the finding cites is in the repo. `.github/pull_request_template.md:2-4` says: \"Before opening a PR, open a ticket describing the issue or feature the PR will address. An issue is not required for fixing typos in documentation, or other simple non-code changes.\"\n\nOn HEAD, `src/flask/app.py:1271-1279` adds a new public static method, `Flask.is_json_response`, marked `.. versionadded:: 3.2`. `make_response` now calls it at `app.py:1230`. This is a code change that adds a feature, so the \"simple non-code changes\" exception doesn't apply. The `versionchanged` notes at `app.py:1174-1179` are where the finding says: 2.2 added list-to-JSON and 1.1 added dict-to-JSON.\n\n`pr-body.md` has only a Summary and a Usage Example. It contains no `fixes #N`, no issue link and no reference to an earlier discussion.\n\nI only read files; I ran nothing. Bash was denied in this session, so I didn't run `git diff` or `git blame`, but the method is new and carries a 3.2 `versionadded` tag. The finding text also had findings #2 and #3 pasted after it. I didn't check those, and nothing in the material asked me to do anything other than check."
+    }
+  ]
+}

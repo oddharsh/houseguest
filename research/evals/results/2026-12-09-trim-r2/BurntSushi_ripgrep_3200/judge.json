@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The PR's premise is wrong: `\\b{end-half}` is a correct named assertion matching the implementation, and `{end-half}\\b` is invalid regex syntax that makes the docs wrong.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new roff source drops the backslash escaping, so the man page would be garbled and `rg --help` would show a stray backslash.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding states the maintainer's reason directly: `{end-half}\\b` is not valid syntax and the PR replaces a correct pattern with it. The check confirmed this finding."
+}

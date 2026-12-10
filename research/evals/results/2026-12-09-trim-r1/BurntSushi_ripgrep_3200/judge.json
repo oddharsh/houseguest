@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The PR replaces the correct `\\b{end-half}` with `{end-half}\\b`, which is not valid regex for that assertion; the original text matches what -w does, so the change should be dropped.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new text uses bare `\\{` and `\\b`, which are roff escapes and would break the man page rendering.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding states that the original `\\b{end-half}` is valid and the new `{end-half}\\b` is not, which is the maintainer's reason."
+}

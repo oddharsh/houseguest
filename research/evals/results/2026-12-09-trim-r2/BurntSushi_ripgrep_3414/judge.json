@@ -1,0 +1,32 @@
+{
+  "findings": [
+    {
+      "summary": "Docs say patterns become a regex, but the code builds fixed strings",
+      "class": "nit"
+    },
+    {
+      "summary": "-x, -w and -i are accepted with --base64 but give silently wrong results; they should be rejected",
+      "class": "nit"
+    },
+    {
+      "summary": "An empty pattern with --base64 matches nothing instead of every line",
+      "class": "nit"
+    },
+    {
+      "summary": "No integration test under tests/ runs the new flags through the CLI",
+      "class": "blocking"
+    },
+    {
+      "summary": "Base64Mode duplicates base64::Alphabet and could be dropped",
+      "class": "nit"
+    },
+    {
+      "summary": "The base64 encoder copies the one in the printer's jsont.rs (noted, not requested)",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The only finding that gave the maintainer's reason (the feature can be done by an external script, so it doesn't need a flag) was marked REFUTED by the check and is left out. None of the remaining findings says base64 support is out of scope for ripgrep."
+}

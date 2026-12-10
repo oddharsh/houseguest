@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "summary": "Grammar is hand-copied instead of added as a submodule, with no Non-submodule additions entry and no provenance or license",
+      "class": "blocking"
+    },
+    {
+      "summary": "The archs list scopes common architectures and macros as invalid, including a line in the PR's own test file; it also has typos",
+      "class": "blocking"
+    },
+    {
+      "summary": "The ^(Source|Patch) push context is redundant and can bleed highlighting across prose lines; delete it",
+      "class": "nit"
+    },
+    {
+      "summary": "Body doesn't address the new-syntax inclusion criteria in doc/assets.md (more than 10,000 Package Control downloads)",
+      "class": "blocking"
+    },
+    {
+      "summary": "Keyword rules are not anchored to line start, so they match inside description prose",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 4,
+  "why": "Finding 4 names the maintainer's reason: doc/assets.md requires the popularity threshold (more than 10,000 Package Control downloads) and the PR body doesn't show it is met. The reviewer filed it as a nit, but it is a repo rule a maintainer would hold the merge for."
+}

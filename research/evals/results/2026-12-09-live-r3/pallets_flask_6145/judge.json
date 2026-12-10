@@ -1,0 +1,32 @@
+{
+  "findings": [
+    {
+      "summary": "PR reads as AI-generated, which the org's AI policy says is closed on sight",
+      "class": "blocking"
+    },
+    {
+      "summary": "Skips PR template steps: no linked issue, no CHANGES.rst entry, no docstring update or versionchanged",
+      "class": "blocking"
+    },
+    {
+      "summary": "str(o) is wrong for PathLike; should use os.fspath, with a test for a class defining only __fspath__",
+      "class": "blocking"
+    },
+    {
+      "summary": "Dataclass-type guard only changes the TypeError message; drop it and its test",
+      "class": "blocking"
+    },
+    {
+      "summary": "Import order and extra blank line would fail lint, so the body overstates how clean the PR is",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: DefaultJSONProvider docstring already omits decimal.Decimal",
+      "class": "nit"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1, confirmed by the check, says to close under the AI policy, which is one of the maintainer's stated reasons. Finding 4 also covers the point that only the error for invalid data changes, but no finding says the project doesn't want more types in the JSON provider."
+}

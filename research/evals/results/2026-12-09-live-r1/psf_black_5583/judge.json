@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body's repro puts a raw non-ASCII é in a bytes literal, which is invalid Python and can't produce the quoted error or show the claimed value change; replace it with é and re-run to paste real output.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "changes",
+  "hit": null,
+  "hit_rank": null,
+  "why": "The only finding, confirmed by the check, is that the PR body's repro is invalid and its quoted output can't be real. It counts as blocking as a false claim in the body, and the reviewer would hold the merge for it, although maintainers merged without requesting changes."
+}

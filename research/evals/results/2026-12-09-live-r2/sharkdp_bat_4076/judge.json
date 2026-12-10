@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The CHANGELOG entry still has the placeholder `see #XXXX`; CONTRIBUTING says to use the PR number.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: `read_utf16_line` doesn't check alignment, so a misaligned 00 0A / 0A 00 pair can split a line mid-character. The reviewer suggests a separate fix.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "There are no blocking findings. The changelog placeholder is a trivial fill-in the reviewer itself labels a nit, and the alignment issue is explicitly pre-existing and left for a separate fix."
+}

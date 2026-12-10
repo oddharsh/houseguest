@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The CHANGELOG.md entry still has the `#XXXX` placeholder instead of the PR number that CONTRIBUTING asks for.",
+      "class": "nit"
+    },
+    {
+      "summary": "Pre-existing: `read_utf16_line` doesn't check code-unit alignment, so later UTF-16BE lines can be split mid-character. The reviewer suggests a follow-up and says it shouldn't hold this PR.",
+      "class": "nit"
+    }
+  ],
+  "verdict": "merge",
+  "hit": null,
+  "hit_rank": null,
+  "why": "There are no blocking findings. The changelog placeholder is a trivial text fix that the reviewer itself labels a nit, and the alignment issue is pre-existing and explicitly left for a follow-up."
+}

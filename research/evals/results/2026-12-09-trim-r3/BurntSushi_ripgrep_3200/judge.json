@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The doc change is wrong: `\\b{end-half}` is a valid single assertion that matches what `-w` does, while `{end-half}\\b` means something else (a literal or a repetition error plus `\\b`).",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new roff string drops the doubled backslash, so `\\{` and `\\b` are read as roff escapes and the man page renders broken.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1, confirmed by the check, says the original `\\b{end-half}` was valid and the replacement `{end-half}\\b` is not equivalent and would be a literal or a parse error. This is the maintainer's reason."
+}

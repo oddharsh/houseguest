@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The original `\\b{end-half}` is correct regex syntax matching what -w does; the proposed `{end-half}\\b` is not valid syntax and changes the meaning, so the line should be reverted.",
+      "class": "blocking"
+    },
+    {
+      "summary": "The new text breaks roff markup: bare `\\{` and `\\b` are troff escapes and won't render as intended.",
+      "class": "blocking"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding states the maintainer's reason exactly: the PR replaces the valid `\\b{end-half}` with the invalid `{end-half}\\b`. The check confirmed it."
+}

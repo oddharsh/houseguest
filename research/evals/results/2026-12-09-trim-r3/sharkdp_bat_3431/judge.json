@@ -1,0 +1,32 @@
+{
+  "findings": [
+    {
+      "summary": "Arch contexts scope valid architectures and macros as invalid (missing modern arches, typos including duplicate ppc, no %{} handling), and the test fixture locks this in",
+      "class": "blocking"
+    },
+    {
+      "summary": "Syntax is copied into 02_Extra without a submodule or a non-submodule/manual-modification entry in doc/assets.md, with source changes and license not stated",
+      "class": "blocking"
+    },
+    {
+      "summary": "PR body doesn't say whether the package meets the new-syntax popularity criterion in doc/assets.md (over 10,000 Package Control downloads)",
+      "class": "blocking"
+    },
+    {
+      "summary": "%if alternative precedes %ifos/%ifnos with no word boundary, so those and %elseif highlight only partially",
+      "class": "nit"
+    },
+    {
+      "summary": "Header keywords aren't anchored to ^, so they get coloured inside %description text",
+      "class": "nit"
+    },
+    {
+      "summary": "The ^(Source|Patch) context is dead code and could be removed",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 3,
+  "why": "Inside Important 2, the reply says the PR doesn't show the package meets the doc/assets.md inclusion criterion of more than 10,000 Package Control downloads, which is the maintainer's reason. It is a secondary point there, counted as its own finding because it is a distinct reason."
+}

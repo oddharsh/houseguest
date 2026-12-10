@@ -1,0 +1,44 @@
+{
+  "findings": [
+    {
+      "summary": "Comments, docs and PR body describe a trimming/regex algorithm that differs from what the code does",
+      "class": "blocking"
+    },
+    {
+      "summary": "No end-to-end test covers the HiArgs wiring that forces fixed-strings for --base64",
+      "class": "blocking"
+    },
+    {
+      "summary": "-x and -w with --base64 silently return nothing; reject or document it",
+      "class": "nit"
+    },
+    {
+      "summary": "`rg --base64 ''` matches nothing, unlike `rg ''`",
+      "class": "nit"
+    },
+    {
+      "summary": "Line-wrapped base64 (PEM/MIME) isn't matched, though the docs imply it is; document the limit",
+      "class": "nit"
+    },
+    {
+      "summary": "doc_long reads like marketing by listing use cases",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: Base64Mode duplicates base64::Alphabet; use Option<Alphabet>",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: unmeasured Vec capacity pre-sizing and its comments can go",
+      "class": "nit"
+    },
+    {
+      "summary": "Lean: aligned_encoding_is_a_literal test is redundant with matches_every_alignment",
+      "class": "nit"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The only finding that raised the scope and wrapper-script point (the missing linked issue, doable with a 30-line script) was marked REFUTED by the check, so it is left out. None of the remaining findings says base64 support doesn't belong in ripgrep."
+}
