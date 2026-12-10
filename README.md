@@ -121,6 +121,7 @@ A port, a differential harness, or a fuzzer is cheap to build now, and too big t
 - **Reviewer recall.** Replayed against 23 public PRs, the reviewer named the maintainer's reason on 12 of 12 rejected ones. [research/reviewer-evals.md](research/reviewer-evals.md)
 - **Reviewer noise.** On 11 PRs merged clean, it raised a blocking finding on 5, down from 8 before the 2026-10-31 prompt change, and 4 of those 5 hold up on GitHub. The finding checks confirmed all 5 and refuted none, so the drop came from the prompt. `research/evals/run.sh` rescores every prompt change.
 - **Design sources.** Astro's factory, StrongDM's holdout scenarios, loki-mode's receipts, and others. [research/software-factories.md](research/software-factories.md)
+- **Writing sources.** Brooker, Goedecke, Evans, *Docs for Developers*, and others, with what transfers from blog advice to PR text and what doesn't. [research/developer-writing.md](research/developer-writing.md)
 
 ## Disclosure
 

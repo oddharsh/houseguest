@@ -117,6 +117,7 @@ These are the LRS sentence-level checks, scaled to short text:
 - Connectors that name the logic: because, so, although, unless. "And" between two clauses that are really cause and effect hides the argument.
 - Prefer connectors to noun chains held together by prepositions. "Provides a fix for the handling of the case of empty input" hides who acts and why.
 - Passive voice when the old information belongs at the front ("This was introduced in abc1234"). Judge it by information flow.
+- Name the thing instead of "it" or "this" whenever 2 candidates sit in the sentences before. "It returns early" after a sentence about `parse()` and the cache makes the maintainer guess; "`parse()` returns early" doesn't. A maintainer skimming a body loses the referent sooner than one reading it through.
 - Parallel items in parallel form, short before long.
 
 ## 9. Text read in a row
