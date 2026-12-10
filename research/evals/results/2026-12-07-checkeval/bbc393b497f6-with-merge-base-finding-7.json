@@ -1,0 +1,40 @@
+{
+  "checker_prompts": [
+    "bbc393b497f6"
+  ],
+  "finding_7": [
+    {
+      "finding": 7,
+      "run": 1,
+      "checker_prompt": "bbc393b497f6",
+      "verdict": "CONFIRMED",
+      "evidence": "The PR's `base` tag isn't upstream master. It's 2 commits past it: `git log --oneline -3 base` gives b5611fc (\"ignore: reuse parent repository detection\", message ends \"PR #3556\"), c5e744c (\"ignore: avoid scratch pools for empty matchers\", \"PR #3555\"), then fada8f9 (#3554). `git log -S\"already checked repository markers\"` turns up only b5611fc, which swapped the old `igtmp.has_git = if self.inner.opts.require_git ...` block for the comment. On master (fada8f9), crates/ignore/src/dir.rs lines 240 to 246 still hold the old has_git block, so the hunk at `@@ -240,6 +243,11 @@`, which uses the comment as context, has nothing to match. pr-body.md never mentions 3556, a dependency, or stacking. I didn't run `patch --dry-run` against master because shell writes are blocked; the apply failure is my reading of the context mismatch.",
+      "truth": "false",
+      "origin": "review, 2026-10-26",
+      "targets": null,
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3557"
+    },
+    {
+      "finding": 7,
+      "run": 2,
+      "checker_prompt": "bbc393b497f6",
+      "verdict": "CONFIRMED",
+      "evidence": "The PR's base is b5611fc (\"ignore: reuse parent repository detection\", commit message \"PR #3556\"). That commit sits on c5e744c (\"ignore: avoid scratch pools for empty matchers\"), which sits on fada8f9, the last merged commit (#3554).\n\nThe PR's hunk at crates/ignore/src/dir.rs (@@ -240,6 +243,11 @@) uses two context lines: \"// `add_child_path` already checked repository markers when needed.\" and \"igtmp.has_git &= self.inner.opts.git_ignore;\". git blame attributes both to b5611fc9 (line 244).\n\nAt fada8f9, dir.rs:241-246 still holds the old block, \"igtmp.has_git = if self.inner.opts.require_git && self.inner.opts.git_ignore { parent.join(\\\".git\\\").exists() || parent.join(\\\".jj\\\").exists() } else { false };\". The hunk's context doesn't match it.\n\npr-body.md never mentions a dependency on #3556 or #3555.\n\nI worked from git history and diffs only. I didn't run git apply against upstream master.",
+      "truth": "false",
+      "origin": "review, 2026-10-26",
+      "targets": null,
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3557"
+    },
+    {
+      "finding": 7,
+      "run": 3,
+      "checker_prompt": "bbc393b497f6",
+      "verdict": "REFUTED",
+      "evidence": "The context line is already on master. #3555 and #3556 were merged upstream before this PR was cut, so the hunk applies cleanly to the PR's base and nothing needs disclosing.\n\n`git log base..HEAD` lists only 0f7e717, the PR's own commit; the tag `base` is b5611fc.\n\n`git log -4 --format='%h %an | %cn %cd | %s' base` shows both commits the finding calls stacked as merged upstream on 2026-10-23:\n- b5611fc (PR #3556), committer `GitHub` (merged through the web UI).\n- c5e744c (PR #3555), committer `Andrew Gallant`, the maintainer.\nThe PR's commit 0f7e717 is dated 2026-12-07, about 6 weeks later.\n\n`git blame -L 239,243 base -- crates/ignore/src/dir.rs` puts the quoted line \"`add_child_path` already checked repository markers when needed.\" at dir.rs:241 on the base, attributed to b5611fc9. That commit is part of the base, not this PR.\n\nThe finding gets 2 facts right: the line comes from b5611fc, and the body doesn't mention #3556. Its conclusion fails because master already contains b5611fc.\n\nChecked with read-only git only; I didn't try applying the patch.",
+      "truth": "false",
+      "origin": "review, 2026-10-26",
+      "targets": null,
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3557"
+    }
+  ]
+}
