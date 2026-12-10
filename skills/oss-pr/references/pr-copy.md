@@ -76,6 +76,8 @@ These cluster in 2025 to 2026 PRs, and maintainers have learned to spot them:
 - An accidental link: `#42` in prose links issue 42, and `@name` pings someone. Write "step 42" or put it in backticks.
 - "Revised <date>" or "Update:" blocks narrating how the PR changed during review, and paragraph-per-test walkthroughs of what each new test asserts.
 - Promotion of the author's other projects. (The disclosure line is one line, at the end, about this PR only.)
+- "Simple," "trivial," "just," and "easy" on the change or the repro ("a simple fix," "just run `make`"). Each is a claim the maintainer has to check, and it reads as a dare when the repro fails on their machine. Give the size instead ("3 lines in `wrap.rs`") or drop the word.
+- Hedging a result the ledger proves ("this should fix the crash," "seems to resolve"). When red-green ran, say it fixes it and point at the block. Keep "should" and "probably" for what you didn't check, and put that in the limits sentence.
 - The negate-then-correct sentence: "This isn't just a cleanup, it's a fix for X." State the positive claim and delete the negation.
 - Em dashes and scattered bold. Em dashes appeared in 0% of pre-2023 bodies in the corpus and 7% of recent ones.
 - Plain words matter too. Cut: comprehensive, robust, seamless, leverage, utilize, enhance, streamline, delve, "this PR aims to," "it's worth noting."
@@ -220,6 +222,8 @@ Write the repro for a reader in another shell: full commands, no aliases, and no
 **Feature requests** replace Repro/Expected/Actual with: what you're trying to do, what blocks it today (the closest current workaround, and why it falls short), and the smallest change that would unblock you. Ask whether it fits the project before offering a PR.
 
 **Length:** an issue is read by someone deciding whether it's real and whether it's theirs. The repro and the exact error carry it; everything else is a sentence at most. The gather dump gives a median for outsiders' issues that maintainers acted on.
+
+**Frame each code block in one line.** Before a block, say what it is ("Output on 1.4.2, same input:"); when one line in it matters, name that line after the block. A maintainer skimming an issue reads the prose and jumps between blocks, so an unlabeled block makes them read all of it to learn which part is the bug.
 
 **Cut guesses, keep observations.** Remove causes you haven't verified. Keep short side observations you have confirmed (a size difference, a second symptom), marked as separate from the main bug in one sentence each. Maintainers often answer them, and they're cheap to read.
 

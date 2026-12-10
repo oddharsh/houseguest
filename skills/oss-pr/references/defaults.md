@@ -222,6 +222,8 @@ pstack tells owners to leave the design simpler than they found it and to hunt f
 - **Wrap errors with context in the repo's style.**
   Why: "file not found" with no path or operation sends the next debugger hunting.
   Per language: Go `fmt.Errorf("load config: %w", err)`, Rust `?` with the repo's context crate, Python `raise ... from err`, Zig error unions with `try`, Swift `throws`.
+- **An error message your diff adds or rewrites says what failed, the value that failed it, and what the user can do next,** in the form the repo's other messages use (an error code or ID too, where the neighbors carry one).
+  Why: the person reading it is stuck and has only that line. "invalid config" sends them to the source; "`max_width` must be 1 to 1000, got 0; set it in `fmt.toml`" ends the search. Jared Bhatti and coauthors give the same parts in *Docs for Developers* ([error messages](https://docsfordevelopers.com/2021/09/30/how-to-error-messages/), 2021).
 - **Don't add a try/catch, retry, or null check to quiet a failure you haven't explained.**
   Why: it hides a broken contract and leaves the real bug for the next person.
 - **Define an error case out of existence when a total function or a stronger input type can do it.**
