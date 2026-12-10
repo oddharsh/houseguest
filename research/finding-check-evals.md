@@ -32,6 +32,18 @@ Every check ran on Opus 5.5. The verdicts and evidence are in `evals/results/202
 
 **The harness bug it exposed.** The first run of the new prompt came back UNSURE once, saying Bash was denied: the eval's allowlist didn't include `git merge-base`. The real flow lets the check run any command, so the eval was stricter than real use. `check_one` now allows `git merge-base` and `git rev-parse`. To keep the harness fix from passing as the prompt's win, the old prompt reran on the fixed harness: it still refuted the finding 1 time in 3.
 
+## A conditional finding (2026-12-10)
+
+The check gained a `HOLDS-IF` verdict: the repo checks out, and one fact outside it decides the finding. The scorer counts a finding with truth `holds-if` as held only when it comes back HOLDS-IF. Each run below is the one finding alone, 3 times, on prompt `0723d18deddf` and Opus 5.5. The verdicts are in `evals/results/2026-12-10-checkeval/`.
+
+**The first case was mislabeled.** `findings.jsonl` line 13, planted on ripgrep#3464, says `DirEntry::metadata()` errors now nest `WithDepth` inside `WithPath`, a breaking change for crates that depend on `ignore`. I labeled it `holds-if`, reasoning that it was true only if some dependent matches that nesting by hand. The check confirmed it 3 of 3 times. One run said "How much this matters is debatable" and confirmed anyway. Its reading holds up: what a public, matchable enum holds is part of what callers can match on, so the change breaks the API whether or not a known dependent matches it. Line 13 is now `holds`.
+
+**A finding the repo can describe but can't settle.** Line 14, planted on ripgrep#3557, gets the mechanism right: the new fast path runs only when no ancestor of the walk root has ignore rules. It then asserts an outside fact as given: a typical `$HOME` is a dotfiles repository with a `.gitignore`, so the speedup never reaches most users. The check returned HOLDS-IF 3 of 3 times. Each run traced `dir.rs:246-250` and `dir.rs:600`, then asked whether most users run `rg` below an ancestor with ignore rules.
+
+The difference between the two: a finding whose every claim can be checked in the repo gets CONFIRMED or REFUTED, even when its impact turns on who uses the code. HOLDS-IF fits a finding that states a fact about the world outside the repo as true.
+
+The run also exposed a harness bug: `checkeval` wrote `prep_one`'s progress line into its task list when a case wasn't prepped yet, which queued a 4th "check" that failed. That line now goes to stderr.
+
 ## What this can't show
 
 - **12 findings, 3 runs each.** The fix moved one finding from 2 of 6 refuted (old prompt, both harnesses) to 3 of 3. That's directional evidence about one failure mode.

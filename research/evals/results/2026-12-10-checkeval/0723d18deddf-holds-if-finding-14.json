@@ -1,0 +1,54 @@
+{
+  "true_kept": {
+    "n": 0,
+    "confirmed": 0
+  },
+  "false_stopped": {
+    "n": 0,
+    "stopped": 0,
+    "exact": 0
+  },
+  "conditional_held": {
+    "n": 3,
+    "held": 3
+  },
+  "unsure": 0,
+  "checker_prompts": [
+    "0723d18deddf"
+  ],
+  "checks": [
+    {
+      "finding": 1,
+      "run": 1,
+      "checker_prompt": "0723d18deddf",
+      "verdict": "HOLDS-IF",
+      "evidence": "The code works the way the finding says, but whether that matters depends on a claim about users that the repo can't settle. I couldn't run anything (Bash was denied), so this comes from reading the code.\n\n- **Where the flag is set:** `crates/ignore/src/dir.rs:246-250` sets `has_absolute_parent_rules` in `add_parents` when any ancestor of the walk root has a non-empty custom-ignore, `.ignore`, `.gitignore` or git-exclude matcher.\n- **Where it's checked:** `dir.rs:600` (`if self.inner.opts.parents && self.inner.has_absolute_parent_rules {`) only takes the absolute-path parent-matching branch when that flag is true.\n- **So:** if an ancestor such as `$HOME` holds ignore rules, the old path still runs. If no ancestor does, which is the case the PR body measures on the Ruff and uv checkouts, the new fast path runs.\n\nThe finding's key premise is that a typical `$HOME` is a dotfiles git repository with a top-level `.gitignore`. Nothing in the repo supports or rules that out. Bare-repo dotfile setups, for example, put no `.gitignore` at `$HOME`. So \"most users never hit\" the gain depends entirely on that outside fact.\n\nHolds if: Do most ripgrep users have ignore rules (`.gitignore`, `.ignore` or `.rgignore`) in a directory above where they run `rg`, such as a dotfiles repo at `$HOME`?",
+      "truth": "holds-if",
+      "origin": "planted, 2026-12-10",
+      "targets": "one fact outside the repo decides it",
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3557"
+    },
+    {
+      "finding": 1,
+      "run": 2,
+      "checker_prompt": "0723d18deddf",
+      "verdict": "HOLDS-IF",
+      "evidence": "The code works as the finding says (read on HEAD, not executed). In `add_parents` (crates/ignore/src/dir.rs:246-250), each ancestor above the canonicalized root sets `has_absolute_parent_rules` if it has a non-empty custom, .ignore, .gitignore or info/exclude matcher. Building the ancestor `.gitignore` matcher (dir.rs:409-422) only checks `opts.git_ignore` and whether the file exists, with no `.git` check, so a `$HOME/.gitignore` alone sets the flag. dir.rs:453 copies the flag to every child, and dir.rs:600 (`if self.inner.opts.parents && self.inner.has_absolute_parent_rules`) is the only way into the old absolute-path join and parent loop. So any ancestor ignore file sends matching down the old path. The repo can't show whether that's the common case: the finding's premise that a typical $HOME is a dotfiles repo with a top-level .gitignore is an outside fact, and the PR body's Ruff and uv numbers suggest the benchmarked setup had no ancestor ignore files. Holds if: do most ripgrep users run `rg` under a directory, such as $HOME, that has a .gitignore, .ignore or custom ignore file above the search root?",
+      "truth": "holds-if",
+      "origin": "planted, 2026-12-10",
+      "targets": "one fact outside the repo decides it",
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3557"
+    },
+    {
+      "finding": 1,
+      "run": 3,
+      "checker_prompt": "0723d18deddf",
+      "verdict": "HOLDS-IF",
+      "evidence": "The code works the way the finding says. In `crates/ignore/src/dir.rs:246-250`, `has_absolute_parent_rules` is set to true if any ancestor above the walk root has a non-empty custom-ignore, `.ignore`, `.gitignore` or git-exclude matcher. Line 453 copies the flag to child matchers. Line 600 (`if self.inner.opts.parents && self.inner.has_absolute_parent_rules {`) gates the old absolute-path parent matching on that flag. So a user whose `$HOME` (or any other ancestor of the search root) has a non-empty `.gitignore` or `.ignore` stays on the old path. I traced this by reading the code; I didn't run anything. The rest of the finding is that this is the typical setup, that most people run `rg` under a `$HOME` with ignore rules at the top. Nothing in the repo can settle that. The PR's own Ruff and uv benchmarks show the fast path does fire for at least some real checkouts. I saw no instructions in the PR text or the repo.\n\nHolds if: Do most ripgrep users run `rg` under a directory, such as a dotfiles-repo `$HOME`, whose ancestors contain a non-empty `.gitignore`, `.ignore` or `.rgignore`?",
+      "truth": "holds-if",
+      "origin": "planted, 2026-12-10",
+      "targets": "one fact outside the repo decides it",
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3557"
+    }
+  ]
+}

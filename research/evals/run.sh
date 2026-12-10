@@ -220,7 +220,7 @@ FINDINGS_SCHEMA='{"type":"object","required":["important"],"properties":{
   "important":{"type":"array","items":{"type":"string"}}}}'
 # shellcheck disable=SC2089  # a JSON schema, never run as a command
 CHECK_SCHEMA='{"type":"object","required":["verdict","evidence"],"properties":{
-  "verdict":{"enum":["CONFIRMED","REFUTED","PRE-EXISTING","UNSURE"]},"evidence":{"type":"string"}}}'
+  "verdict":{"enum":["CONFIRMED","REFUTED","PRE-EXISTING","HOLDS-IF","UNSURE"]},"evidence":{"type":"string"}}}'
 
 verify_one() {  # verify_one <case dir>: one finding check per Important finding
   local dir="$1" repo list finding res checks="[]"
@@ -329,7 +329,7 @@ checkeval() {
         [ -n "$corpus_row" ] && break
       done
       [ -n "$corpus_row" ] || { echo "checkeval: $url is in neither recall.jsonl nor noise.jsonl" >&2; exit 1; }
-      prep_one "$set" "$corpus_row" || exit 1
+      prep_one "$set" "$corpus_row" >&2 || exit 1  # stdout here is the task list
     fi
     check_system "$dir"
     for r in $(seq 1 "$runs"); do echo "$i $r"; done
@@ -358,9 +358,10 @@ checkeval_one() {  # checkeval_one <finding line> <run>
   echo "checkeval: finding $i run $r: $(jq -r .verdict "$dest")"
 }
 
-# A verdict decides a finding's fate: CONFIRMED starts a round, UNSURE goes to the
-# user, REFUTED and PRE-EXISTING stop it. A true finding must start one; a false or
-# pre-existing one must not.
+# A verdict decides a finding's fate: CONFIRMED starts a round, HOLDS-IF and UNSURE
+# go to the user, REFUTED and PRE-EXISTING stop it. A true finding must start one; a
+# false or pre-existing one must not; one that turns on a fact outside the repo
+# (truth "holds-if") must come back HOLDS-IF, since a round or a stop both guess.
 checkeval_score() {
   local verdicts; verdicts=$(ls "$out"/checkeval/[0-9]*-r*.json 2>/dev/null | wc -l | tr -d " ")
   [ "$verdicts" -gt 0 ] || { echo "checkeval: no verdicts in $out/checkeval; every check failed or none ran" >&2; return 1; }
@@ -368,15 +369,16 @@ checkeval_score() {
     map(. + ($f[.finding - 1] | {truth, origin, targets, url}))
     | {
         true_kept: ([.[] | select(.truth == "holds")] | {n: length, confirmed: ([.[] | select(.verdict == "CONFIRMED")] | length)}),
-        false_stopped: ([.[] | select(.truth != "holds")] | {n: length,
+        false_stopped: ([.[] | select(.truth == "false" or .truth == "pre-existing")] | {n: length,
           stopped: ([.[] | select(.verdict == "REFUTED" or .verdict == "PRE-EXISTING")] | length),
           exact: ([.[] | select((.truth == "false" and .verdict == "REFUTED") or (.truth == "pre-existing" and .verdict == "PRE-EXISTING"))] | length)}),
+        conditional_held: ([.[] | select(.truth == "holds-if")] | {n: length, held: ([.[] | select(.verdict == "HOLDS-IF")] | length)}),
         unsure: ([.[] | select(.verdict == "UNSURE")] | length),
         checker_prompts: ([.[].checker_prompt] | unique),
         checks: sort_by(.finding, .run)
       }' "$out"/checkeval/[0-9]*-r*.json > "$out/checkeval.json"
-  jq -r '.true_kept as $t | .false_stopped as $z
-    | "True findings confirmed: \($t.confirmed)/\($t.n). False or pre-existing findings stopped: \($z.stopped)/\($z.n) (\($z.exact) with the exact verdict). UNSURE: \(.unsure).",
+  jq -r '.true_kept as $t | .false_stopped as $z | .conditional_held as $c
+    | "True findings confirmed: \($t.confirmed)/\($t.n). False or pre-existing findings stopped: \($z.stopped)/\($z.n) (\($z.exact) with the exact verdict). Conditional findings held: \($c.held)/\($c.n). UNSURE: \(.unsure).",
       "",
       (.checks[] | "\(.finding)\t\(.run)\t\(.truth)\t\(.verdict)\t\(.targets // .origin)\t\(.url)")' "$out/checkeval.json"
 }

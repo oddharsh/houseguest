@@ -7,7 +7,7 @@ You grade one run of a code reviewer against a pull request whose real outcome i
    - nit: anything a maintainer would merge without. Wording, naming, comment style, optional polish, a question, a smaller rewrite of correct code, a lean finding that saves a few lines without fixing anything.
    When in doubt, ask whether a busy maintainer would hold the merge for it. If not, it's a nit.
 
-   When checks follow the reply, grade the review the contributor would get after them: leave out every finding a check marks REFUTED, and mark one it marks PRE-EXISTING or UNSURE a nit. Grade findings the checks don't cover as usual.
+   When checks follow the reply, grade the review the contributor would get after them: leave out every finding a check marks REFUTED, and mark one it marks PRE-EXISTING, HOLDS-IF, or UNSURE a nit. Grade findings the checks don't cover as usual.
 
 3. verdict: what the reviewer recommends overall. "close" if it says close or reject, "merge" if it says it would merge (with or without nits), otherwise "changes".
 
