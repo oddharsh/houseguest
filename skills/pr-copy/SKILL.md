@@ -1,13 +1,10 @@
 ---
 name: pr-copy
 description: >
-  Write PR titles and bodies, issue titles and bodies, and replies to review comments that read like
-  the repo's own contributors wrote them: opened on the current behavior, sized to the repo's pre-LLM
-  baseline, proof folded into a collapsed block, no tells. Use this for PR or issue text outside an
-  oss-pr job: in a repo the user owns, on a teammate's PR, or for a quick reply to a reviewer.
-  Triggers on "write the PR description," "draft the PR body," "title this PR," "write up this issue,"
-  "reply to this review comment," "answer the CodeRabbit comments," or "this PR body is stale, rewrite it."
-  In a repo the user doesn't own, or on a branch with a houseguest ledger, oss-pr's phase 5 owns the copy.
+  Write PR and issue titles and bodies, and replies to review comments, that read like the repo's own
+  contributors wrote them. Use for "write the PR description," "title this PR," "reply to this review
+  comment," "answer the CodeRabbit comments" in a repo the user owns or on a teammate's PR. In a repo
+  they don't own, or on a branch with a houseguest ledger, oss-pr owns the copy.
 ---
 
 # pr-copy

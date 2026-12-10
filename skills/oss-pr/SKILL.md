@@ -2,14 +2,10 @@
 name: oss-pr
 description: >
   Make a pull request or issue on someone else's open-source repo that maintainers want to merge:
-  recon before code (CONTRIBUTING, AI policy, duplicates, rejected attempts, already-fixed-upstream),
-  match the repo's own style and tests first, deslop the contribution across languages, prove the fix
-  with a red-green check, and write PR/issue/commit copy grounded in real test output. Use this whenever
-  the user is contributing to a repo they don't own: fixing a bug in a library, "open a PR on X",
-  "file an issue upstream", "send a patch", "contribute this fix back", working in a fork, writing a
-  PR description or reply to a maintainer's review, or checking whether an existing PR of theirs is
-  sloppy. Also use it when the user asks whether an issue is already fixed or already has a PR, wants
-  to fork, patch, or trim a dependency to their own use, or asks whether a dependency update is worth taking.
+  recon before code, the repo's own style and tests, a red-green proof, and copy grounded in real
+  output. Use whenever the user contributes to a repo they don't own ("open a PR on X," "file an issue
+  upstream," "send a patch"), asks whether an issue is already fixed, or wants to fork or trim a
+  dependency. PR text in a repo they own is pr-copy.
 ---
 
 # oss-pr

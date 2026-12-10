@@ -1,15 +1,10 @@
 ---
 name: practice
 description: >
-  Track the user's own engineering judgment across their houseguest jobs: how often recon stopped a
-  job, which decisions they steered, what they caught wrong in the change, where the agent didn't
-  help, and what they threw away. Reads the oss-pr ledgers, flags drift, and says which skill to work
-  on next. Triggers on "how am I doing," "am I on track," "what should I practice," "review my
-  judgment," "am I just rubber-stamping the agent," "what skills should I build," and
-  "log what I caught." Also runs a retro on any repo's recent bug fixes, clustering them by root
-  cause and naming the design change that would have prevented each cluster: "look at the last
-  week of bugfixes," "what do these fixes have in common," "if we started over," "retro."
-  Read-only, except for judgment.md lines the user approves.
+  Track the user's own engineering judgment across houseguest jobs from the oss-pr ledgers: what recon
+  stopped, what they steered or caught, where the agent didn't help, and which skill to practice next.
+  Also runs a retro that clusters a repo's recent bug fixes by root cause. Use for "how am I doing,"
+  "what should I practice," "retro." Read-only except approved judgment.md lines.
 ---
 
 # practice
