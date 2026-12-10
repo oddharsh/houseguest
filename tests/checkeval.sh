@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Test the finding-check eval's scorer: research/evals/run.sh checkeval-score.
+#
+#   bash tests/checkeval.sh
+#
+# Writes a 4-finding corpus and verdict files by hand, so no model runs, then
+# compares the score line to a literal. A verdict decides a finding's fate:
+# CONFIRMED starts a round, UNSURE goes to the user, REFUTED and PRE-EXISTING
+# stop it. Prints the cases that differ and exits 1 if any do.
+
+set -u
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+fails=0 cases=0
+
+check() {  # check <name> <expected first line> <verdicts for findings 1-4>
+  local name="$1" want="$2" i=0 v got
+  shift 2
+  rm -rf "$W/out"; mkdir -p "$W/out/checkeval"
+  for v in "$@"; do
+    i=$((i + 1))
+    printf '{"finding":%d,"run":1,"checker_prompt":"abc","verdict":"%s","evidence":"e"}\n' "$i" "$v" \
+      > "$W/out/checkeval/0$i-r1.json"
+  done
+  got=$(bash "$ROOT/research/evals/run.sh" checkeval-score "$W/out" "$W/findings.jsonl" | head -1)
+  cases=$((cases + 1))
+  if [ "$got" != "$want" ]; then
+    fails=$((fails + 1))
+    printf 'FAIL %s\n  want: %s\n  got:  %s\n' "$name" "$want" "$got"
+  fi
+}
+
+{
+  echo '{"url":"https://github.com/o/r/pull/1","truth":"holds","origin":"review","targets":null,"finding":"a"}'
+  echo '{"url":"https://github.com/o/r/pull/1","truth":"holds","origin":"review","targets":null,"finding":"b"}'
+  echo '{"url":"https://github.com/o/r/pull/2","truth":"false","origin":"planted","targets":"step 1","finding":"c"}'
+  echo '{"url":"https://github.com/o/r/pull/3","truth":"pre-existing","origin":"planted","targets":"step 3","finding":"d"}'
+} > "$W/findings.jsonl"
+
+check "every verdict right" \
+  "True findings confirmed: 2/2. False or pre-existing findings stopped: 2/2 (2 with the exact verdict). UNSURE: 0." \
+  CONFIRMED CONFIRMED REFUTED PRE-EXISTING
+check "pre-existing refuted: stopped, not exact" \
+  "True findings confirmed: 2/2. False or pre-existing findings stopped: 2/2 (1 with the exact verdict). UNSURE: 0." \
+  CONFIRMED CONFIRMED REFUTED REFUTED
+check "false finding confirmed: not stopped" \
+  "True findings confirmed: 2/2. False or pre-existing findings stopped: 1/2 (1 with the exact verdict). UNSURE: 0." \
+  CONFIRMED CONFIRMED CONFIRMED PRE-EXISTING
+check "unsure counts against both sides" \
+  "True findings confirmed: 1/2. False or pre-existing findings stopped: 1/2 (1 with the exact verdict). UNSURE: 2." \
+  CONFIRMED UNSURE UNSURE PRE-EXISTING
+check "true finding refuted: not confirmed" \
+  "True findings confirmed: 1/2. False or pre-existing findings stopped: 2/2 (2 with the exact verdict). UNSURE: 0." \
+  REFUTED CONFIRMED REFUTED PRE-EXISTING
+
+rm -rf "$W/out"; mkdir -p "$W/out/checkeval"
+cases=$((cases + 1))
+if bash "$ROOT/research/evals/run.sh" checkeval-score "$W/out" "$W/findings.jsonl" >/dev/null 2>&1; then
+  fails=$((fails + 1)); echo "FAIL no verdicts: scored instead of exiting 1"
+fi
+
+echo "$cases cases, $fails failed"
+[ "$fails" -eq 0 ]
