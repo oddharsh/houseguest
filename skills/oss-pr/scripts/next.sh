@@ -19,9 +19,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 # The skip file turns phases off, to measure whether a newer model still needs them: meter.sh
 # logs the list beside each run's version, and outcomes.sh splits jobs by it. Only phases whose
 # cost falls on you can go. The intent check, recon, proof, and final check each stop a PR that
-# a maintainer would have to close, so they always run. finding-check is phase 6b, which runs
-# inside the review loop (SKILL.md, "Review rounds") and so has no row in the table below.
-SKIPPABLE="style review finding-check"
+# a maintainer would have to close, so they always run.
+SKIPPABLE="style review"
 skipfile="${XDG_CONFIG_HOME:-$HOME/.config}/houseguest/skip"
 skips="" bad=""
 if [ -f "$skipfile" ]; then
@@ -220,7 +219,6 @@ done <<EOF
 $PHASES
 EOF
 
-case " $skips " in *" finding-check "*) skipped="${skipped:+$skipped, }6b finding check" ;; esac
 if [ -n "$all" ]; then [ -z "$failed" ]; exit $?; fi
 if [ -z "$next" ]; then
   echo "READY: every phase holds on $head. Show the user pr-title.txt, pr-body.md, and the exact command, and wait for a yes."

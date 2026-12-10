@@ -135,10 +135,10 @@ AT=fedcba987654 stop a6 houseguest:final-check
 # A day later, the boom job runs again after houseguest updated: the job takes the later version.
 transcript a10 s7 "$F" "Run phase 6 (review) of the houseguest oss-pr skill. Ledger: $F/.git/houseguest/boom/" 20
 sed -i.bak 's/2026-11-01T/2026-11-02T/' "$W/agent-a10.jsonl"
-printf 'review\nfinding-check\n' > "$SKIP"
+printf 'review\nstyle\n' > "$SKIP"
 AT=fedcba987654 stop a10 general-purpose
 rm "$SKIP"
-same "a run under a skip file logs what it turned off" "$(line 'select(.agent == "a10") | .skip')" '["review","finding-check"]'
+same "a run under a skip file logs what it turned off" "$(line 'select(.agent == "a10") | .skip')" '["review","style"]'
 same "a blind phase inside the clone: the branch git reports, whatever gitBranch says" "$(line "select(.agent == \"a6\") | $job")" \
   '["final","sit",null,"https://github.com/me/proj.git"]'
 
@@ -194,15 +194,15 @@ same "a job on your own repo is left out" "$(row fix-own '.repo')" ""
 
 table=$(bash "$ROOT/skills/oss-pr/scripts/outcomes.sh" 2>/dev/null)
 # One row per repo, version, and skip list: fix-x and wt-branch ran at 0123456789ab; sit at
-# fedcba987654; boom's later run at fedcba987654 with review and finding-check off; and feat/no-pr
+# fedcba987654; boom's later run at fedcba987654 with review and style off; and feat/no-pr
 # from a directory that names no commit.
 same "the rollup by repo and version" "$(printf '%s\n' "$table" | sed -n '/^REPO  *HOUSEGUEST/,/^$/p' | sed '$d')" \
-"REPO       HOUSEGUEST    SKIPPED               JOBS  MERGED  CLOSED  OPEN  NO PR
-(scratch)  0123456789ab  none                  1     0       0       0     1
-up/proj    unrecorded    unrecorded            1     0       0       0     1
-up/proj    0123456789ab  none                  2     1       1       0     0
-up/proj    fedcba987654  none                  1     1       0       0     0
-up/proj    fedcba987654  review,finding-check  1     0       0       0     1"
+"REPO       HOUSEGUEST    SKIPPED       JOBS  MERGED  CLOSED  OPEN  NO PR
+(scratch)  0123456789ab  none          1     0       0       0     1
+up/proj    unrecorded    unrecorded    1     0       0       0     1
+up/proj    0123456789ab  none          2     1       1       0     0
+up/proj    fedcba987654  none          1     1       0       0     0
+up/proj    fedcba987654  review,style  1     0       0       0     1"
 same "the table's totals" "$(printf '%s\n' "$table" | tail -n 3)" \
 "6 jobs: 2 merged (1 landed by hand), 1 closed unmerged, 0 open, 3 with no PR.
 Output tokens per merged PR: 505 (every job's output tokens over 2 merged).

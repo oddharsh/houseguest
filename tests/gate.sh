@@ -259,12 +259,12 @@ rm -f "$L/recheck-notes.md"; recheck "$(ago 0)"
 mkdir -p "$XDG_CONFIG_HOME/houseguest"; SKIP="$XDG_CONFIG_HOME/houseguest/skip"
 mv "$L/rounds.md" "$W/rounds.md"
 nx 1 'no rounds.md, no skip file' 'rounds.md has no STOP: line'
-printf '# trying without review\nreview\nfinding-check' > "$SKIP"
+printf '# trying without review\nreview\nstyle' > "$SKIP"
 nx 0 'no rounds.md, review skipped (comment line, no final newline)'
 gate 0 'gh pr create --fill'
 cases=$((cases + 1))
 out=$(bash "$SC/next.sh" "$L" 2>&1)
-case "$out" in *"skipped: 6 maintainer review, 6b finding check"*) ;; *) miss "next.sh doesn't name the skipped phases: $out" ;; esac
+case "$out" in *"skipped: 2 style fingerprint, 6 maintainer review"*) ;; *) miss "next.sh doesn't name the skipped phases: $out" ;; esac
 same_skipped() {  # same_skipped <exit> <output> <what the skip file holds>
   local out rc
   cases=$((cases + 1))
@@ -272,11 +272,13 @@ same_skipped() {  # same_skipped <exit> <output> <what the skip file holds>
   out=$(printf '%s' "$out" | tr '\n' ' ')
   [ "$rc|$out" = "$1|$2" ] || miss "next.sh --skipped gave $rc|$out, want $1|$2: $3"
 }
-same_skipped 0 'review finding-check' 'review and finding-check'
+same_skipped 0 'review style' 'review and style'
 printf 'proof\n' > "$SKIP"
 same_skipped 2 '' 'proof'
 nx 1 'proof listed, which always runs' "lists 'proof', which can't be skipped"
 gate 2 'gh pr create --fill' "lists 'proof', which can't be skipped"
+printf 'finding-check\n' > "$SKIP"
+nx 1 'finding-check listed, which runs with every review round' "lists 'finding-check', which can't be skipped"
 printf 'style review\n' > "$SKIP"
 nx 1 'two ids on one line' "lists 'style review'"
 rm -f "$SKIP"; mv "$W/rounds.md" "$L/rounds.md"
