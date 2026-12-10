@@ -181,12 +181,56 @@ Reviews and checks on Opus 5.5, grades on Sonnet 5.5. Every review, check, and g
 
 **The checker refuted findings for the first time.** Across every earlier run it refuted 0; isolated, it refuted 5. The live prompt's noise fell from 7/11 to 2/11 against the last archived run. One run per case can't separate isolation from sampling, so the next run should isolate the reviews too, and run each case 3 times.
 
+## Three repeats per arm, every call isolated (2026-12-09 and 2026-12-10)
+
+The 2026-12-09 comparison couldn't separate the trim from sampling, so both arms ran again with every call isolated, reviews included, and 3 times per case. Each day the arms ran interleaved (live r1, trim r1, live r2, and on), so time of day and quota drift hit both alike. Reviews and checks ran on Opus 5.5, grades on Sonnet 5.5, over the same 22 PRs. The "within-arm spread" below is the range of one arm's 3 repeats: what the instrument does to one prompt with nothing changed.
+
+**Day 1 pitted the live prompt of 2026-12-09 against the trim.** `run.sh` was at `398705e`.
+
+| Median (range) over 3 repeats | Live `2e9cf5c69994` | Trim `53c230ba28d0` |
+|---|---|---|
+| Recall: maintainer's reason named | 9/11 (9 to 10) | 10/11 (10 to 11) |
+| Named as the first finding | 5 (5 to 6) | 7 (7 to 8) |
+| Noise: clean PRs with a blocking finding | 4/11 (4 to 5) | 3/11 (2 to 3) |
+| Blocking findings per clean PR | 0.36 (0.36 to 0.45) | 0.27 (0.18 to 0.27) |
+| Noise PRs called mergeable | 5/11 (4 to 5) | 8/11 (7 to 8) |
+| Review cost per PR | $0.30 ($0.29 to $0.32) | $0.30 ($0.30 to $0.30) |
+| Turns per review | 13.6 (13.1 to 13.6) | 13.0 (12.8 to 13.3) |
+| Finding checks, 3 repeats | 52: 46 CONFIRMED, 2 REFUTED, 2 PRE-EXISTING, 2 UNSURE | 44: 40 CONFIRMED, 2 REFUTED, 1 PRE-EXISTING, 1 UNSURE |
+
+The trim's worst repeat beat the live prompt's best on noise, blocking findings per clean PR, and first-finding rank; recall overlapped. Isolation cut a review from $2.74 to $0.30, so the 16% cost gap from the single run was probably the ambient context; isolated, the arms cost the same.
+
+**Then main moved mid-run.** `5b9751a` merged a minute after day 1 started. It added a pass that compares each new path with its peers for a skipped check. It also added a `Holds if:` ending for findings that rest on something outside the repo, with a matching HOLDS-IF verdict in the finding check and the grader. The trim was cut from the older prompt, so adopting it as-is would have dropped both. Day 2 rebased the trim onto them. The peers paragraph goes after the trim's houseguest-only checks, and the `Holds if:` sentence after its note on the separate checker. Both are verbatim except a dropped opening "Then". `run.sh` was at `7d53cf2`, plus the spend logging in this change.
+
+| Median (range) over 3 repeats | Live `ca51aec493a6` (1,227 words) | Rebased trim `b33a781bb658` (770 words) |
+|---|---|---|
+| Recall: maintainer's reason named | 8/11 (8 to 11) | 9/11 (9 to 10) |
+| Named as the first finding | 5 (5 to 8) | 7 (7 to 9) |
+| Noise: clean PRs with a blocking finding | 5/11 (3 to 5) | 2/11 (2 to 3) |
+| Blocking findings per clean PR | 0.45 (0.27 to 0.45) | 0.27 (0.18 to 0.27) |
+| Noise PRs called mergeable | 6/11 (5 to 6) | 8/11 (7 to 9) |
+| Review cost per PR | $0.30 ($0.29 to $0.30) | $0.29 ($0.29 to $0.30) |
+| Verify cost per PR | $0.31 ($0.30 to $0.31) | $0.29 ($0.28 to $0.30) |
+| Grade cost per PR | $0.02 | $0.02 |
+| Turns per review | 13.0 (12.7 to 13.6) | 12.9 (12.4 to 13.2) |
+| Finding checks, 3 repeats | 50: 37 CONFIRMED, 7 HOLDS-IF, 5 REFUTED, 1 PRE-EXISTING | 44: 27 CONFIRMED, 12 HOLDS-IF, 5 REFUTED |
+
+Verify costs as much as the review, so one case costs about $0.62 end to end, and a 3-repeat, 2-arm run about $80.
+
+**The trim holds about half as many clean PRs, and the gain repeats.** Each arm ran 33 clean PRs a day. The live prompt raised a blocking finding in 13 of them on both days; the trim, in 8 and then 7. ripgrep#3557 shows it most: the live prompt held it in 4 of 6 runs, the trim in 0 of 6. On day 2 the medians sit 3 apart while the arms' ranges are 2 and 1, though the trim's worst repeat (3) only ties the live prompt's best. Called-mergeable doesn't overlap on either day. The trim was adopted on that evidence.
+
+**Recall doesn't move.** Hits over all 33 recall runs per arm: 28 against 31 on day 1, 27 against 28 on day 2. The trim more often names the reason first (black#5222 ranks 1st in 4 of 6 trim runs, never in the live prompt's 6). It finds ripgrep#3414 in 3 of 6 runs against the live prompt's 1, and both arms miss bat#3431 in 2 of 6.
+
+**The instrument moves a lot on one prompt.** The live prompt's recall ran 8, 11, 8 on day 2, a 3-case swing with nothing changed. Its outcome flipped between repeats on 9 of 22 cases on day 1 and 5 on day 2 (the trim: 3 and 7). Any single-run comparison in the sections above sits inside that swing. The trim draws more HOLDS-IF verdicts (12 against 7), which the grader counts as nits. I think that's the missing persona: with nothing pushing toward holds, its findings lean conditional, but these runs can't show why.
+
+Every review, check, grade, and per-case spend (`review.meta.json`, with `verify` and `judge` stages from day 1's third repeat on) is in `evals/results/2026-12-09-{live,trim}-r{1,2,3}/` and `2026-12-10-{live,trim}-r{1,2,3}/`.
+
 ## What to try next
 
 - **Calibrate "blocking."** Blind, the reviewer holds 7 of 11 clean PRs, and the check refuted none of the 10 findings behind those holds. Most are "fix before you send" (a changelog placeholder, a branch target, a repro that won't run), which a guest should hear. Separating that from "blocks the merge" is a reporting question as much as a noise one.
 - **Give the check something to refute.** A set of reviews with known-false findings (the 2026-10-26 ripgrep#3557 "unmerged PRs" claim is one) would test whether the check catches them. Done in `finding-check-evals.md` (2026-12-07): 12 findings of known truth, 3 runs each.
 - **Give it the ledger.** The real flow hands the reviewer recon's notes, including issue threads and earlier rejected attempts. A recall set that includes thread-only reasons would test that path.
-- **Run each case 3 times.** One run per PR can't separate a real change from sampling noise, and the 2026-10-31 to 2026-11-09 gap is exactly that size.
+- **Run each case 3 times.** One run per PR can't separate a real change from sampling noise, and the 2026-10-31 to 2026-11-09 gap is exactly that size. Done on 2026-12-09 and 2026-12-10: one prompt's recall swings 3 cases between repeats, so 3 is a floor.
 
 ## Caveats
 
