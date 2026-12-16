@@ -6,8 +6,10 @@
 # final check both passed on the current HEAD, and the review loop stopped: every
 # condition skills/oss-pr/scripts/next.sh checks. Stays silent everywhere else: other commands,
 # repos that aren't forks, and your own repos (room.sh says own: your gh login, or the rooms
-# file), where only a recon that said PRIVATE still blocks. A `gh issue create` from a branch with a ledger
-# gets only the title check. A `gh pr merge` of a PR whose branch has a ledger runs
+# file), where only a recon that said PRIVATE still blocks. Before a PR or issue goes to anyone else's
+# repo, from any directory, it runs arrival.sh and blocks when a bot would close or flag it, or when the
+# repo has text addressed to AI agents: the user decides before it opens, not after. Past that, a
+# `gh issue create` from a branch with a ledger gets only the title check. A `gh pr merge` of a PR whose branch has a ledger runs
 # skills/oss-pr/scripts/merge.sh, and `gh pr merge --auto` is blocked outright.
 # A user who explicitly wants to skip can prefix the command with HOUSEGUEST_SKIP=1.
 
@@ -56,7 +58,13 @@ skip_re='^[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*HOUSEGU
 [[ $cmd =~ $skip_re ]] && exit 0
 
 [ -n "$cwd" ] && { cd "$cwd" 2>/dev/null || true; }
-git rev-parse --git-dir >/dev/null 2>&1 || exit 0
+kind=""
+if [ -n "$pr" ]; then kind="pr"
+elif printf '%s' "$cmd" | grep -q -E "${B}gh[[:space:]]+issue[[:space:]]+create$E"; then kind="issue"; fi
+gitdir=$(git rev-parse --git-dir 2>/dev/null)
+[ -n "$gitdir$kind" ] || exit 0
+ledger=""; [ -n "$gitdir" ] && ledger="$gitdir/houseguest/$(git branch --show-current)"
+private() { [ -n "$ledger" ] && grep -q -E '^DECISION:[[:space:]]*PRIVATE' "$ledger/recon.md" 2>/dev/null; }
 
 # Your own repos need no skip flag. Every repo the command names (-R, --repo, or a gh api path)
 # has to be yours, or with none named, the repo gh would target from this clone. Gerrit hosts
@@ -64,14 +72,34 @@ git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 if [ -z "$gerrit" ]; then
   room="${CLAUDE_PLUGIN_ROOT:-$(dirname "$0")/..}/skills/oss-pr/scripts/room.sh"
   targets=$(printf '%s' "$cmd" | tr '\n' ' ' | grep -o -E -- "(-R|--repo)[[:space:]=]+[^[:space:];&|)]+|repos/[^/[:space:]]+/[^/[:space:]]+/pulls" \
-    | sed -E 's/^(-R|--repo)[[:space:]=]+//; s#^repos/##; s#/pulls$##' | tr -d "\"'")
+    | sed -E 's/^(-R|--repo)[[:space:]=]+//; s#^repos/##; s#/pulls$##' | tr -d "\"'" \
+    | sed -E 's#^(https?://)?github\.com/##; s#^\{owner\}/\{repo\}$#.#')
   own=1
   for t in ${targets:-.}; do
     if [ "$t" = . ]; then out=$(bash "$room" --quick); else out=$(bash "$room" --quick --repo "$t"); fi
     case "$out" in "ROOM: own"*) ;; *) own=""; break ;; esac
   done
-  [ -n "$own" ] && ! grep -q -E '^DECISION:[[:space:]]*PRIVATE' "$(git rev-parse --git-dir)/houseguest/$(git branch --show-current)/recon.md" 2>/dev/null && exit 0
+  [ -n "$own" ] && ! private && exit 0
+
+  # What happens to it on arrival. A PRIVATE recon has its own block below, which comes first.
+  target=$(printf '%s' "$out" | sed -n -E 's/^ROOM: [a-z]+ \(([^/[:space:]:]+\/[^/[:space:]:]+): .*/\1/p')
+  if [ -n "$kind" ] && [ -n "$target" ] && ! private && ! { [ -n "$ledger" ] && [ -s "$ledger/arrival-ack.md" ]; }; then
+    if ! report=$(bash "${CLAUDE_PLUGIN_ROOT:-$(dirname "$0")/..}/skills/oss-pr/scripts/arrival.sh" --repo "$target" --kind "$kind" 2>&1); then
+      noun="PR"; [ "$kind" = issue ] && noun=issue
+      cat >&2 <<EOF
+houseguest stopped this $noun before it opened on $target. Show the user what's below, quoted, and
+ask what they want to do ("What happens on arrival" in references/recon.md has the options).
+
+$report
+
+Once they've decided: with a ledger, write their answer to ${ledger:-<ledger>}/arrival-ack.md and rerun.
+Without one, rerun the same command prefixed with HOUSEGUEST_SKIP=1.
+EOF
+      exit 2
+    fi
+  fi
 fi
+[ -n "$gitdir" ] || exit 0
 
 cmd_title() {  # cmd_title <ledger title file>: the file's first line when the command reads it, else the command's --title
   # The file comes first: in `--title "$(cat .../pr-title.txt)"` the quoted text is the `$(cat ...)` itself.
