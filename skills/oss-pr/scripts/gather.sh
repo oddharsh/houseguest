@@ -160,6 +160,14 @@ s_policy() {
   echo
 }
 
+s_arrival() {
+  section "What happens on arrival (vouch lists, auto-close, AI tripwires)"
+  if [ -n "$asof" ]; then echo "- skipped: arrival.sh reads today's lists and workflows, and this is a replay"; return; fi
+  bash "$(dirname "$0")/arrival.sh" --repo "$repo"
+  [ $? -eq 3 ] && echo "arrival check: some of its lookups failed (listed in its section)" >> "$GH_FAILED"
+  return 0
+}
+
 docgrep() {  # docgrep <regex> -> path:line:text across docs (not workflows)
   if [ "$mode" = "local" ]; then
     git grep -n -i -E "$1" -- '*.md' '*.rst' '*.txt' '.github/*' ':!.github/workflows/*' 2>/dev/null
@@ -538,6 +546,7 @@ if [ -z "$search_only" ]; then
   fetch_docs > /dev/null 2>>"$work/stderr" &
   next_slot; docs_slot=$slot
   bg s_policy
+  bg s_arrival
   next_slot; gates_slot=$slot
   next_slot; wf_slot=$slot
 fi

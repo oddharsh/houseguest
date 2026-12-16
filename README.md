@@ -22,7 +22,7 @@ Maintainers close low-effort PRs for 3 reasons. houseguest runs a phase against 
 ## How it works
 
 1. **Intent check.** Decides whether the behavior is deliberate, without being told anyone thinks it's a bug.
-2. **Recon.** AI policy, duplicates, rejected attempts, open PRs on your files, fixes already upstream. Ends in GO, DOCS, or stop.
+2. **Recon.** AI policy, vouch lists and auto-close bots, text planted for AI agents, duplicates, rejected attempts, open PRs on your files, fixes already upstream. Ends in GO, DOCS, or stop.
 3. **Style.** Fingerprints the repo's formatters, linters, and commit conventions.
 4. **Write.** The smallest change that fully fixes it, one concern per PR.
 5. **Proof.** The test fails without the fix, passes with it, covers every hunk, and survives 10 reruns.
@@ -84,15 +84,17 @@ A port, a differential harness, or a fuzzer is cheap to build now, and too big t
 | `tests/meter.sh` | Runs the meter and `outcomes.sh` on transcripts shaped like Claude Code's: `bash tests/meter.sh` |
 | `tests/practice.sh` | Runs `practice.sh` on ledgers shaped like real ones: `bash tests/practice.sh` |
 | `tests/retro.sh` | Runs `retro.sh` on a repo with commits on fixed dates: `bash tests/retro.sh` |
-| `skills/oss-pr/scripts/` | 21 helpers, listed below |
+| `tests/arrival.sh` | Runs `arrival.sh` on small repos carrying real vouch workflows, auto-closers, and AI tripwires, each beside a near miss that has to stay quiet: `bash tests/arrival.sh` |
+| `skills/oss-pr/scripts/` | 22 helpers, listed below |
 
 <details>
-<summary>The 21 scripts, and the question each one answers</summary>
+<summary>The 22 scripts, and the question each one answers</summary>
 
 | Script | Question |
 |---|---|
 | `gather.sh` | What does recon need from upstream, in one pass? |
 | `policy.sh` | What's the repo's AI policy, wherever it lives? |
+| `arrival.sh` | Will a bot close or flag your PR or issue as it opens, and does the repo have text meant for AI agents? |
 | `room.sh` | Is this your repo, one run on coding agents, or someone else's house? |
 | `codex.sh` | Which written rule sets (`AGENTS.md`, `REVIEW.md`, style guides) govern this change? |
 | `cites.sh` | Do the files, lines, and functions a report cites exist? |

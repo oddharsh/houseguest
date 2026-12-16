@@ -104,6 +104,9 @@ p_recon() {
   case "$(line recon.md '- AI policy:')" in
     ""|"<"*) why="recon.md has no AI policy verdict: run policy.sh (gather.sh runs it) and record what it found"; return 1 ;;
   esac
+  case "$(line recon.md '- Arrival:')" in
+    ""|"<"*) why="recon.md doesn't say what happens to the PR on arrival: run arrival.sh (gather.sh runs it), record its ARRIVAL line, and put anything it found to the user"; return 1 ;;
+  esac
   local rep; rep=$(line recon.md '- Reproduces on:')
   case "$rep" in
     ""|"<"*|*"not yet checked"*) why="recon.md doesn't say where the bug reproduces: run channels.sh, reproduce on prod and each build it marks DIFFERS, and record the results (or \"n/a: not a bug fix\")"; return 1 ;;
