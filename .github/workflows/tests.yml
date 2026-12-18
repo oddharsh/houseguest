@@ -37,6 +37,7 @@ jobs:
         run: |
           status=0
           for test in tests/*.sh; do
+            [ "$test" = tests/controls.sh ] && continue  # its own job, below
             echo "::group::$test"
             bash "$test" 2>&1 | tee "$RUNNER_TEMP/out" || status=1
             echo "::endgroup::"
@@ -46,3 +47,17 @@ jobs:
             fi
           done
           exit "$status"
+
+  # Runs tests/gate.sh once per refusal in next.sh (41 times). With the rest of the suite it
+  # took macOS 11m17s of its 15 minutes on 2026-12-18 (Ubuntu: 6m). next.sh is plain bash,
+  # and gate.sh itself still runs on both systems above.
+  controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # The same tools as the tests job, so each mutant runs the same gate.sh cases.
+      - run: uv tool install ruff@0.17.6
+      - run: npm install --global oxlint@1.96.0
+      - run: bash tests/controls.sh --jobs 4
