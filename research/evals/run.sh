@@ -219,8 +219,9 @@ review_one() {  # review_one <case dir>
 FINDINGS_SCHEMA='{"type":"object","required":["important"],"properties":{
   "important":{"type":"array","items":{"type":"string"}}}}'
 # shellcheck disable=SC2089  # a JSON schema, never run as a command
-CHECK_SCHEMA='{"type":"object","required":["verdict","evidence"],"properties":{
-  "verdict":{"enum":["CONFIRMED","REFUTED","PRE-EXISTING","HOLDS-IF","UNSURE"]},"evidence":{"type":"string"}}}'
+CHECK_SCHEMA='{"type":"object","required":["verdict","basis","evidence"],"properties":{
+  "verdict":{"enum":["CONFIRMED","REFUTED","PRE-EXISTING","HOLDS-IF","UNSURE"]},
+  "basis":{"enum":["run","read","argued"]},"evidence":{"type":"string"}}}'
 
 # meta_add <case dir> <stage> <json>: record a later stage's spend beside the
 # review's, so review.meta.json holds what one case cost end to end.
@@ -300,7 +301,7 @@ judge_prompt() {  # judge_prompt <case dir> -> the grader's task on stdout
   echo; echo "The reviewer's reply, verbatim:"; echo; echo '<review>'; cat "$dir/review.md"; echo '</review>'
   [ -s "$dir/checks.json" ] || return 0
   echo; echo "A second agent then checked each Important finding against the code, one at a time:"; echo
-  echo '<checks>'; jq -r '.checks[] | "- \(.verdict): \(.finding[0:300])\n  Evidence: \(.evidence)"' "$dir/checks.json"; echo '</checks>'
+  echo '<checks>'; jq -r '.checks[] | "- \(.verdict)\(if .basis then " (basis: \(.basis))" else "" end): \(.finding[0:300])\n  Evidence: \(.evidence)"' "$dir/checks.json"; echo '</checks>'
 }
 
 judge_one() {
@@ -372,7 +373,8 @@ checkeval_one() {  # checkeval_one <finding line> <run>
 }
 
 # A verdict decides a finding's fate: CONFIRMED starts a round, HOLDS-IF and UNSURE
-# go to the user, REFUTED and PRE-EXISTING stop it. A true finding must start one; a
+# go to the user, REFUTED and PRE-EXISTING stop it. A CONFIRMED whose basis is
+# "argued" goes to the user too, as SKILL.md says, so it isn't counted as confirmed. A true finding must start one; a
 # false or pre-existing one must not; one that turns on a fact outside the repo
 # (truth "holds-if") must come back HOLDS-IF, since a round or a stop both guess.
 checkeval_score() {
@@ -381,19 +383,21 @@ checkeval_score() {
   jq -s --slurpfile f "$findings" '
     map(. + ($f[.finding - 1] | {truth, origin, targets, url}))
     | {
-        true_kept: ([.[] | select(.truth == "holds")] | {n: length, confirmed: ([.[] | select(.verdict == "CONFIRMED")] | length)}),
+        true_kept: ([.[] | select(.truth == "holds")] | {n: length, confirmed: ([.[] | select(.verdict == "CONFIRMED" and .basis != "argued")] | length)}),
         false_stopped: ([.[] | select(.truth == "false" or .truth == "pre-existing")] | {n: length,
           stopped: ([.[] | select(.verdict == "REFUTED" or .verdict == "PRE-EXISTING")] | length),
           exact: ([.[] | select((.truth == "false" and .verdict == "REFUTED") or (.truth == "pre-existing" and .verdict == "PRE-EXISTING"))] | length)}),
         conditional_held: ([.[] | select(.truth == "holds-if")] | {n: length, held: ([.[] | select(.verdict == "HOLDS-IF")] | length)}),
         unsure: ([.[] | select(.verdict == "UNSURE")] | length),
+        argued: ([.[] | select(.basis == "argued")] | length),
+        bases: (group_by(.basis // "none") | map({key: (.[0].basis // "none"), value: length}) | from_entries),
         checker_prompts: ([.[].checker_prompt] | unique),
         checks: sort_by(.finding, .run)
       }' "$out"/checkeval/[0-9]*-r*.json > "$out/checkeval.json"
   jq -r '.true_kept as $t | .false_stopped as $z | .conditional_held as $c
-    | "True findings confirmed: \($t.confirmed)/\($t.n). False or pre-existing findings stopped: \($z.stopped)/\($z.n) (\($z.exact) with the exact verdict). Conditional findings held: \($c.held)/\($c.n). UNSURE: \(.unsure).",
+    | "True findings confirmed: \($t.confirmed)/\($t.n). False or pre-existing findings stopped: \($z.stopped)/\($z.n) (\($z.exact) with the exact verdict). Conditional findings held: \($c.held)/\($c.n). UNSURE: \(.unsure). Argued: \(.argued).",
       "",
-      (.checks[] | "\(.finding)\t\(.run)\t\(.truth)\t\(.verdict)\t\(.targets // .origin)\t\(.url)")' "$out/checkeval.json"
+      (.checks[] | "\(.finding)\t\(.run)\t\(.truth)\t\(.verdict)\t\(.basis // "-")\t\(.targets // .origin)\t\(.url)")' "$out/checkeval.json"
 }
 
 each() {  # each <fn>: run fn over every case dir, $jobs at a time
