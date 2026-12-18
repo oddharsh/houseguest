@@ -52,4 +52,17 @@ The same rule holds when the user asks whether to bump a dependency in their own
 
 ## Sending something back
 
-A real upstream bug found while trimming is an upstream contribution: run the normal phases on it from phase 0. A fork built to find such bugs on purpose is a harvest (`harvest.md`). The fork's own rules stay in the fork. They describe one user's edge, and upstream's job is the median.
+A real upstream bug found while trimming is an upstream contribution: run the normal phases on it from phase 0. A fork built to find such bugs on purpose is a harvest (`harvest.md`).
+
+Most of the fork's rules stay in the fork. They describe one user's edge, and upstream's job is the median. One kind can go back: a rule that pins behavior upstream already has and never tests. The proposed rules above surface these (a default timezone, an encoding, which error type comes back). They describe upstream's own contract, which the user happened to depend on, so sending one back as a test changes no behavior and warns the next user who depends on it before a release breaks them.
+
+- **Check it's upstream's behavior.** The rule's example passes on upstream's base with none of the fork's patches. A rule that holds only because of a patch stays home.
+- **One rule, one job, from phase 0.** The intent check sorts it. INTENDED: recon decides DOCS, since the test is how the behavior gets written down. NO RECORD: GO, and the PR asks whether upstream means to keep it. UNINTENDED: it stays home as a tracked line in `FORK.md`, since upstream may fix it. CONFLICTING: ASK.
+- **Write the test upstream's way,** in their suite and style, asserting the example and the counterexample. It passes on base, so the proof plants the counterexample for its red (`proof.md`, "Pinning tests").
+- **Pace it like a harvest.** Offer it once the fork works, post one at a time, and say where it came from in one true sentence ("My code relies on this default; this pins it.").
+
+Recon's note records where the job came from:
+
+```markdown
+- Source: fork <FORK.md path>, rule <the rule's first line>
+```
