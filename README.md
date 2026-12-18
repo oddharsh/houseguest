@@ -22,7 +22,7 @@ Maintainers close low-effort PRs for 3 reasons. houseguest runs a phase against 
 ## How it works
 
 1. **Intent check.** Decides whether the behavior is deliberate, without being told anyone thinks it's a bug.
-2. **Recon.** AI policy, vouch lists and auto-close bots, text planted for AI agents, duplicates, rejected attempts, open PRs on your files, fixes already upstream. Ends in GO, DOCS, or stop.
+2. **Recon.** AI policy, vouch lists and auto-close bots, text planted for AI agents, duplicates, rejected attempts, open PRs on your files, fixes already upstream, and regressions that show only on a beta or canary build, bisected to the commit that caused them. Ends in GO, DOCS, or stop.
 3. **Style.** Fingerprints the repo's formatters, linters, and commit conventions.
 4. **Write.** The smallest change that fully fixes it, one concern per PR.
 5. **Proof.** The test fails without the fix, passes with it, covers every hunk, and survives 10 reruns.
