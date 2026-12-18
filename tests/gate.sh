@@ -42,7 +42,8 @@ chmod +x "$W/bin/gh"
 export PATH="$W/bin:$PATH"
 
 cases=0 failed=0
-miss() { failed=$((failed + 1)); printf 'FAIL %s\n' "$1"; }
+# GATE_FAILFAST=1 stops at the first miss: tests/controls.sh only needs to know that one case noticed.
+miss() { failed=$((failed + 1)); printf 'FAIL %s\n' "$1"; [ -z "${GATE_FAILFAST:-}" ] || exit 1; }
 gate() {  # gate <exit> <command> [<words the block message must contain>]
   local rc
   cases=$((cases + 1))
@@ -318,6 +319,55 @@ nx 0 'findings in recheck-notes.md beside a sealed CLEAR recheck.md, no reseal'
 echo "- no open changes on the review server touch a.txt" >> "$L/recheck.md"
 nx 1 'findings appended to recheck.md itself' 'write your own findings in recheck-notes.md'
 rm -f "$L/recheck-notes.md"; recheck "$(ago 0)"
+
+# --- Controls: each refusal in next.sh, one at a time, from a ledger where every phase holds ---
+# tests/controls.sh switches each `return 1` in next.sh off and runs this file; every one has to
+# make some case fail. These are the cases for refusals that nothing above broke alone.
+nx 0 'the ledger the controls start from'
+cp -R "$L" "$W/ledger"
+ctl() {  # ctl <words next.sh must print> <shell that breaks one thing>: check, then restore
+  eval "$2"
+  nx 1 "control: $2" "$1"
+  rm -rf "$L"; cp -R "$W/ledger" "$L"
+}
+reconw() {  # reconw <DECISION> [<Reproduces on>] [<AI policy>]: a recon.md with every other line filled
+  printf 'DECISION: %s\n- AI policy: %s\n- Arrival: ARRIVAL: pr=CLEAR issue=CLEAR ai-notes=NONE\n- Reproduces on: %s\n' \
+    "$1" "${3-none found}" "${2:-n/a: not a bug fix}" > "$L/recon.md"
+}
+other=$(git rev-parse main)  # a commit whose tree isn't HEAD's
+ctl 'intent.md missing' 'rm "$L/intent.md"'
+ctl 'no filled-in VERDICT' 'echo "VERDICT: <INTENDED|UNINTENDED>" > "$L/intent.md"'
+ctl 'recon decided DOCS' 'reconw DOCS'
+ctl 'pr-defaults.md is missing' 'reconw JOIN'
+ctl 'has no DECISION: line' 'reconw ""'
+ctl 'has no AI policy verdict' 'reconw GO "" ""'
+ctl "doesn't say where the bug reproduces" 'reconw GO "prod: not yet checked"'
+ctl 'blocked by the setup' 'reconw GO "prod: BLOCKED: no docker"'
+ctl 'still has unfilled results' 'reconw GO "prod: <yes/no>"'
+ctl 'found this behavior intended' 'printf "VERDICT: INTENDED\nBasis: the docs say so\n" > "$L/intent.md"'
+ctl 'conflicting sources' 'echo "VERDICT: CONFLICTING" > "$L/intent.md"'
+ctl 'style.md missing' 'rm "$L/style.md"'
+ctl 'house.md missing' 'rm "$L/house.md"'
+ctl 'house.md was edited after housecheck.sh sealed it' 'echo edited >> "$L/house.md"'
+ctl "house rules check is 'FAIL'" 'printf "STATUS: FAIL\nSHA: %s\n" "$head" > "$L/house.md"; seal "$L/house.md"'
+ctl "house.md is for $other" 'printf "STATUS: PASS\nSHA: %s\n" "$other" > "$L/house.md"; seal "$L/house.md"'
+ctl 'proof.md missing' 'rm "$L/proof.md"'
+ctl 'proof.md was edited after prove.sh sealed it' 'printf "STATUS: PASS\nSHA: %s\n" "$head" > "$L/proof.md"; seal "$L/proof.md"; echo edited >> "$L/proof.md"'
+ctl 'has failed on 3 different trees' 'echo "STATUS: FAIL" > "$L/proof.md"; printf "t1\tFAIL\nt2\tFAIL\nt3\tFAIL\n" > "$L/proof-attempts.log"'
+ctl "proof status is 'FAIL'" 'echo "STATUS: FAIL" > "$L/proof.md"'
+ctl "whose tree isn't HEAD's" 'printf "STATUS: N/A (docs)\nSHA: %s\n" "$other" > "$L/proof.md"'
+ctl 'pr-title.txt or pr-body.md missing' 'rm "$L/pr-title.txt"'
+ctl 'the review loop stopped at' 'echo "STOP: stand-still (R1.2 open)" > "$L/rounds.md"'
+ctl 'final.md missing' 'rm "$L/final.md"'
+ctl 'final.md was edited after the final check sealed it' 'echo edited >> "$L/final.md"'
+ctl 'The final check runs each repro through receipt.sh run' 'echo junk >> "$L/runs.log"'
+ctl 'shows nothing run on HEAD' 'rm "$L/runs.log"; git checkout -q main; bash "$SC/receipt.sh" run "$L/runs.log" -- true >/dev/null; git checkout -q ready'
+ctl 'shows nothing run on the base' 'printf "STATUS: PASS\nSHA: %s\n" "$head" > "$L/proof.md"; seal "$L/proof.md"'
+ctl "final check is 'FAIL'" 'final FAIL "$body"; seal "$L/final.md"'
+ctl 'no BODY: line' 'final PASS; seal "$L/final.md"'
+ctl 'recheck.md missing' 'rm "$L/recheck.md"'
+ctl 'found changes upstream since recon' 'printf "# Recheck\nChecked: %s\n\nSTATUS: CHANGED\n" "$(ago 0)" > "$L/recheck.md"; seal "$L/recheck.md"'
+nx 0 'the same ledger after every control'
 
 # The skip file turns off phases whose cost falls on you, and refuses the rest. Which phases
 # those are comes from the skip/keep column of next.sh's PHASES table, so the list can't name a
