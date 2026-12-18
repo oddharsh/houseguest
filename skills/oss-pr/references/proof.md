@@ -98,6 +98,10 @@ When the job itself is to make something faster or smaller (the issue is about s
 
 In someone else's repo, each kept step still has to fit the PR's one concern. A climb that ends in a redesign of a maintainer's module belongs in an issue with the curve attached, as a proposal. The PR body gives the base and HEAD headline and the step count above the fold, with `climb.md`'s table in a collapsed block below it (`pr-copy.md`).
 
+## Pinning tests
+
+A test that pins behavior upstream already has (`forks.md`, "Sending something back") passes on the base, so there's no fix to revert. Make the red by hand: on a local branch off HEAD, commit a change to the code that produces the rule's counterexample, and nothing else. Then run `prove.sh --red-ref <that commit> --expect '<the assertion's message>' -- <test command>`. Red shows the test catches the break the rule forbids, and coverage reverts each hunk of the plant on its own. Never push the planted commit.
+
 ## Non-code changes
 
 Docs, typos, CI config, and build metadata have nothing to red-green. Write `proof.md` by hand:
