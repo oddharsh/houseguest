@@ -84,7 +84,7 @@ A port, a differential harness, or a fuzzer is cheap to build now, and too big t
 | `tests/meter.sh` | Runs the meter and `outcomes.sh` on transcripts shaped like Claude Code's: `bash tests/meter.sh` |
 | `tests/practice.sh` | Runs `practice.sh` on ledgers shaped like real ones: `bash tests/practice.sh` |
 | `tests/retro.sh` | Runs `retro.sh` on a repo with commits on fixed dates: `bash tests/retro.sh` |
-| `tests/arrival.sh` | Runs `arrival.sh` on small repos carrying real vouch workflows, auto-closers, and AI tripwires, each beside a near miss that has to stay quiet: `bash tests/arrival.sh` |
+| `tests/arrival.sh` | Runs `arrival.sh` on small repos carrying real vouch workflows, auto-closers, AI tripwires, and Claude Code config, each beside a near miss that has to stay quiet: `bash tests/arrival.sh` |
 | `skills/oss-pr/scripts/` | 22 helpers, listed below |
 
 <details>
@@ -94,7 +94,7 @@ A port, a differential harness, or a fuzzer is cheap to build now, and too big t
 |---|---|
 | `gather.sh` | What does recon need from upstream, in one pass? |
 | `policy.sh` | What's the repo's AI policy, wherever it lives? |
-| `arrival.sh` | Will a bot close or flag your PR or issue as it opens, and does the repo have text meant for AI agents? |
+| `arrival.sh` | Will a bot close or flag your PR or issue as it opens, does the repo have text meant for AI agents, and does it ship Claude Code config that runs commands? |
 | `room.sh` | Is this your repo, one run on coding agents, or someone else's house? |
 | `codex.sh` | Which written rule sets (`AGENTS.md`, `REVIEW.md`, style guides) govern this change? |
 | `cites.sh` | Do the files, lines, and functions a report cites exist? |
@@ -124,6 +124,30 @@ A port, a differential harness, or a fuzzer is cheap to build now, and too big t
 - **Reviewer noise.** On 11 PRs merged clean, it raised a blocking finding on 5, down from 8 before the 2026-10-31 prompt change, and 4 of those 5 hold up on GitHub. The finding checks confirmed all 5 and refuted none, so the drop came from the prompt. `research/evals/run.sh` rescores every prompt change.
 - **Design sources.** Astro's factory, StrongDM's holdout scenarios, loki-mode's receipts, and others. [research/software-factories.md](research/software-factories.md)
 - **Writing sources.** Brooker, Goedecke, Evans, *Docs for Developers*, and others, with what transfers from blog advice to PR text and what doesn't. [research/developer-writing.md](research/developer-writing.md)
+
+## Auto mode, the sandbox, and a repo's own config
+
+Auto mode approves most commands without asking you, so the settings below put a few decisions back in your hands. They belong in your own `~/.claude/settings.json`, since a repo file would make a cloud session wait on a prompt nobody sees.
+
+**The skip flag.** `HOUSEGUEST_SKIP=1` takes a command past the gate. Under auto mode, only a sentence in the skill stops the agent from adding it on its own. Have Claude Code ask you every time:
+
+```json
+{ "permissions": { "ask": ["Bash(HOUSEGUEST_SKIP=1 *)", "Bash(* HOUSEGUEST_SKIP=1 *)"] } }
+```
+
+Bash rules match the whole command, env prefix included, and an ask rule beats an allow rule that matches the same command (checked on Claude Code 2.1.352, 2026-12-18). The second rule catches the flag after another assignment, which the gate also accepts.
+
+**Posting upstream.** Tell auto mode's classifier that anything public on someone else's repo is your call:
+
+```json
+{ "autoMode": { "soft_deny": ["$defaults", "Opening a PR, issue, or comment on a repo I don't own needs an explicit request"] } }
+```
+
+Keep `"$defaults"`, or your list replaces the built-in rules. `claude auto-mode critique` flags rules it reads as ambiguous.
+
+**The sandbox.** The proof phase runs the upstream repo's test suite 10 times, and a deny rule sees only `npm test`, not what its dependencies do. Turn on `/sandbox` for houseguest jobs, and allow `github.com`, `api.github.com`, your Gerrit host, and the package registries the repo's tests install from. The sandbox blocks SSH keys, so push over HTTPS.
+
+**The repo's own config.** A repo can ship `.claude/settings.json` with hooks, plugins, env, or allow rules, or turn the sandbox off, plus an `.mcp.json` with servers. That loads when you start Claude Code inside the clone, or a cloud session on your fork. `arrival.sh` reports it as `agent-config=RUNS`, and recon quotes it to you before either happens.
 
 ## Disclosure
 
