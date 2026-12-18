@@ -63,7 +63,7 @@ The lesson for houseguest: when agents can rewrite a kernel in a week, the recor
 | Tag claims `run`, `argued` or `read` | Done in #91 for the finding check: each verdict carries `Basis: run`, `read` or `argued`, and an `argued` CONFIRMED goes to the user instead of costing a round. The maintainer review isn't tagged yet. Not yet rescored: `research/evals/run.sh checkeval` needs GitHub access to other repos | Small: prompt change, rescored with `research/evals/run.sh`
 | Show a guard is load-bearing by removing it | Done in #91: `tests/controls.sh` switches off each of the 41 refusals in `next.sh` in turn and runs `tests/gate.sh`. At first only 8 of the 41 made a test fail. 32 control cases later, 40 do, and the last is argued harmless, with the run that shows it | Medium |
 | Score tests by planted faults | Done in #91: `prove.sh` swaps one operator at a time on each line the fix adds (`<` for `<=`, `&&` for `||`, `+` for `-`), runs the test, and writes `MUTANTS: caught/planted` with each survivor. It reports and never fails, since some swaps change nothing | Small |
-| `Seen / Cause / Write` error table | A `references/errors.md` for gate refusals and `next.sh` lines, so an agent greps the message instead of guessing | Small |
+| `Seen / Cause / Write` error table | Done in #91: `references/errors.md` has a `Seen \| Cause \| Do` row for each of the 49 refusals `next.sh` and the gate print, and `tests/errors.sh` fails when a new one has no row | Small |
 | A dated record of attacks, kept as data | `research/evals/findings.jsonl` is close. A per-month count of what each phase caught, and what slipped, would show where the plumbing (like Rattle's cache) is weakest | Medium |
 
 ## What doesn't transfer

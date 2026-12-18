@@ -80,6 +80,7 @@ A port, a differential harness, or a fuzzer is cheap to build now, and too big t
 | `hooks/meter.sh` | Logs each phase's tokens and time to `~/.local/state/houseguest/phases.jsonl` when its subagent stops |
 | `tests/gate.sh` | Runs the gate, `next.sh`, and `housecheck.sh` on inputs that once passed when they shouldn't: `bash tests/gate.sh` |
 | `tests/controls.sh` | Switches off each refusal in `next.sh` in turn and checks `tests/gate.sh` then fails, so no guard can be dropped while the tests stay green: `bash tests/controls.sh` |
+| `tests/errors.sh` | Checks every refusal `next.sh` and the gate can print has a row in `references/errors.md`, so a new one can't ship without its cause and fix: `bash tests/errors.sh` |
 | `tests/house.sh` | Runs `house.sh --machine` on repos with root, nested, and legacy eslint and tsc configs, checking it adds a tool only when its command would load a config: `bash tests/house.sh` |
 | `tests/lookups.sh` | Runs `policy.sh`, `channels.sh`, and `house.sh` against stub `gh`, `curl`, and `npm` that fail on cue, checking a failed lookup reads unknown: `bash tests/lookups.sh` |
 | `tests/meter.sh` | Runs the meter and `outcomes.sh` on transcripts shaped like Claude Code's: `bash tests/meter.sh` |
