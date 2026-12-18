@@ -60,7 +60,7 @@ The lesson for houseguest: when agents can rewrite a kernel in a week, the recor
 | Rattle's idea | Where it would go in houseguest | Cost |
 |---|---|---|
 | A weakened verdict is labeled, never silent (`accepted:with-axioms`) | Done in #91: `HOUSEGUEST_SKIP=1` used to exit 0 in `hooks/gate.sh` with no trace. Now it writes what it skipped to `skipped.md`, and `pr-copy.md`'s limits sentence has to name it | Small: one ledger line and one `pr-copy` rule |
-| Tag claims `run`, `argued` or `read` | The maintainer review and finding check could tag each finding by how it was established, and the PR body could keep "should" for `argued` only | Small: prompt change, rescored with `research/evals/run.sh` |
+| Tag claims `run`, `argued` or `read` | Done in #91 for the finding check: each verdict carries `Basis: run`, `read` or `argued`, and an `argued` CONFIRMED goes to the user instead of costing a round. The maintainer review isn't tagged yet. Not yet rescored: `research/evals/run.sh checkeval` needs GitHub access to other repos | Small: prompt change, rescored with `research/evals/run.sh`
 | Show a guard is load-bearing by removing it | Each gate check in `next.sh` gets a control case: the bad ledger it must refuse, run in `tests/` | Medium |
 | Score tests by planted faults | `prove.sh` already plants one fault per hunk; report the caught/planted ratio in the proof block | Small |
 | `Seen / Cause / Write` error table | A `references/errors.md` for gate refusals and `next.sh` lines, so an agent greps the message instead of guessing | Small |
