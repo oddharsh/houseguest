@@ -33,7 +33,7 @@ The fork's durable record is its rules. The trimmed code can be regenerated from
 - **Catch contradictions while the user is still deciding.** When one rule's counterexample is another rule's example, stop and show both, quoted, before writing code against either.
 - **Prove each change as it's written.** Every change runs the rules' tests red-green (`prove.sh`, as in `proof.md`) before it lands. A personal fork needs no CI when nothing lands unproven.
 - **Code no rule reaches is legacy the day it lands.** Coverage of the trimmed code shows it: a line no test runs either gets a rule or gets deleted.
-- **Rehearse on the user's real calls.** In a scratch clone of the user's project, run their own call sites with their real inputs against the fork. The rehearsal takes the place of a staging deploy, and works like the final check's run of a report on base and HEAD.
+- **Rehearse on the user's real calls.** In a scratch clone of the user's project, run their own call sites with their real inputs against the fork. The rehearsal takes the place of a staging deploy, and works like the final check's run of a report on base and HEAD. Run the same calls against the pinned upstream too, and diff the two outputs. A difference a rule explains is the fork doing its job; any other is a break, so fix it or write the rule before the fork replaces upstream.
 - **Grow the rules from use.** Each new break the user hits becomes a rule with its example before it becomes a fix.
 
 ## Variation with selection
