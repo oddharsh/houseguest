@@ -48,7 +48,7 @@ private_only="" merge="" pr=""
 if [ -n "$gerrit" ]; then :
 elif [ -z "$pr" ] && printf '%s' "$cmd" | grep -q -E "${B}gh[[:space:]]+pr[[:space:]]+merge$E"; then
   merge=1
-elif printf '%s' "$cmd" | grep -q -E "$B(gh[[:space:]]+issue[[:space:]]+create|git[[:space:]]+push)$E"; then
+elif printf '%s' "$cmd" | grep -q -E "$B(gh[[:space:]]+issue[[:space:]]+create|git[[:space:]]+(-C[[:space:]]+[^[:space:]]+[[:space:]]+)?push)$E"; then
   private_only=1
 elif [ -z "$pr" ]; then
   exit 0
@@ -58,6 +58,20 @@ skip_re='^[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*HOUSEGU
 [[ $cmd =~ $skip_re ]] && exit 0
 
 [ -n "$cwd" ] && { cd "$cwd" 2>/dev/null || true; }
+# The command can run somewhere else than the session's directory: `cd <clone> && git push` from a
+# session started outside the clone found no ledger and passed, until 2026-12-18. Follow each plain
+# `cd` or `pushd` up to the first command this gate acts on, then a `git -C <dir>` on that command.
+# A directory only a run could work out (`cd "$X"`) can't be followed, and leaves the gate where it was.
+acts_re="$B(gh[[:space:]]+(pr|issue|api)[[:space:]]|git[[:space:]]+(-C[[:space:]]+[^[:space:]]+[[:space:]]+)?push|$GERRIT_RE)"
+unquote() { local d=${1//\"/}; d=${d//\'/}; printf '%s' "${d/#\~/$HOME}"; }
+while IFS= read -r line; do
+  if [[ $line =~ ^[[:space:]\(]*(cd|pushd)[[:space:]]+([^[:space:]\)]+)[[:space:]\)]*$ ]]; then
+    cd "$(unquote "${BASH_REMATCH[2]}")" 2>/dev/null || true
+  elif printf '%s' "$line" | grep -q -E "$acts_re"; then
+    [[ $line =~ git[[:space:]]+-C[[:space:]]+([^[:space:]]+) ]] && { cd "$(unquote "${BASH_REMATCH[1]}")" 2>/dev/null || true; }
+    break
+  fi
+done <<< "$commands"
 kind=""
 if [ -n "$pr" ]; then kind="pr"
 elif printf '%s' "$cmd" | grep -q -E "${B}gh[[:space:]]+issue[[:space:]]+create$E"; then kind="issue"; fi

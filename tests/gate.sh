@@ -92,6 +92,7 @@ gate 2 'gh pr create|cat' "$PR"
 gate 0 'ls -la'
 gate 0 'gh pr view 123 && gh pr list'
 gate 0 'gh pr created'
+pushd "$W" >/dev/null || exit 1; gate 2 'cd fork && gh pr create --fill' "$PR"; popd >/dev/null || exit 1  # from outside the clone
 
 # --- gh api opens a PR only when it POSTs to .../pulls -----------------------------------
 gate 2 'gh api repos/o/r/pulls -f title=x -f head=me:feat -f base=main' "$PR"
@@ -146,6 +147,15 @@ gate 2 'git push origin feat' "$PRIVATE"
 gate 2 '(git push origin feat)' "$PRIVATE"
 gate 2 'echo "$(gh issue create --title x)"' "$PRIVATE"
 gate 2 'git push origin feat && gh pr create --fill' "$PRIVATE"
+# The session started outside the clone, and the command moves into it. These passed until 2026-12-18.
+pushd "$W" >/dev/null || exit 1
+gate 2 "cd $W/fork && git push origin feat" "$PRIVATE"
+gate 2 "cd '$W/fork'; git push origin feat" "$PRIVATE"
+gate 2 '(cd fork && git push origin feat)' "$PRIVATE"
+gate 2 'cd fork && git add a.txt && git push origin feat' "$PRIVATE"
+gate 2 "git -C $W/fork push origin feat" "$PRIVATE"
+gate 0 "cd $W/fork && cd $W && git push origin feat"  # it left the clone again before the push
+popd >/dev/null || exit 1
 git remote rename upstream elsewhere
 gate 2 'git push origin feat && gh pr create --fill' "$PRIVATE"
 gate 0 'gh pr create --fill'
