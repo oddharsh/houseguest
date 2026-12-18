@@ -82,6 +82,7 @@ A port, a differential harness, or a fuzzer is cheap to build now, and too big t
 | `tests/house.sh` | Runs `house.sh --machine` on repos with root, nested, and legacy eslint and tsc configs, checking it adds a tool only when its command would load a config: `bash tests/house.sh` |
 | `tests/lookups.sh` | Runs `policy.sh`, `channels.sh`, and `house.sh` against stub `gh`, `curl`, and `npm` that fail on cue, checking a failed lookup reads unknown: `bash tests/lookups.sh` |
 | `tests/meter.sh` | Runs the meter and `outcomes.sh` on transcripts shaped like Claude Code's: `bash tests/meter.sh` |
+| `tests/pinning.sh` | Runs the flow for sending a fork rule upstream as a test: `prove.sh` passes on a planted commit that breaks the rule, fails on a plant that misses it or carries a second change, and `next.sh` routes each intent verdict: `bash tests/pinning.sh` |
 | `tests/practice.sh` | Runs `practice.sh` on ledgers shaped like real ones: `bash tests/practice.sh` |
 | `tests/regression.sh` | Runs recon's flow for a bug seen only on canary against a stub `gh` backed by a local repo: `channels.sh` lists the bad commit, `git bisect run` names it, and `next.sh` reads the recon line: `bash tests/regression.sh` |
 | `tests/retro.sh` | Runs `retro.sh` on a repo with commits on fixed dates: `bash tests/retro.sh` |
