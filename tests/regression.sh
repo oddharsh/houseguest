@@ -137,9 +137,12 @@ git checkout -q "$c3"
 "$W/repro.sh"; same "repro: the commit that doesn't build asks to be skipped" "$?" "125"
 git checkout -q main
 git bisect start canary v1.0 >/dev/null
-first=$(git bisect run "$W/repro.sh" 2>&1 | sed -n 's/^\([0-9a-f]\{40\}\) is the first bad commit$/\1/p')
+# refs/bisect/bad ends on the first bad commit; the line git prints about it changes between versions.
+log=$(git bisect run "$W/repro.sh" 2>&1)
+first=$(git rev-parse -q --verify refs/bisect/bad)
 git bisect reset >/dev/null 2>&1
 same "bisect: names the commit that trimmed the input" "$first" "$c2"
+[ "$first" = "$c2" ] || printf 'git bisect run said:\n%s\n' "$log"
 
 # --- 4. next.sh reads the recon line -------------------------------------------------------
 L="$R/.git/houseguest/main"; mkdir -p "$L"
