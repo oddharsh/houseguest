@@ -108,7 +108,7 @@ A port, a differential harness, or a fuzzer is cheap to build now, and too big t
 | `recheck.sh` | What changed upstream since recon? |
 | `followup.sh` | Which of your open PRs and issues are waiting on you, a review bot, or a competing fix? |
 | `outcomes.sh` | What did each job spend, and did its PR merge? |
-| `practice.sh` | Across your jobs, what did you catch, steer, and throw away, and where are you drifting? |
+| `practice.sh` | Across your jobs, what did you catch, steer, and throw away, and where are you drifting? With `--by-month`: what each phase caught, and what slipped past them, per month |
 | `retro.sh` | Which bugs did this repo fix lately, so you can ask what design would have prevented them? |
 | `merge.sh` | Is every review comment answered, and can a maintainer revert your merge in one step? |
 | `house.sh` | What enforces style in this repo, and how? |

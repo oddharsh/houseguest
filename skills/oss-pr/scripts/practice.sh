@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # What do your oss-pr ledgers say about your own judgment, across jobs?
 #
-#   practice.sh [--root DIR]... [--last N]
+#   practice.sh [--root DIR]... [--last N] [--by-month]
 #
 # Finds every ledger (.git/houseguest/<branch>) under each --root, under each directory in
 # $HOUSEGUEST_ROOTS (colon-separated), and named in the phase log hooks/meter.sh keeps. Prints one
@@ -16,15 +16,31 @@
 # Then totals over the last N finished jobs (default 10). A job is finished once final.md exists,
 # rounds.md has a STOP line, or recon decided ASK or STOP. Each pattern that needs your attention
 # gets a DRIFT line. Read-only, no network; needs git, and jq only to read the phase log.
+#
+# --by-month prints a record of the plumbing instead, one row per month a job started, oldest
+# first, then a TOTAL row. Each column is a fault a phase caught, or one that got past them all:
+#
+#   JOBS      ledgers started that month
+#   STOPPED   recon decided ASK or STOP (phase 1 caught a job not worth doing)
+#   CODE      Important findings fixed in a commit (review caught a fault in phase 3's change)
+#   TEXT      Important findings rewritten in the body (review caught a fault in phase 5's text)
+#   REFUTED   Important findings the finding check refuted (6b caught a fault in the review)
+#   SURVIVED  planted faults proof.md's MUTANTS line says the test missed (got past phase 4)
+#   SKIPPED   checks skipped.md says a person turned off with HOUSEGUEST_SKIP=1
+#   CAUGHT    caught lines in judgment.md (got past every phase; the user found it)
+#
+# A column that grows month over month names the phase to fix first, the way Rattle's soundness
+# record named its cache (research/rattle.md). Maintainers' own catches need GitHub: outcomes.sh.
 # Exits 0, 1 when it printed a DRIFT line, and 2 when it found no ledger.
 
 set -uo pipefail
-last=10 roots=""
+last=10 roots="" bymonth=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --root) roots="$roots:$2"; shift 2 ;;
     --last) last="$2"; shift 2 ;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    --by-month) bymonth=1; shift ;;
+    -h|--help) sed -n '2,36p' "$0"; exit 0 ;;
     *) echo "practice.sh: unknown argument $1" >&2; exit 2 ;;
   esac
 done
@@ -88,17 +104,41 @@ while IFS= read -r l; do
   caught=$(count "$l/judgment.md" '^- caught:')
   nohelp=$(count "$l/judgment.md" '^- no-help:')
   thrown=$(count "$l/judgment.md" '^- thrown:')
+  code=$(count "$l/rounds.md" '\[Important\].*Status: fixed in')
+  text=$(count "$l/rounds.md" '\[Important\].*Status: rewritten')
+  survived=$(sed -n -E 's#^MUTANTS: ([0-9]+)/([0-9]+) .*#\1 \2#p' "$l/proof.md" 2>/dev/null \
+    | awk '{ s = $2 - $1 } END { print s + 0 }')
+  skipped=$(count "$l/skipped.md" ' skipped: ')
   done=0
   { [ -f "$l/final.md" ] || grep -q '^STOP:' "$l/rounds.md" 2>/dev/null; } && done=1
   case "$recon" in ASK|STOP) done=1 ;; esac
   hasdec=0; [ -f "$l/decisions.md" ] && hasdec=1
   hasj=0; [ -f "$l/judgment.md" ] && hasj=1
-  rows+="$first	$repo	$branch	${recon:--}	$rounds	$imp	$refuted	$steered	$reversed	$caught	$nohelp	$thrown	$done	$hasdec	$hasj"$'\n'
+  rows+="$first	$repo	$branch	${recon:--}	$rounds	$imp	$refuted	$steered	$reversed	$caught	$nohelp	$thrown	$done	$hasdec	$hasj	$code	$text	$survived	$skipped"$'\n'
 done <<EOF
 $ledgers
 EOF
 [ -n "$rows" ] || { echo "practice.sh: no ledger found; pass --root with the directory your clones live in" >&2; exit 2; }
 rows=$(printf '%s' "$rows" | sort -n)
+
+if [ -n "$bymonth" ]; then
+  printf '%s\n' "$rows" | while IFS='	' read -r t rest; do
+    printf '%s\t%s\n' "$(date -r "$t" +%Y-%m 2>/dev/null || date -d "@$t" +%Y-%m)" "$rest"
+  done | awk -F '\t' '
+    function row(name, i) {
+      printf "%-8s %5d %8d %5d %5d %8d %9d %8d %7d\n", name, c[i,"j"], c[i,"s"], c[i,"code"],
+        c[i,"text"], c[i,"ref"], c[i,"surv"], c[i,"skip"], c[i,"caught"] }
+    { m = $1; if (!(m in seen)) { seen[m] = 1; order[++n] = m }
+      for (k = 1; k <= 2; k++) { i = k == 1 ? m : "TOTAL"
+        c[i,"j"]++; if ($4 == "ASK" || $4 == "STOP") c[i,"s"]++
+        c[i,"code"] += $16; c[i,"text"] += $17; c[i,"ref"] += $7
+        c[i,"surv"] += $18; c[i,"skip"] += $19; c[i,"caught"] += $10 } }
+    END {
+      printf "%-8s %5s %8s %5s %5s %8s %9s %8s %7s\n", "MONTH", "JOBS", "STOPPED", "CODE", "TEXT",
+        "REFUTED", "SURVIVED", "SKIPPED", "CAUGHT"
+      for (k = 1; k <= n; k++) row(order[k], order[k]); row("TOTAL", "TOTAL") }'
+  exit 0
+fi
 
 {
   printf 'DATE\tREPO\tBRANCH\tRECON\tROUNDS\tIMP\tREFUTED\tSTEERED\tREVERSED\tCAUGHT\tNOHELP\tTHROWN\n'

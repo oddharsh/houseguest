@@ -93,6 +93,38 @@ DRIFT: no no-help note in the last 5 jobs. Either the agent
 DRIFT: 5 jobs have decisions.md, and no decision in them nam"
 same "drift exits 1" "$rc" 1
 
+# --by-month: what each phase caught, and what slipped, per month the job started.
+mroot="$W/months"
+clone "$mroot/b" https://github.com/up/b.git
+ledger "$mroot/b" oct-one 20261005
+note recon.md "DECISION: GO"
+note rounds.md "## Round 1 (maintainer-review on abc)
+
+- R1.1 [Important] off by one at b.rs:12. Status: fixed in def.
+- R1.2 [Important] body claims 3x, proof shows 2x. Status: rewritten in the body.
+- R1.3 [Important] claims a leak. Status: refuted (finding check: drop runs at b.rs:30).
+- R1.4 [Nit] name. Status: fixed in def.
+
+STOP: clean (round 2)"
+note proof.md "STATUS: PASS
+MUTANTS: 2/3 planted faults caught by the test"
+note skipped.md "2026-10-06T10:00:00Z gh pr create at abc1234 skipped: final.md is missing
+2026-10-06T10:05:00Z push or issue at abc1234 skipped: the PRIVATE and title checks"
+note judgment.md "- caught: the test never hit the empty file | ran it on /dev/null"
+ledger "$mroot/b" oct-two 20261020
+note recon.md "DECISION: STOP"
+ledger "$mroot/b" nov-one 20261102
+note proof.md "STATUS: PASS
+MUTANTS: skipped (--max-mutants 0)"
+note rounds.md "- R1.1 [Important] wrong flag. Status: fixed in 123."
+out=$(bash "$P" --root "$mroot" --by-month); rc=$?
+same "one row per month, then totals" "$(printf '%s\n' "$out" | tr -s ' ')" \
+"MONTH JOBS STOPPED CODE TEXT REFUTED SURVIVED SKIPPED CAUGHT
+2026-10 2 1 1 1 1 1 2 1
+2026-11 1 0 1 0 0 0 0 0
+TOTAL 3 1 2 1 1 1 2 1"
+same "--by-month exits 0" "$rc" 0
+
 bash "$P" --root "$W/empty" >/dev/null 2>&1; rc=$?
 same "no ledger exits 2" "$rc" 2
 bash "$P" --last 0 >/dev/null 2>&1; rc=$?

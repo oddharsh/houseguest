@@ -64,7 +64,7 @@ The lesson for houseguest: when agents can rewrite a kernel in a week, the recor
 | Show a guard is load-bearing by removing it | Done in #91: `tests/controls.sh` switches off each of the 41 refusals in `next.sh` in turn and runs `tests/gate.sh`. At first only 8 of the 41 made a test fail. 32 control cases later, 40 do, and the last is argued harmless, with the run that shows it | Medium |
 | Score tests by planted faults | Done in #91: `prove.sh` swaps one operator at a time on each line the fix adds (`<` for `<=`, `&&` for `||`, `+` for `-`), runs the test, and writes `MUTANTS: caught/planted` with each survivor. It reports and never fails, since some swaps change nothing | Small |
 | `Seen / Cause / Write` error table | Done in #91: `references/errors.md` has a `Seen \| Cause \| Do` row for each of the 49 refusals `next.sh` and the gate print, and `tests/errors.sh` fails when a new one has no row | Small |
-| A dated record of attacks, kept as data | `research/evals/findings.jsonl` is close. A per-month count of what each phase caught, and what slipped, would show where the plumbing (like Rattle's cache) is weakest | Medium |
+| A dated record of attacks, kept as data | Done in #91: `practice.sh --by-month` counts, per month, what each phase caught (recon stops, code and text findings, refuted findings) and what got past them (planted faults the test missed, skipped checks, the user's own catches). It reads the ledgers already on disk, so it needs no new log. Maintainers' catches still need GitHub (`outcomes.sh`) | Small: one flag on a script that already finds every ledger |
 
 ## What doesn't transfer
 
