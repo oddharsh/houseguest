@@ -40,6 +40,12 @@ Each uncovered hunk gets one of three answers, in this order:
 
 An uncovered hunk with no ack fails the proof. `--max-hunks 0` skips the check for fixes where reverting one hunk alone can't build, and `proof.md` says it was skipped.
 
+## Planted faults: does the test check the exact behavior?
+
+A hunk can be covered by a loose test: one that fails when the whole line goes, but passes when `<` becomes `<=`. On each line the fix adds, the script swaps one operator for a near neighbor (`<` and `<=`, `==` and `!=`, `&&` and `||`, `+` and `-`, `true` and `false`), runs the test once, and puts the line back. `proof.md` gets a `MUTANTS: caught/planted` line and lists each fault the test missed as `path:line`, with the swap.
+
+A survivor doesn't fail the proof, because some swaps change nothing: `x >= 10 ? 10 : x` is the same with `>`. For each survivor, either add a case that tells the two apart (usually the boundary: the equal value, the empty input), or say in one sentence why they can't differ. Don't quote the score in the PR body unless a maintainer asks how well the test is pinned; the proof block holds it. `--max-mutants N` caps the faults at N (default 20), and `--max-mutants 0` skips them for a slow test.
+
 ## Flakes
 
 A test that passes 9 times in 10 costs a maintainer more than no test: it turns their CI red on someone else's PR months from now. After red-green, the script runs the green test 10 more times (`--flake N`). Any failure fails the proof.

@@ -2,7 +2,8 @@
 # Red-green proof that a change fixes what its test checks.
 #
 #   prove.sh [--base REF | --red-ref REF] [--tests REGEX] [--expect REGEX]
-#            [--runs N] [--flake N] [--max-hunks N] [--suite "CMD"] [--suite-fail REGEX]
+#            [--runs N] [--flake N] [--max-hunks N] [--max-mutants N]
+#            [--suite "CMD"] [--suite-fail REGEX]
 #            -- <test command...>
 #
 # Green: the test command passes on HEAD.
@@ -15,6 +16,7 @@
 # --runs     repeat red and green N times each (default 3)
 # --flake    run green N more times; any failure among them marks the test flaky (default 10, 0 skips)
 # --max-hunks  check at most N hunks of the fix for coverage (default 20, 0 skips)
+# --max-mutants  plant at most N small faults in the fix's added lines (default 20, 0 skips)
 # --suite    a broader command (the repo's CI test target) to run on HEAD
 # --suite-fail  regex for the suite's per-test failure lines (default covers go, pytest,
 #               cargo, TAP, bun, jest, vitest)
@@ -31,6 +33,12 @@
 # it counts as covered; missed there as well, it's flagged as possibly changing nothing.
 # Uncovered hunks fail the proof unless coverage-ack.md in the ledger names them
 # (`- path:line <reason>`), the same way house-ack.md answers housecheck flags.
+# Planted faults: on each line the fix adds, one operator at a time is swapped for a near
+# neighbor (< for <=, == for !=, && for ||, + for -, true for false), and the test runs once.
+# The proof reports how many it caught and lists the rest, but doesn't fail on them: a fault
+# can survive because the swap changes nothing (an equivalent mutant), and only a person can
+# tell that from a missing test case. A fault that stops the code building counts as caught.
+# After Rattle, whose kernel tests are scored the same way (4,710 of 7,081 planted faults).
 # The added test lines are also scanned for flake risks (sleeps, clocks, unseeded
 # randomness, network), which are reported but don't fail the proof.
 #
@@ -41,7 +49,7 @@
 
 set -uo pipefail
 
-base="" red_ref="" tests_re="" expect="" runs=3 flake=10 max_hunks=20 suite="" suite_fail=""
+base="" red_ref="" tests_re="" expect="" runs=3 flake=10 max_hunks=20 max_mutants=20 suite="" suite_fail=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --base) base="$2"; shift 2 ;;
@@ -51,6 +59,7 @@ while [ $# -gt 0 ]; do
     --runs) runs="$2"; shift 2 ;;
     --flake) flake="$2"; shift 2 ;;
     --max-hunks) max_hunks="$2"; shift 2 ;;
+    --max-mutants) max_mutants="$2"; shift 2 ;;
     --suite) suite="$2"; shift 2 ;;
     --suite-fail) suite_fail="$2"; shift 2 ;;
     --) shift; break ;;
@@ -264,6 +273,66 @@ for p in "$cov_dir"/*.patch; do
 done
 cov_missing=$((cov_total - cov_ok - cov_acked))
 
+# Planted faults: every swap below that fits an added, non-comment line of the fix, one at a
+# time, first match on the line only. Symbols need a space on each side, so `<<`, `->` and
+# `=>` never match; words need a non-word character on each side.
+SWAPS=' == | != 
+ != | == 
+ <= | < 
+ >= | > 
+ < | <= 
+ > | >= 
+ && | || 
+ || | && 
+ + | - 
+ - | + 
+true|false
+false|true'
+# plant <file> <line> <from> <to>: rewrite that line with its first <from> made <to>, in place.
+plant() {
+  awk -v n="$2" -v a="$3" -v b="$4" '
+    NR == n {
+      if (a ~ /^[a-z]+$/) {
+        if (match($0, "(^|[^A-Za-z0-9_])" a "([^A-Za-z0-9_]|$)")) {
+          s = RSTART; if (substr($0, s, length(a)) != a) s++
+          $0 = substr($0, 1, s - 1) b substr($0, s + length(a))
+        }
+      } else if ((i = index($0, a)) > 0) $0 = substr($0, 1, i - 1) b substr($0, i + length(a))
+    }
+    { print }' "$1" > "$1.houseguest-plant" && cat "$1.houseguest-plant" > "$1"
+  rm -f "$1.houseguest-plant"
+}
+mut_total=0 mut_caught=0 mut_more="" mut_lines=""
+if [ "$max_mutants" -gt 0 ]; then
+  # shellcheck disable=SC2046  # one argument per changed path; a path with a space splits here
+  sites=$(git diff -U0 --no-color "$cov_from" HEAD -- $(echo "$cov_files" | tr '\n' ' ') | awk '
+    /^\+\+\+ b\//{ f = substr($0, 7); next }
+    /^@@ /{ split($3, p, ","); n = substr(p[1], 2) + 0; next }
+    /^\+/{ print f "\t" n "\t" substr($0, 2); n++ }')
+  trap restore EXIT INT TERM
+  while IFS=$'\t' read -r file line text; do
+    [ -n "$file" ] || continue
+    printf '%s' "$text" | grep -q -E '^[[:space:]]*($|//|#|/\*|\*|--|;|<!--)' && continue
+    while IFS='|' read -r from to; do
+      case "$from" in
+        [a-z]*) printf '%s' "$text" | grep -q -E "(^|[^A-Za-z0-9_])$from([^A-Za-z0-9_]|\$)" || continue ;;
+        *) case "$text" in *"$from"*) ;; *) continue ;; esac ;;
+      esac
+      if [ "$mut_total" -ge "$max_mutants" ]; then mut_more=1; break 2; fi
+      mut_total=$((mut_total + 1))
+      plant "$file" "$line" "$from" "$to"
+      run "mutant-$mut_total" 1
+      put_back "$file"
+      if [ "$rc" -ne 0 ]; then mut_caught=$((mut_caught + 1))
+      else
+        mut_lines="$mut_lines
+- SURVIVED $file:$line \`$(printf '%s' "$from" | sed 's/^ //; s/ $//')\` to \`$(printf '%s' "$to" | sed 's/^ //; s/ $//')\`: $(printf '%s' "$text" | sed -E 's/^[[:space:]]+//' | cut -c1-80) (log: logs/mutant-$mut_total-1.log)"
+      fi
+    done <<< "$SWAPS"
+  done <<< "$sites"
+  trap - EXIT INT TERM
+fi
+
 # Flake risks in the lines the PR adds to tests (with --red-ref, the test-only commit).
 if [ -n "$red_ref" ]; then added=$(git diff -U0 --no-color "$red_ref^" "$red_ref" | awk '/^\+\+\+ b\//{ f=substr($0,7) } /^\+[^+]/{ print f ": " substr($0,2) }')
 else added=$(git diff -U0 --no-color "$mb" HEAD | RE="$tests_re" awk '/^\+\+\+ b\//{ f=substr($0,7); t=(f ~ ENVIRON["RE"]) } t && /^\+[^+]/{ print f ": " substr($0,2) }'); fi
@@ -296,6 +365,9 @@ tail_of() { echo '```'; tail -n 25 "$1"; echo '```'; }
   echo "- Wider suite: $suite_line"
   if [ "$max_hunks" -eq 0 ]; then echo "COVERAGE: skipped (--max-hunks 0)"
   else echo "COVERAGE: $cov_ok/$cov_total fix hunks caught by the test$( [ "$cov_suite" -gt 0 ] && echo ", $cov_suite of them only by the wider suite")$( [ "$cov_acked" -gt 0 ] && echo ", $cov_acked acknowledged")$( [ "$cov_skipped" -gt 0 ] && echo ", $cov_skipped comment-only skipped")"; fi
+  if [ "$max_mutants" -eq 0 ]; then echo "MUTANTS: skipped (--max-mutants 0)"
+  elif [ "$mut_total" -gt 0 ]; then echo "MUTANTS: $mut_caught/$mut_total planted faults caught by the test$( [ -n "$mut_more" ] && echo " (more were possible; --max-mutants $max_mutants)")"
+  else echo "MUTANTS: none planted (no added line holds an operator this swaps)"; fi
   echo
   echo "## Coverage"
   [ -n "$cov_lines" ] && echo "${cov_lines#?}" || echo "- every checked hunk turns the test red when reverted alone"
@@ -305,6 +377,12 @@ tail_of() { echo '```'; tail -n 25 "$1"; echo '```'; }
     [ -z "$suite_new" ] || { echo "New on HEAD, failed twice, absent on base:"; printf '%s\n' "$suite_new" | head -20 | sed 's/^/- /'; }
     [ -z "$suite_flaky" ] || { echo "New on HEAD once, passed on the rerun (flaky, not counted):"; printf '%s\n' "$suite_flaky" | head -20 | sed 's/^/- /'; }
     [ -z "$suite_old" ] || echo "Also failing on base, not counted: $(printf '%s\n' "$suite_old" | grep -c .) line(s), see logs/suite-base.log"
+  fi
+  if [ -n "$mut_lines" ]; then
+    echo
+    echo "## Planted faults the test missed"
+    echo "Each swap below left the test green. Add a case that tells the two apart, or say why they can't differ."
+    echo "${mut_lines#?}"
   fi
   if [ -n "$risk_lines" ]; then
     echo
