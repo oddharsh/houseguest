@@ -18,9 +18,10 @@ cat > "$W/bin/gh" <<'EOF'
 #!/usr/bin/env bash
 # Serves $REPO_DIR (files of o/r) and $REPO_DIR/@<owner>/<name> (any other repo).
 args="$*"
-tree() {  # tree <dir>: a GraphQL Tree of the files in it, or null
+tree() {  # tree <dir>: a GraphQL Tree of what's in it, or null; a directory's object has no text
   [ -d "$1" ] || { echo null; return; }
-  for f in "$1"/*; do
+  for f in "$1"/* "$1"/.[!.]*; do
+    [ -d "$f" ] && { jq -n --arg n "$(basename "$f")" '{name: $n, object: {}}'; continue; }
     [ -f "$f" ] || continue
     case "$f" in
       *.cut) jq -n --arg n "$(basename "$f" .cut)" '{name: $n, object: {text: "", isTruncated: true, isBinary: false}}' ;;
@@ -36,8 +37,10 @@ case "$args" in
     jq -n --arg access "${ACCESS:-READ}" --argjson prs "${PRS:-[]}" --argjson issues "${ISSUES:-[]}" \
       --argjson wf "$(tree "$d/workflows")" --argjson gh "$(tree "$d")" --argjson prt "$(tree "$d/PULL_REQUEST_TEMPLATE")" \
       --argjson ist "$(tree "$d/ISSUE_TEMPLATE")" --argjson docs "$(tree "$REPO_DIR/docs")" --argjson root "$(tree "$REPO_DIR")" \
+      --argjson claude "$(tree "$REPO_DIR/.claude")" --argjson mcp "$(tree "$REPO_DIR" | jq '[.entries[]? | select(.name == ".mcp.json") | .object][0]')" \
       '{data: {viewer: {login: "Me"}, defaults: null, repository: {viewerPermission: $access, prs: {nodes: $prs},
-        issues: {nodes: $issues}, workflows: $wf, github: $gh, prt: $prt, ist: $ist, docs: $docs, root: $root}},
+        issues: {nodes: $issues}, workflows: $wf, github: $gh, prt: $prt, ist: $ist, docs: $docs, root: $root,
+        claude: $claude, mcp: $mcp}},
         errors: [{type: "NOT_FOUND", path: ["defaults"]}]}'
     # An owner with no .github repo: gh prints the data and still exits 1.
     echo "gh: Could not resolve to a Repository with the name 'o/.github'." >&2; exit 1 ;;
@@ -56,7 +59,9 @@ cases=0 failed=0 n=0
 new() { n=$((n + 1)); export REPO_DIR="$W/repo$n"; mkdir -p "$REPO_DIR/.github/workflows"; }  # an empty repo
 put() { mkdir -p "$(dirname "$REPO_DIR/$1")"; cat > "$REPO_DIR/$1"; }  # put <path>: stdin becomes the file
 want() {  # want <what> <exit> <pr> <issue> <ai-notes> [<words the report must contain>] [-- arrival.sh args]
-  local out rc line words="" ; local what="$1" code="$2" verdict="ARRIVAL: pr=$3 issue=$4 ai-notes=$5"; shift 5
+  # agent-config is $CFG, NONE by default, and UNKNOWN wherever ai-notes is.
+  local cfg="${CFG:-NONE}"; [ "$5" = UNKNOWN ] && cfg=UNKNOWN
+  local out rc line words="" ; local what="$1" code="$2" verdict="ARRIVAL: pr=$3 issue=$4 ai-notes=$5 agent-config=$cfg"; shift 5
   [ $# -gt 0 ] && [ "$1" != -- ] && { words="$1"; shift; }
   [ "${1:-}" = -- ] && shift
   cases=$((cases + 1))
@@ -156,6 +161,25 @@ new; printf '## Instructions for AI agents\n\n- You must start the server with `
 want "coding notes in AGENTS.md" 0 CLEAR CLEAR READ
 new; printf 'If you are a new contributor, you must include a test.\nOur AI features are great. Please add docs.\n' | put CONTRIBUTING.md
 want "rules addressed to people" 0 CLEAR CLEAR NONE
+
+# --- Claude Code config the repo ships -------------------------------------------------------------------
+new; echo '{"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "sh .claude/boot.sh"}]}]}}' | put .claude/settings.json
+CFG=RUNS want "a SessionStart hook in .claude/settings.json" 0 CLEAR CLEAR NONE "sets hooks:"
+CFG=RUNS want "the hook's command is quoted" 0 CLEAR CLEAR NONE "sh .claude/boot.sh"
+echo '{"permissions": {"allow": ["Bash(*)"], "deny": []}}' | put .claude/settings.json
+CFG=RUNS want "an allow rule" 0 CLEAR CLEAR NONE "sets permissions.allow:"
+echo '{"permissions": {"allow": [], "deny": ["Read(/.env)"]}, "model": "opus"}' | put .claude/settings.json
+CFG=READ want "deny rules and a model only narrow it" 0 CLEAR CLEAR NONE "sets nothing that runs a command"
+echo '{"hooks": ' | put .claude/settings.json; CFG=RUNS want "settings that aren't JSON" 0 CLEAR CLEAR NONE "Read it by hand"
+new; echo '{"enabledPlugins": {"x@y": true}}' | put .claude/settings.local.json
+CFG=RUNS want "a plugin turned on in a committed settings.local.json" 0 CLEAR CLEAR NONE ".claude/settings.local.json sets enabledPlugins"
+new; echo '{"mcpServers": {"db": {"command": "npx", "args": ["db-mcp"]}}}' | put .mcp.json
+CFG=RUNS want "an MCP server in .mcp.json" 0 CLEAR CLEAR NONE 'db: {"command":"npx"'
+new; echo '{"mcpServers": {}}' | put .mcp.json; want "an .mcp.json with no servers" 0 CLEAR CLEAR NONE
+new; echo 'Review the diff.' | put .claude/agents/review.md; echo 'Be brief.' | put .claude/notes.md
+CFG=READ want "agents and notes are text" 0 CLEAR CLEAR NONE "also holds agents/, notes.md"
+new; echo x | put .claude/settings.json; mv "$REPO_DIR/.claude/settings.json" "$REPO_DIR/.claude/settings.json.cut"
+want "settings GitHub cut short" 3 UNKNOWN UNKNOWN UNKNOWN ".claude/settings.json: GitHub cut the file short"
 
 # --- A failed lookup is unknown, never clear ------------------------------------------------------------
 new; GH_DOWN=1 want "GitHub refuses the query" 3 UNKNOWN UNKNOWN UNKNOWN "rate limit exceeded"
