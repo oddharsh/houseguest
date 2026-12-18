@@ -83,6 +83,7 @@ A port, a differential harness, or a fuzzer is cheap to build now, and too big t
 | `tests/lookups.sh` | Runs `policy.sh`, `channels.sh`, and `house.sh` against stub `gh`, `curl`, and `npm` that fail on cue, checking a failed lookup reads unknown: `bash tests/lookups.sh` |
 | `tests/meter.sh` | Runs the meter and `outcomes.sh` on transcripts shaped like Claude Code's: `bash tests/meter.sh` |
 | `tests/practice.sh` | Runs `practice.sh` on ledgers shaped like real ones: `bash tests/practice.sh` |
+| `tests/regression.sh` | Runs recon's flow for a bug seen only on canary against a stub `gh` backed by a local repo: `channels.sh` lists the bad commit, `git bisect run` names it, and `next.sh` reads the recon line: `bash tests/regression.sh` |
 | `tests/retro.sh` | Runs `retro.sh` on a repo with commits on fixed dates: `bash tests/retro.sh` |
 | `tests/arrival.sh` | Runs `arrival.sh` on small repos carrying real vouch workflows, auto-closers, AI tripwires, and Claude Code config, each beside a near miss that has to stay quiet: `bash tests/arrival.sh` |
 | `skills/oss-pr/scripts/` | 22 helpers, listed below |
