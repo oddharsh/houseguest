@@ -149,6 +149,15 @@ Keep `"$defaults"`, or your list replaces the built-in rules. `claude auto-mode 
 
 **The repo's own config.** A repo can ship `.claude/settings.json` with hooks, plugins, env, or allow rules, or turn the sandbox off, plus an `.mcp.json` with servers. That loads when you start Claude Code inside the clone, or a cloud session on your fork. `arrival.sh` reports it as `agent-config=RUNS`, and recon quotes it to you before either happens.
 
+**Cloud sessions.** A cloud session gets the plugins synced from claude.ai, not ones you installed with `/plugin`, so it runs with no gate. Install houseguest in the environment's setup script, which runs before Claude starts:
+
+```
+claude plugin marketplace add oddharsh/houseguest
+claude plugin install houseguest@houseguest
+```
+
+Allow `github.com` and `api.github.com` in the environment's network. On 2026-12-18 a cloud session without the script let a push through on a report recon had marked PRIVATE, and with the script the gate blocked it. Naming the plugin in a repo's `.claude/settings.json` didn't install it in a headless run, so use the setup script.
+
 ## Disclosure
 
 Every PR it drafts ends with one line: "AI-assisted. Recon, red-green check, and PR text by houseguest," trimmed to the phases that ran. It uses the repo's own disclosure form when one exists, and stops when a repo bans AI contributions.
