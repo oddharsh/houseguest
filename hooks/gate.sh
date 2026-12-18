@@ -55,7 +55,7 @@ elif [ -z "$pr" ]; then
 fi
 # Only a leading environment assignment skips: the same text in a PR body or a commit message doesn't.
 skip_re='^[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*HOUSEGUEST_SKIP=1[[:space:]]'
-[[ $cmd =~ $skip_re ]] && exit 0
+skip=""; [[ $cmd =~ $skip_re ]] && skip=1
 
 [ -n "$cwd" ] && { cd "$cwd" 2>/dev/null || true; }
 # The command can run somewhere else than the session's directory: `cd <clone> && git push` from a
@@ -79,6 +79,22 @@ gitdir=$(git rev-parse --git-dir 2>/dev/null)
 [ -n "$gitdir$kind" ] || exit 0
 ledger=""; [ -n "$gitdir" ] && ledger="$gitdir/houseguest/$(git branch --show-current)"
 private() { [ -n "$ledger" ] && grep -q -E '^DECISION:[[:space:]]*PRIVATE' "$ledger/recon.md" 2>/dev/null; }
+
+# A skip passes, and on a branch with a ledger it leaves a line in skipped.md naming what it
+# skipped, so pr-copy's limits sentence can say which checks never ran. Before 2026-12-18 a skip
+# left no trace, and a PR body could read as if every phase had held.
+if [ -n "$skip" ]; then
+  [ -n "$ledger" ] && [ -d "$ledger" ] || exit 0
+  if [ -n "$merge" ]; then what="gh pr merge" open="merge.sh's checks"
+  elif [ -n "$pr$gerrit" ]; then
+    what="gh pr create"; [ -n "$gerrit" ] && what="Gerrit upload"
+    open=$(bash "${CLAUDE_PLUGIN_ROOT:-$(dirname "$0")/..}/skills/oss-pr/scripts/next.sh" --all "$ledger" | paste -s -d ';' - | sed 's/;/; /g')
+    [ -n "$open" ] || open="nothing open"
+  else what="push or issue" open="the PRIVATE and title checks"
+  fi
+  printf '%s %s at %s skipped: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$what" "$(git rev-parse --short HEAD)" "$open" >> "$ledger/skipped.md"
+  exit 0
+fi
 
 # Your own repos need no skip flag. Every repo the command names (-R, --repo, or a gh api path)
 # has to be yours, or with none named, the repo gh would target from this clone. Gerrit hosts
@@ -239,6 +255,7 @@ cat >&2 <<EOF
 houseguest blocked this $what. The oss-pr ledger at $ledger isn't complete:
 $problems
 Finish the missing phases with the oss-pr skill. If the user explicitly says to skip
-the checks for this $what, rerun the same command prefixed with HOUSEGUEST_SKIP=1.
+the checks for this $what, first add each item above to the limits sentence in pr-body.md,
+then rerun the same command prefixed with HOUSEGUEST_SKIP=1. The skip is logged in skipped.md.
 EOF
 exit 2

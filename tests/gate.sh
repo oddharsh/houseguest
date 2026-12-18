@@ -219,6 +219,26 @@ EOF
 gate 2 'echo HOUSEGUEST_SKIP=1; gh pr create --fill' "$PR"
 gate 2 'cd . && HOUSEGUEST_SKIP=1 gh pr create --fill' "$PR"
 
+# --- A skip passes but leaves a line naming what it skipped, for the PR's limits sentence -----
+S=.git/houseguest/feat/skipped.md
+rm -f "$S"
+gate 0 'HOUSEGUEST_SKIP=1 gh pr create --fill'
+cases=$((cases + 1))
+grep -q -E "^[0-9T:Z-]+ gh pr create at $(git rev-parse --short HEAD) skipped: .*recon" "$S" 2>/dev/null \
+  || miss "a skipped gh pr create left no line in skipped.md naming the open phases ($(cat "$S" 2>/dev/null))"
+gate 0 'HOUSEGUEST_SKIP=1 gh pr merge 123 --squash'
+cases=$((cases + 1))
+grep -q -F "gh pr merge at $(git rev-parse --short HEAD) skipped: merge.sh's checks" "$S" 2>/dev/null \
+  || miss "a skipped gh pr merge left no line in skipped.md ($(cat "$S" 2>/dev/null))"
+cases=$((cases + 1))
+[ "$(wc -l < "$S" 2>/dev/null | tr -d ' ')" = 2 ] || miss "skipped.md should have 2 lines, one per skip ($(cat "$S"))"
+rm -f "$S"
+git switch -q -c noledger
+gate 0 'HOUSEGUEST_SKIP=1 gh pr create --fill'
+cases=$((cases + 1))
+[ ! -e .git/houseguest/noledger ] || miss "a skip on a branch with no ledger made one"
+git switch -q feat && git branch -q -D noledger
+
 # --- A ledger where every phase holds, then one thing wrong at a time --------------------
 git switch -q -c ready
 L="$PWD/.git/houseguest/ready"; mkdir -p "$L"

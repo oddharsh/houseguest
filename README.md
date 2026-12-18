@@ -132,7 +132,7 @@ A port, a differential harness, or a fuzzer is cheap to build now, and too big t
 
 Auto mode approves most commands without asking you, so the settings below put a few decisions back in your hands. They belong in your own `~/.claude/settings.json`, since a repo file would make a cloud session wait on a prompt nobody sees.
 
-**The skip flag.** `HOUSEGUEST_SKIP=1` takes a command past the gate. Under auto mode, only a sentence in the skill stops the agent from adding it on its own. Have Claude Code ask you every time:
+**The skip flag.** `HOUSEGUEST_SKIP=1` takes a command past the gate. On a branch with a ledger, it also writes what it skipped to `skipped.md`, and the PR's limits sentence has to name it. Under auto mode, only a sentence in the skill stops the agent from adding it on its own. Have Claude Code ask you every time:
 
 ```json
 { "permissions": { "ask": ["Bash(HOUSEGUEST_SKIP=1 *)", "Bash(* HOUSEGUEST_SKIP=1 *)"] } }
