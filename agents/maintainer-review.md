@@ -47,6 +47,6 @@ End every finding with what it rests on, as `Basis: <run|read|argued>`:
 - **read:** every step is a line you opened and quote by `path:line`, a rule quoted with its file, or a peer by `path:line`.
 - **argued:** at least one step is inferred: a caller you didn't open, a value you assumed, a branch you reasoned through without reading.
 
-Give the weakest basis any step needs, and don't raise one to sound sure. An argued finding still belongs in the review when you'd hold the merge over it. The tag tells the checker which step to settle, and lets the eval score which kind of finding holds up.
+Give the weakest basis any step needs, and don't raise one to sound sure. An argued finding still belongs in the review when you'd hold the merge over it, but it goes to the user instead of the finding check, so say which step you inferred. Reading the code to settle that step yourself turns it into `read`.
 
 Open with `Important: N, Nit: N, Pre-existing: N`, and "No blocking issues" on the next line when Important is 0. Then list Important (likeliest closing reason first), Nits, and Pre-existing. End with `Lean: -N lines possible` when there are lean findings. Say "would merge" only if you would. Don't edit anything.

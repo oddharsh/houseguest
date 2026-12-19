@@ -32,7 +32,9 @@
 # verify: list the review's Important findings, then run agents/finding-check.md
 #   on each one alone, in the case's repo and as offline as the review. The
 #   verdicts go in checks.json; the judge drops what they refute, as the skill
-#   keeps a refuted finding from starting a round.
+#   keeps a refuted finding from starting a round. A finding the reviewer tagged
+#   Basis: argued gets no check and an ARGUED row, which the judge grades a nit,
+#   as the skill sends it to the user.
 # judge: a second model splits the review into findings, marks each blocking or
 #   nit, and for the recall set says whether one names the maintainer's reason.
 # checkeval: score agents/finding-check.md alone, on findings whose truth is
@@ -250,6 +252,13 @@ $(cat "$dir/review.md")
   local cost calls=1
   cost=$(jq .total_cost_usd <<<"$list")
   while IFS= read -r finding; do
+    # The skill sends a finding the reviewer tagged argued to the user, never to a check. Its
+    # last Basis line is the tag; an earlier one can be quoted text.
+    if jq -e '[splits("\n") | select(test("Basis:"))] | last // "" | test("Basis:[*_` ]*argued")' <<<"$finding" >/dev/null; then
+      checks=$(jq -c --argjson f "$finding" '. + [{finding: $f, verdict: "ARGUED", basis: "argued",
+        evidence: "The reviewer tagged it Basis: argued, so it goes to the user unchecked."}]' <<<"$checks")
+      continue
+    fi
     res=$(check_one "$dir" "$repo" "$finding") \
       || { echo "verify: $(basename "$dir") failed a check" >&2; return; }
     cost=$(jq --argjson c "$cost" '$c + .cost_usd' <<<"$res"); calls=$((calls + 1))
