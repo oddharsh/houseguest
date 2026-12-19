@@ -31,11 +31,12 @@ keyed 3 noise '{"verdict":"changes","hit":null,"hit_rank":null,"findings":[
 keyed 4 noise '{"verdict":"changes","hit":null,"hit_rank":null,"findings":[
   {"summary":"old judge","class":"blocking"}]}'
 
-got=$(bash "$ROOT/research/evals/run.sh" score "$W/out" | sed -n '1,4p')
+got=$(bash "$ROOT/research/evals/run.sh" score "$W/out" | sed -n '1,5p')
 want="Recall: 1/2 maintainer reasons named (0 as the first finding).
 Noise: 2/2 clean PRs got a blocking finding; 1.5 blocking findings per clean PR; 0/2 called mergeable.
 Hits by the basis of the finding that hit: run 0, read 1, argued 0, none 0.
-Blocking findings on clean PRs by basis: run 1, read 0, argued 1, none 1."
+Blocking findings on clean PRs by basis: run 1, read 0, argued 1, none 1.
+Nits on every PR by basis: run 0, read 1, argued 1, none 0."
 cases=$((cases + 1))
 if [ "$got" != "$want" ]; then
   fails=$((fails + 1))
