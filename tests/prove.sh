@@ -81,5 +81,31 @@ same "a pre-existing failure doesn't cover a hunk" "$(status_of noop --suite 'ba
 
 same "no suite" "$(status_of fix)" "PASS"
 
+# --- Planted faults: small swaps on the fix's added lines, scored but never failing the proof ---
+# lt's test checks 1 < 2 and 3 < 2 but never 2 < 2, so swapping < for <= slips past it.
+lt_branch() {  # lt_branch <name> <test body>
+  git checkout -q -b "$1" main
+  printf 'add() { echo $(( $1 - $2 )); }\n# math\n\nmul() { echo $(( $1 * $2 )); }\nlt() { (( $1 < $2 )) && echo yes || echo no; }\n' > lib.sh
+  printf '. ./lib.sh; %s\n' "$2" > tests/lt_test.sh
+  commit "$1"
+}
+mutants() {  # mutants <branch> [prove.sh args...]: prints the proof's MUTANTS line
+  local b="$1"; shift
+  git checkout -q "$b"
+  bash "$R" --base main --runs 1 --flake 1 "$@" -- bash tests/lt_test.sh >/dev/null 2>&1
+  sed -n 's/^MUTANTS: //p' "$repo/.git/houseguest/$b/proof.md"
+}
+lt_branch weak '[ "$(lt 1 2)" = yes ] && [ "$(lt 3 2)" = no ]'
+same "a weak test lets the boundary fault through" "$(mutants weak)" "2/3 planted faults caught by the test"
+cases=$((cases + 1))
+grep -q -F -- '- SURVIVED lib.sh:5 `<` to `<=`' .git/houseguest/weak/proof.md || miss "weak proof names the fault that survived: $(sed -n '/## Planted faults/,/^$/p' .git/houseguest/weak/proof.md)"
+same "a survivor doesn't fail the proof" "$(sed -n 's/^STATUS: //p' .git/houseguest/weak/proof.md)" "PASS"
+cases=$((cases + 1))
+git diff --quiet || miss "prove.sh left a planted fault in the tree: $(git diff)"
+lt_branch strong '[ "$(lt 1 2)" = yes ] && [ "$(lt 3 2)" = no ] && [ "$(lt 2 2)" = no ]'
+same "a boundary case catches every fault" "$(mutants strong)" "3/3 planted faults caught by the test"
+same "--max-mutants caps the count" "$(mutants strong --max-mutants 1)" "1/1 planted faults caught by the test (more were possible; --max-mutants 1)"
+same "--max-mutants 0 skips them" "$(mutants strong --max-mutants 0)" "skipped (--max-mutants 0)"
+
 printf '%d cases, %d failed\n' "$cases" "$failed"
 [ "$failed" -eq 0 ]

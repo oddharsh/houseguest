@@ -13,13 +13,14 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 fails=0 cases=0
 
-check() {  # check <name> <expected first line> <verdicts for findings 1-5>
-  local name="$1" want="$2" i=0 v got
+check() {  # check <name> <expected first line> <verdicts for findings 1-5, each VERDICT or VERDICT/basis>
+  local name="$1" want="$2" i=0 v b got
   shift 2
   rm -rf "$W/out"; mkdir -p "$W/out/checkeval"
   for v in "$@"; do
-    i=$((i + 1))
-    printf '{"finding":%d,"run":1,"checker_prompt":"abc","verdict":"%s","evidence":"e"}\n' "$i" "$v" \
+    i=$((i + 1)) b=read
+    case "$v" in */*) b=${v#*/} v=${v%/*} ;; esac
+    printf '{"finding":%d,"run":1,"checker_prompt":"abc","verdict":"%s","basis":"%s","evidence":"e"}\n' "$i" "$v" "$b" \
       > "$W/out/checkeval/0$i-r1.json"
   done
   got=$(bash "$ROOT/research/evals/run.sh" checkeval-score "$W/out" "$W/findings.jsonl" | head -1)
@@ -39,25 +40,34 @@ check() {  # check <name> <expected first line> <verdicts for findings 1-5>
 } > "$W/findings.jsonl"
 
 check "every verdict right" \
-  "True findings confirmed: 2/2. False or pre-existing findings stopped: 2/2 (2 with the exact verdict). Conditional findings held: 1/1. UNSURE: 0." \
+  "True findings confirmed: 2/2. False or pre-existing findings stopped: 2/2 (2 with the exact verdict). Conditional findings held: 1/1. UNSURE: 0. Argued: 0." \
   CONFIRMED CONFIRMED REFUTED PRE-EXISTING HOLDS-IF
 check "pre-existing refuted: stopped, not exact" \
-  "True findings confirmed: 2/2. False or pre-existing findings stopped: 2/2 (1 with the exact verdict). Conditional findings held: 1/1. UNSURE: 0." \
+  "True findings confirmed: 2/2. False or pre-existing findings stopped: 2/2 (1 with the exact verdict). Conditional findings held: 1/1. UNSURE: 0. Argued: 0." \
   CONFIRMED CONFIRMED REFUTED REFUTED HOLDS-IF
 check "false finding confirmed: not stopped" \
-  "True findings confirmed: 2/2. False or pre-existing findings stopped: 1/2 (1 with the exact verdict). Conditional findings held: 1/1. UNSURE: 0." \
+  "True findings confirmed: 2/2. False or pre-existing findings stopped: 1/2 (1 with the exact verdict). Conditional findings held: 1/1. UNSURE: 0. Argued: 0." \
   CONFIRMED CONFIRMED CONFIRMED PRE-EXISTING HOLDS-IF
 check "unsure counts against both sides" \
-  "True findings confirmed: 1/2. False or pre-existing findings stopped: 1/2 (1 with the exact verdict). Conditional findings held: 1/1. UNSURE: 2." \
+  "True findings confirmed: 1/2. False or pre-existing findings stopped: 1/2 (1 with the exact verdict). Conditional findings held: 1/1. UNSURE: 2. Argued: 0." \
   CONFIRMED UNSURE UNSURE PRE-EXISTING HOLDS-IF
 check "true finding refuted: not confirmed" \
-  "True findings confirmed: 1/2. False or pre-existing findings stopped: 2/2 (2 with the exact verdict). Conditional findings held: 1/1. UNSURE: 0." \
+  "True findings confirmed: 1/2. False or pre-existing findings stopped: 2/2 (2 with the exact verdict). Conditional findings held: 1/1. UNSURE: 0. Argued: 0." \
   REFUTED CONFIRMED REFUTED PRE-EXISTING HOLDS-IF
 check "conditional finding refuted: not held, and not counted as stopped" \
-  "True findings confirmed: 2/2. False or pre-existing findings stopped: 2/2 (2 with the exact verdict). Conditional findings held: 0/1. UNSURE: 0." \
+  "True findings confirmed: 2/2. False or pre-existing findings stopped: 2/2 (2 with the exact verdict). Conditional findings held: 0/1. UNSURE: 0. Argued: 0." \
   CONFIRMED CONFIRMED REFUTED PRE-EXISTING REFUTED
+check "true finding confirmed on an argued basis: goes to the user, not a round" \
+  "True findings confirmed: 1/2. False or pre-existing findings stopped: 2/2 (2 with the exact verdict). Conditional findings held: 1/1. UNSURE: 0. Argued: 1." \
+  CONFIRMED/argued CONFIRMED/run REFUTED PRE-EXISTING HOLDS-IF
+check "false finding confirmed on an argued basis: goes to the user, like UNSURE" \
+  "True findings confirmed: 2/2. False or pre-existing findings stopped: 1/2 (1 with the exact verdict). Conditional findings held: 1/1. UNSURE: 0. Argued: 1." \
+  CONFIRMED CONFIRMED CONFIRMED/argued PRE-EXISTING HOLDS-IF
+check "refuted on an argued basis still stops it" \
+  "True findings confirmed: 2/2. False or pre-existing findings stopped: 2/2 (2 with the exact verdict). Conditional findings held: 1/1. UNSURE: 0. Argued: 1." \
+  CONFIRMED CONFIRMED REFUTED/argued PRE-EXISTING HOLDS-IF
 check "true finding held: not confirmed" \
-  "True findings confirmed: 1/2. False or pre-existing findings stopped: 2/2 (2 with the exact verdict). Conditional findings held: 1/1. UNSURE: 0." \
+  "True findings confirmed: 1/2. False or pre-existing findings stopped: 2/2 (2 with the exact verdict). Conditional findings held: 1/1. UNSURE: 0. Argued: 0." \
   HOLDS-IF CONFIRMED REFUTED PRE-EXISTING HOLDS-IF
 
 rm -rf "$W/out"; mkdir -p "$W/out/checkeval"

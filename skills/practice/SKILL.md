@@ -29,6 +29,14 @@ Read the report to the user in a few sentences, in this order:
 
 A count is a prompt to read the ledger, never a score. Never rank the user against other people, and don't praise or scold; say what the ledger shows.
 
+## The record by month
+
+```bash
+bash "<skill-dir>/../oss-pr/scripts/practice.sh" --root <the clones' directory> --by-month
+```
+
+The report grades the user; this grades the phases. It prints one row per month, counting what each phase caught and what got past every phase (the script's header names each column). When the user asks where houseguest is weakest, name the column that grew, then read one ledger that shows it, as with the report. A SURVIVED, SKIPPED, or CAUGHT count is a fault no phase stopped, so it outranks the same number in CODE or TEXT.
+
 ## Logging judgment
 
 `judgment.md` holds what the ledger can't show on its own: what the user caught, where the agent didn't help, and what they threw away. The format is in `craft.md`.

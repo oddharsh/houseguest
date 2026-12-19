@@ -79,6 +79,9 @@ A port, a differential harness, or a fuzzer is cheap to build now, and too big t
 | `hooks/session.sh` | Prints the next phase when a session starts on a branch with a ledger |
 | `hooks/meter.sh` | Logs each phase's tokens and time to `~/.local/state/houseguest/phases.jsonl` when its subagent stops |
 | `tests/gate.sh` | Runs the gate, `next.sh`, and `housecheck.sh` on inputs that once passed when they shouldn't: `bash tests/gate.sh` |
+| `tests/controls.sh` | Switches off each refusal in `next.sh` in turn and checks `tests/gate.sh` then fails, so no guard can be dropped while the tests stay green: `bash tests/controls.sh` |
+| `tests/errors.sh` | Checks every refusal `next.sh` and the gate can print has a row in `references/errors.md`, so a new one can't ship without its cause and fix: `bash tests/errors.sh` |
+| `tests/evalscore.sh` | Runs the reviewer eval's scorer on hand-written verdicts, including the split by each finding's basis: `bash tests/evalscore.sh` |
 | `tests/house.sh` | Runs `house.sh --machine` on repos with root, nested, and legacy eslint and tsc configs, checking it adds a tool only when its command would load a config: `bash tests/house.sh` |
 | `tests/lookups.sh` | Runs `policy.sh`, `channels.sh`, and `house.sh` against stub `gh`, `curl`, and `npm` that fail on cue, checking a failed lookup reads unknown: `bash tests/lookups.sh` |
 | `tests/meter.sh` | Runs the meter and `outcomes.sh` on transcripts shaped like Claude Code's: `bash tests/meter.sh` |
@@ -106,7 +109,7 @@ A port, a differential harness, or a fuzzer is cheap to build now, and too big t
 | `recheck.sh` | What changed upstream since recon? |
 | `followup.sh` | Which of your open PRs and issues are waiting on you, a review bot, or a competing fix? |
 | `outcomes.sh` | What did each job spend, and did its PR merge? |
-| `practice.sh` | Across your jobs, what did you catch, steer, and throw away, and where are you drifting? |
+| `practice.sh` | Across your jobs, what did you catch, steer, and throw away, and where are you drifting? With `--by-month`: what each phase caught, and what slipped past them, per month |
 | `retro.sh` | Which bugs did this repo fix lately, so you can ask what design would have prevented them? |
 | `merge.sh` | Is every review comment answered, and can a maintainer revert your merge in one step? |
 | `house.sh` | What enforces style in this repo, and how? |
@@ -125,13 +128,14 @@ A port, a differential harness, or a fuzzer is cheap to build now, and too big t
 - **Reviewer recall.** Replayed against 23 public PRs, the reviewer named the maintainer's reason on 12 of 12 rejected ones. [research/reviewer-evals.md](research/reviewer-evals.md)
 - **Reviewer noise.** On 11 PRs merged clean, it raised a blocking finding on 5, down from 8 before the 2026-10-31 prompt change, and 4 of those 5 hold up on GitHub. The finding checks confirmed all 5 and refuted none, so the drop came from the prompt. `research/evals/run.sh` rescores every prompt change.
 - **Design sources.** Astro's factory, StrongDM's holdout scenarios, loki-mode's receipts, and others. [research/software-factories.md](research/software-factories.md)
+- **Rattle.** What a codebase that agents wrote, and a checker judges, shows about labeled verdicts, claims tagged by how they're known, and keeping a record of attacks. [research/rattle.md](research/rattle.md)
 - **Writing sources.** Brooker, Goedecke, Evans, *Docs for Developers*, and others, with what transfers from blog advice to PR text and what doesn't. [research/developer-writing.md](research/developer-writing.md)
 
 ## Auto mode, the sandbox, and a repo's own config
 
 Auto mode approves most commands without asking you, so the settings below put a few decisions back in your hands. They belong in your own `~/.claude/settings.json`, since a repo file would make a cloud session wait on a prompt nobody sees.
 
-**The skip flag.** `HOUSEGUEST_SKIP=1` takes a command past the gate. Under auto mode, only a sentence in the skill stops the agent from adding it on its own. Have Claude Code ask you every time:
+**The skip flag.** `HOUSEGUEST_SKIP=1` takes a command past the gate. On a branch with a ledger, it also writes what it skipped to `skipped.md`, and the PR's limits sentence has to name it. Under auto mode, only a sentence in the skill stops the agent from adding it on its own. Have Claude Code ask you every time:
 
 ```json
 { "permissions": { "ask": ["Bash(HOUSEGUEST_SKIP=1 *)", "Bash(* HOUSEGUEST_SKIP=1 *)"] } }
