@@ -40,6 +40,6 @@ On the next line, say what the verdict rests on, as `Basis: <run|read|argued>`:
 - `read`: you found it in the files without running anything: the code path traced line by line, the rule quoted from its file, the helper opened.
 - `argued`: some step rests on reasoning past what you ran or read, such as a caller you didn't open, a branch you assumed is taken, or what a function probably does from its name.
 
-Give the weakest basis any step of the verdict needs. A REFUTED that rests on a path that doesn't exist is `read`. Don't raise a basis to sound sure: an `argued` CONFIRMED goes to the user instead of costing a round, which is the point.
+Give the weakest basis any step of the verdict needs. The finding may end with the reviewer's own `Basis:`; that's its claim about its own steps, and yours comes from what you ran and read. A REFUTED that rests on a path that doesn't exist is `read`. Don't raise a basis to sound sure: an `argued` CONFIRMED goes to the user instead of costing a round, which is the point.
 
 Then 1 to 3 sentences and the evidence: the command and its output, or the quote with its `path:line`. For HOLDS-IF, end with `Holds if: <the fact>`, worded as a question a maintainer could answer in a line. For UNSURE, say what would settle it (hardware, an account, a maintainer's answer). Don't propose a fix or argue past what you found, and leave the clone as you got it.

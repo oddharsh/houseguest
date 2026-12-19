@@ -41,4 +41,12 @@ Tag each finding:
 
 A separate agent checks each Important finding alone, so write each to stand alone with its `path:line` and its case. When a finding is true only if something you can't see from the repo holds (what an external caller passes, what a deployment sets), keep it and end it with that fact as `Holds if: <the fact>`, so the checker knows what's left to settle. Group Important findings by bug class, with every instance in the diff listed under its class.
 
+End every finding with what it rests on, as `Basis: <run|read|argued>`:
+
+- **run:** you ran the input, test, or command, and the finding quotes what it printed.
+- **read:** every step is a line you opened and quote by `path:line`, a rule quoted with its file, or a peer by `path:line`.
+- **argued:** at least one step is inferred: a caller you didn't open, a value you assumed, a branch you reasoned through without reading.
+
+Give the weakest basis any step needs, and don't raise one to sound sure. An argued finding still belongs in the review when you'd hold the merge over it. The tag tells the checker which step to settle, and lets the eval score which kind of finding holds up.
+
 Open with `Important: N, Nit: N, Pre-existing: N`, and "No blocking issues" on the next line when Important is 0. Then list Important (likeliest closing reason first), Nits, and Pre-existing. End with `Lean: -N lines possible` when there are lean findings. Say "would merge" only if you would. Don't edit anything.

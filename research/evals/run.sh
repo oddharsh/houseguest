@@ -46,7 +46,9 @@
 #   corpus, which the checker never gets.
 #   On 2026-12-07 the CLI's default model returned a 404; pass --model.
 # score: recall (hits / recall cases) and noise (clean PRs with a blocking
-#   finding, and blocking findings per clean PR), as a table and scores.json.
+#   finding, and blocking findings per clean PR), each split by the Basis the
+#   reviewer tagged (run, read, argued; none for an untagged review), as a
+#   table and scores.json.
 #
 # review, verify, and judge need a logged-in `claude` CLI (`claude auth
 # status`). A session that can't run one can do those steps itself: write
@@ -288,8 +290,8 @@ This check runs offline, on a PR from the past. You can read files and run read-
 
 # shellcheck disable=SC2089  # a JSON schema, never run as a command
 JUDGE_SCHEMA='{"type":"object","required":["findings","verdict"],"properties":{
-  "findings":{"type":"array","items":{"type":"object","required":["summary","class"],"properties":{
-    "summary":{"type":"string"},"class":{"enum":["blocking","nit"]}}}},
+  "findings":{"type":"array","items":{"type":"object","required":["summary","class","basis"],"properties":{
+    "summary":{"type":"string"},"class":{"enum":["blocking","nit"]},"basis":{"enum":["run","read","argued","none"]}}}},
   "verdict":{"enum":["close","changes","merge"]},
   "hit":{"type":["boolean","null"]},"hit_rank":{"type":["integer","null"]},"why":{"type":"string"}}}'
 
@@ -415,19 +417,30 @@ score() {
   rows=$(for d in "$out"/keys/*/; do
     [ -f "$d/case.json" ] && [ -f "$d/judge.json" ] || continue
     jq -c --slurpfile j "$d/judge.json" '{set, url, agent, kind} + ($j[0] | {verdict, hit, hit_rank,
-      blocking: ([.findings[] | select(.class == "blocking")] | length), nits: ([.findings[] | select(.class == "nit")] | length)})' "$d/case.json"
+      blocking: ([.findings[] | select(.class == "blocking")] | length), nits: ([.findings[] | select(.class == "nit")] | length),
+      hit_basis: (if .hit and .hit_rank then (.findings[.hit_rank - 1].basis // "none") else null end),
+      blocking_bases: [.findings[] | select(.class == "blocking") | .basis // "none"]})' "$d/case.json"
   done | jq -s .)
-  jq '{
+  # by_basis splits by the Basis the reviewer gave each finding (agents/maintainer-review.md);
+  # "none" is a judge.json from before the reviewer tagged one. The review stage
+  # runs only read-only git, so here run stays near 0 and the split that matters
+  # is read against argued.
+  jq 'def bases(f): reduce f as $b ({run: 0, read: 0, argued: 0, none: 0}; .[$b] += 1);
+    {
     recall: ([.[] | select(.set == "recall")] | {n: length, hits: ([.[] | select(.hit)] | length),
-      first_finding: ([.[] | select(.hit_rank == 1)] | length)}),
+      first_finding: ([.[] | select(.hit_rank == 1)] | length),
+      by_basis: bases(.[] | select(.hit) | .hit_basis // "none")}),
     noise: ([.[] | select(.set == "noise")] | {n: length,
       flagged: ([.[] | select(.blocking > 0)] | length),
       blocking_per_pr: (if length > 0 then ([.[].blocking] | add) / length else null end),
-      would_merge: ([.[] | select(.verdict == "merge")] | length)}),
+      would_merge: ([.[] | select(.verdict == "merge")] | length),
+      by_basis: bases(.[].blocking_bases[])}),
     cases: .}' <<<"$rows" > "$out/scores.json"
   jq -r '.recall as $r | .noise as $z
     | "Recall: \($r.hits)/\($r.n) maintainer reasons named (\($r.first_finding) as the first finding).",
       "Noise: \($z.flagged)/\($z.n) clean PRs got a blocking finding; \($z.blocking_per_pr // 0 | . * 10 | round / 10) blocking findings per clean PR; \($z.would_merge)/\($z.n) called mergeable.",
+      "Hits by the basis of the finding that hit: \($r.by_basis | "run \(.run), read \(.read), argued \(.argued), none \(.none)").",
+      "Blocking findings on clean PRs by basis: \($z.by_basis | "run \(.run), read \(.read), argued \(.argued), none \(.none)").",
       "",
       (.cases[] | "\(.set)\t\(if .set == "recall" then (if .hit then "HIT #\(.hit_rank)" else "MISS" end) else "\(.blocking) blocking" end)\t\(.nits) nits\t\(.verdict)\t\(.url)")' "$out/scores.json"
 }
