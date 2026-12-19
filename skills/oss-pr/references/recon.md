@@ -112,6 +112,8 @@ An escape hatch `intent.md` found usually means a maintainer will point to it in
 
 Write the 3 objections this repo's maintainers would most likely raise, each with its basis (a doc, a closed PR's reason, a commit, a detail of the change). Use the rejection reasons in the dump; they are this reader's recorded doubts.
 
+One objection to check every time, before profiling or fixing anything: is the project retiring the code you're about to improve? Grep the module and its docs for `deprecated`, `legacy`, `retire`, and `remove`, and read the last year of commits and open issues touching it. A correct, measured speedup to a subsystem on its way out reads as effort spent in the wrong place. LLVM reviewers answered llvm#251998, a cache for the legacy pass manager, that the legacy manager should be retired, not improved (`research/ossperf.md`).
+
 **If the top objection would close the PR or issue** (duplicate, breaking change, works as designed, needs discussion first, out of scope), the decision can't be GO. Either fix the cause or decide STOP or ASK. Changing the framing doesn't fix the cause: a report against a recorded maintainer decision is still against it when it's filed as a feature request. Only new evidence the decision didn't weigh justifies ASK, posted in the thread where the decision was made.
 
 ## Check what the report cites
@@ -204,7 +206,7 @@ Run this check whenever the bug could let someone other than the site's or tool'
 - The issue carries a label that holds it for a decision (the dump's "labels that hold it for a decision" line: `needs-decision`, `needs-design`, `needs discussion`), and no maintainer has since said a PR is welcome. Quote the label in the ASK comment; the decision it waits on is the question to ask.
 - The issue has a Linear backlink (the dump's "Linear:" line) and the change is non-trivial. This applies only when you can't read the ticket; a readable one goes through "Linear tickets" above instead. The backlink means a maintainer filed the issue in a tracker you can't read, so a fix may already be under way there. Some teams sync every triaged issue, so the link alone says triaged, not taken; ask whether anyone is on it, and treat it as an objection to predict rather than a stop.
 
-**Go** when none of the above apply. A maintainer-confirmed bug with no open PR touching the same files is the best case. A label that invites a PR (`help wanted`, `good first issue`, `accepted`) counts as a maintainer's agreement to the change the issue describes, though not to a different one.
+**Go** when none of the above apply. A maintainer-confirmed bug with no open PR touching the same files is the best case. A label that invites a PR (`help wanted`, `good first issue`, `accepted`) counts as a maintainer's agreement to the change the issue describes, though not to a different one. So does a maintainer's open tracking issue that asks for a kind of change ("Performance improvements: benchmarks first, then allocations and serialization"), for changes of that kind. Reference it on the body's first line. 13 of one contributor's 18 merged opentelemetry-js perf PRs opened with `Refs #6100`, a maintainer's tracking issue, and none filed a separate issue first (`research/ossperf.md`).
 
 ### What ASK produces
 

@@ -6,7 +6,7 @@ Phase 3 runs a sweep when its trigger shows up in the change. The review loop ru
 
 ## The fence
 
-In someone else's repo, a sweep rewrites only lines inside your diff. Every instance outside it goes in `sweeps.md` as `path:line`. Phase 5 may mention them in one sentence of the body: "The same pattern shows up in 4 other places; happy to send those separately." Never widen the diff to finish a sweep. A repo-wide sweep is a second PR, and only after a maintainer asks for one (`defaults.md`, "Scope of a contribution").
+In someone else's repo, a sweep rewrites only lines inside your diff. Every instance outside it goes in `sweeps.md` as `path:line`. Phase 5 may mention them in one sentence of the body: "The same pattern shows up in 4 other places; happy to send those separately." Never widen the diff to finish a sweep. A repo-wide sweep is a second PR, and only after a maintainer asks for one (`defaults.md`, "Scope of a contribution"). An open tracking issue that asks for this kind of fix counts as asking. Then each further instance is its own PR, one package or module at a time, and its body opens by citing the merged first one. In open-telemetry/opentelemetry-js, 4 `Object.entries` PRs and 2 named-import PRs went this way under maintainer issue #6100. The repeats merged in 57 minutes to 7 days, because the reviewer had approved the argument once already (`research/ossperf.md`).
 
 The house rules still come first. If the module models state with optional fields, or the repo builds its regexes inline, follow it (`defaults.md`, "Where this conflicts with a repo"). A sweep that would make your code foreign gets listed and goes unapplied.
 
@@ -88,6 +88,41 @@ Each heading is also a handle. "Run the whole-rows sweep on `src/db`" is a compl
     PAT: { kind: string }
   ```
 - **Check:** the repo's benchmark on the path. `lean.md` asks for a number, so a hoist with no measurable change doesn't ship on its own merits.
+
+### Allocation on a JS hot path
+
+- **Trigger:** a function a profile shows on the hot path that builds throwaway arrays or objects per call: `Object.entries` in a loop, `Array.from` over an iterator, rest parameters forwarded with spread, `[seconds, nanos]` time tuples, a `WeakSet` that tracks one flag.
+- **Prompt:** "Find every per-call allocation in `<hot function>` that the result doesn't need, and replace each with the non-allocating form: an index loop over `Object.keys`, a plain loop instead of `Array.from`, `arguments` or fixed parameters instead of rest and spread, a number delta from `performance.now()`, a local boolean. Keep iteration order and `this` exactly as they were."
+- **Codemod:** find-only. ast-grep matches `for (const [$K, $V] of Object.entries($O)) $BODY` and `Array.from($X)`. Whether a match sits on a hot path takes the profile.
+- **Check:** `perf stat` retired instructions per operation on a pinned core, base against HEAD (`proof.md`, "Performance"), plus tests that pass on both. Replacing rest and spread can drop `this`: opentelemetry-js #7468 shipped that bug, and only a bot reviewer caught it.
+
+### Namespace imports compiled to getters
+
+- **Trigger:** `import * as x from '<package>'` in a TypeScript or ESM file that a bundler also emits as CommonJS.
+- **Prompt:** "Find every namespace import in `<scope>` whose CommonJS build wraps it in an interop helper (`__toESM`, `__importStar`), and switch it to named imports."
+- **Codemod:** find-only, `import * as $N from $S`; then read the emitted CJS for a getter-backed wrapper before rewriting.
+- **Check:** CommonJS and ESM measured separately, since only CJS should move. In opentelemetry-js #7355, rolldown's getter was 9.4% of samples, and `startSpan` plus `end` ran 85% faster.
+
+### Generic path for the common case
+
+- **Trigger:** a validator, sanitizer, or copier that runs its general algorithm on input that is almost always a primitive or plain ASCII, or calls a builtin the input can't need (`decodeURIComponent` on text with no `%`).
+- **Prompt:** "Find every generic routine in `<hot path>` that handles its most common input the slow way. Add a fast path that returns the same result for that input, checked first, and leave everything else on the old path."
+- **Codemod:** none. Which input is common shows only in a profile or real traffic.
+- **Check:** a differential run of the old and new routine over generated inputs that mix common and rare cases (`proof.md`, "Differential runs"), and a benchmark scoped to the inputs the fast path covers, with the rest shown flat. lz4 #2311 claims its gain only for inputs under 13 bytes and shows larger inputs unchanged.
+
+### CI work repeated or serialized
+
+- **Trigger:** a slow workflow run, a lint or typecheck step inside an OS x version matrix, "using 1 worker" in a test log, `push` and `pull_request` both firing on one branch, or the slowest tests taking exactly a sleep's length.
+- **Prompt:** "Read the per-step timings of `<run URL>`. Find the job everything waits on, then find work in it that runs more than once or on fewer cores than the runner has: lint per matrix cell, single-worker test runners, duplicate triggers, sleeps in replayed fixtures, a coverage tracer slower than the version allows, caches saved where the consumer can't restore them. Fix one per PR."
+- **Codemod:** find-only, `rg` over `.github/workflows` and test configs for `workers: 1`, `fetch-depth: 0`, `--flake8`, and lint steps under `matrix:`.
+- **Check:** wall time of the critical-path job on 2 hosted runs before and after, plus the test count and coverage unchanged. For parallel test runners, N repeated green runs. Skiffr #296 changed Playwright from 1 worker to 4 and cut e2e from 7m12s to 2m32s.
+
+### Eager imports of rarely used modules
+
+- **Trigger:** a server or CLI whose boot profile shows a wide `require` or import subtree for a module only one route, command, or disabled feature uses.
+- **Prompt:** "Find every top-level import in `<entry point>` whose module only `<one route, command, or flag-gated feature>` uses, and load it where it's used."
+- **Codemod:** none. Which modules a route uses takes reading the call sites.
+- **Check:** boot time and resident memory, 10 alternated runs each, with the feature off and on. Ghost #13645 cut boot time 31% this way. Ghost #10758 shows the limit: its native dependency broke installs and was reverted 5 days later.
 
 ### Unbounded loops, queues, and retries
 
