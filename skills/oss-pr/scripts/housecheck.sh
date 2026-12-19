@@ -90,7 +90,7 @@ added() { git diff -U0 "$mb" HEAD -- "$1" | awk '/^@@/{split($3,a,","); n=substr
 removed() { git diff -U0 "$mb" HEAD -- "$1" | awk '/^---/{next} /^-/{print substr($0,2)}'; }
 
 # --- Tools: the repo's own formatters and linters --------------------------------
-toolfiles() {  # toolfiles <tool>: changed files that tool understands
+toolfiles() {  # toolfiles <tool> [all]: changed files that tool understands and, without "all", the repo runs it on
   local re
   case "$1" in
     prettier|biome|dprint|deno) re='js|jsx|ts|tsx|mjs|cjs|mts|cts|json|jsonc|css|scss|md|mdx|yml|yaml|html|vue|svelte|astro' ;;
@@ -99,10 +99,17 @@ toolfiles() {  # toolfiles <tool>: changed files that tool understands
     clang-format) re='c|h|cc|cpp|cxx|hpp|hh|c\+\+|h\+\+|m|mm' ;; swift-format|swiftlint) re='swift' ;;
     rubocop) re='rb' ;; ktlint) re='kt|kts' ;; markdownlint) re='md|mdx' ;; *) re='.*' ;;
   esac
-  for f in $changed; do [ -f "$f" ] && echo "$f" | grep -q -i -E "\.($re)$" && printf '%s ' "$f"; done
+  for f in $changed; do
+    [ -f "$f" ] && echo "$f" | grep -q -i -E "\.($re)$" || continue
+    if [ "$1" = prettier ] && [ -z "${2:-}" ] && [ -n "$pscope" ]; then echo "$f" | grep -q -i -E "\.(${pscope%%	*})$" || continue; fi
+    printf '%s ' "$f"
+  done
 }
 bash "$here/house.sh" --machine --files "$(echo "$changed" | tr '\n' ',')" > "$tmp/tools"
 cfg_width=$(awk -F'\t' '$1=="LINEWIDTH"{print $2}' "$tmp/tools"); sed -i.bak '/^LINEWIDTH	/d' "$tmp/tools"
+# The extensions the repo runs prettier on and where that's written, as "ext|ext<TAB>where",
+# or empty when nothing narrows it below every file prettier understands.
+pscope=$(awk -F'\t' '$1=="SCOPE" && $2=="prettier"{print $3 "\t" $4}' "$tmp/tools"); sed -i.bak '/^SCOPE	/d' "$tmp/tools"
 # Which toolchain each Rust tool runs on, and why (house.sh resolves it from the CI job running it).
 toolchain_note=$(awk -F'\t' '$1=="TOOLCHAINNOTE"{print $2}' "$tmp/tools"); sed -i.bak '/^TOOLCHAINNOTE	/d' "$tmp/tools"
 # Tools the repo uses but not from its root (a nested eslint config or tsconfig): no command to run.
@@ -119,7 +126,12 @@ if [ ! -s "$tmp/tools" ]; then emit OK T0 "" "the repo configures no formatter o
 while IFS=$'\t' read -r name cmd; do
   [ -z "$name" ] && continue
   case "$name" in clippy|tsc|golangci-lint) [ -z "$full" ] && { emit NOTRUN "T:$name" "" "whole-project check; rerun with --full before opening the PR"; continue; } ;; esac
-  fl=$(toolfiles "$name"); [ -z "$fl" ] && continue
+  fl=$(toolfiles "$name")
+  if [ "$name" = prettier ] && [ -n "$pscope" ]; then
+    outside=$(for f in $(toolfiles prettier all); do case " $fl " in (*" $f "*) ;; (*) printf '%s ' "$f" ;; esac; done)
+    [ -n "$outside" ] && emit OK "T:prettier" "" "skipped ${outside% }: the repo runs prettier only on $(echo "${pscope%%	*}" | sed 's/|/, /g') files (${pscope#*	})"
+  fi
+  [ -z "$fl" ] && continue
   run=$(echo "$cmd" | sed "s#{FILES}#$fl#g")
   bin=$(echo "$run" | awk '{print $1}')
   if [ "$bin" = "npx" ] && [ -n "$fetch" ]; then run=$(echo "$run" | sed 's/npx --no-install /npx -y /')

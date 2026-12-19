@@ -539,5 +539,34 @@ hc 'PASS' 'a .js file under a tsconfig that includes only .ts'
 printf 'const two = 2;\nconsole.log(two);\n' > src/b.ts; git add .; git commit -q -m "Add b.ts"
 hc 'INCOMPLETE (1 check(s) not run)' 'a .ts file under that nested tsconfig' '**NOT RUN** T:tsc: no tsconfig.json at the repo root, and your files sit under src/tsconfig.json'
 
+# --- housecheck.sh: prettier checks only the file types the repo runs it on --------------
+# cloudflare-docs runs prettier on js, json, and astro files but never on its .mdx pages, so
+# prettier --check on a changed page FAILed on formatting the base copy already had (2026-12-19).
+# The stub prettier fails on any .mdx it's given and passes everything else.
+pretty() {  # pretty <dir> <package.json>: page.mdx and a.js changed on feat
+  repo "$1"
+  mkdir -p node_modules/.bin; printf 'node_modules\n' > .gitignore; printf '%s\n' "$2" > package.json
+  printf '#!/bin/bash\nfor a; do case "$a" in *.mdx) echo "[warn] $a"; exit 1 ;; esac; done\n' > node_modules/.bin/prettier
+  chmod +x node_modules/.bin/prettier
+  printf '# Page\n' > page.mdx; printf 'const one = 1;\n' > a.js
+  git add .; git commit -q -m "init"
+  git switch -q -c feat
+  printf '# Page\n\nA new line.\n' > page.mdx; printf 'const one = 1;\nconsole.log(one);\n' > a.js
+  git commit -q -am "Edit the page and a.js"
+}
+pretty "$W/prettier-scripts" '{"devDependencies": {"prettier": "3.6.2"}, "scripts": {"format:check": "prettier --check \"**/*.{js,json}\""}}'
+hc 'PASS' 'format:check covers *.{js,json}; page.mdx and a.js changed' 'skipped page.mdx: the repo runs prettier only on js, json files (package.json script format:check)'
+cases=$((cases + 1))
+grep -q -F 'ok T:prettier: `node_modules/.bin/prettier --check a.js ` clean' .git/houseguest/feat/house.md \
+  || miss "prettier didn't run on a.js, which format:check covers: $(grep 'T:' .git/houseguest/feat/house.md)"
+pretty "$W/prettier-staged" '{"devDependencies": {"prettier": "3.6.2"}, "lint-staged": {"*.{js,css}": "prettier --write", "*.mdx": "markdownlint"}}'
+hc 'PASS' 'lint-staged runs prettier on *.{js,css} and something else on *.mdx' 'skipped page.mdx: the repo runs prettier only on js, css files (package.json lint-staged *.{js,css})'
+pretty "$W/prettier-mdx" '{"devDependencies": {"prettier": "3.6.2"}, "scripts": {"format:check": "prettier --check \"**/*.{js,mdx}\""}}'
+hc 'FAIL (1 to fix)' 'format:check covers *.{js,mdx}; page.mdx is unformatted' '**FAIL** T:prettier'
+pretty "$W/prettier-all" '{"devDependencies": {"prettier": "3.6.2"}, "scripts": {"format:check": "prettier --check ."}}'
+hc 'FAIL (1 to fix)' 'format:check runs prettier on the whole tree' '**FAIL** T:prettier'
+pretty "$W/prettier-none" '{"devDependencies": {"prettier": "3.6.2"}}'
+hc 'FAIL (1 to fix)' 'prettier is a dependency, but nothing says which files it runs on' '**FAIL** T:prettier'
+
 echo "$cases cases, $failed failed"
 [ "$failed" -eq 0 ]
