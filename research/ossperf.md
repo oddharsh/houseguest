@@ -126,7 +126,7 @@ The habit was optional: 14 of his 18 merged OTel JS PRs had no fork twin. It ear
 
 ## What houseguest should take from this
 
-Most of houseguest's proof and copy rules already match what worked here: red-green, one concern per PR, the limits sentence, matching the repo's template, and the hillclimb log. These are the gaps, each as a proposal for a separate change:
+Most of houseguest's proof and copy rules already match what worked here: red-green, one concern per PR, the limits sentence, matching the repo's template, and the hillclimb log. These were the gaps. Each one below landed in the named reference file, except the issue-first half of item 5: recon's "Ask first" already sends a repo with a required issue or discussion to ASK.
 
 1. **`proof.md`, Performance: choose the instrument by the noise.** When wall-clock spread is comparable to the expected effect, measure retired instructions and cycles with `perf stat` on a pinned core. Subtract a zero-work run, and alternate builds across rounds. Today the section asks for 10 wall-clock runs with median and spread, which can't see a 5% change under 10% noise.
 2. **`proof.md`, Performance: a control row that moves means the instrument is broken.** Run one benchmark row that exercises unchanged code. If it moves outside the noise, stop and fix the instrument before claiming anything (7431).
