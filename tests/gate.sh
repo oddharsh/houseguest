@@ -543,10 +543,11 @@ hc 'INCOMPLETE (1 check(s) not run)' 'a .ts file under that nested tsconfig' '**
 # cloudflare-docs runs prettier on js, json, and astro files but never on its .mdx pages, so
 # prettier --check on a changed page FAILed on formatting the base copy already had (2026-12-19).
 # The stub formatter fails on any .mdx it's given and passes everything else.
-pretty() {  # pretty <dir> <package.json> [bin]: page.mdx and a.js changed on feat
+pretty() {  # pretty <dir> <package.json> [bin] [biome.json]: page.mdx and a.js changed on feat
   local bin=${3:-prettier}
   repo "$1"
   mkdir -p node_modules/.bin; printf 'node_modules\n' > .gitignore; printf '%s\n' "$2" > package.json
+  [ -n "${4:-}" ] && printf '%s\n' "$4" > biome.json
   printf '#!/bin/bash\nfor a; do case "$a" in *.mdx) echo "[warn] $a"; exit 1 ;; esac; done\n' > "node_modules/.bin/$bin"
   chmod +x "node_modules/.bin/$bin"
   printf '# Page\n' > page.mdx; printf 'const one = 1;\n' > a.js
@@ -580,6 +581,21 @@ pretty "$W/biome-staged" '{"devDependencies": {"@biomejs/biome": "2.3.8"}, "lint
 hc 'PASS' 'lint-staged runs biome on *.{js,ts}' 'skipped page.mdx: the repo runs biome only on js, ts files (package.json lint-staged *.{js,ts})'
 pretty "$W/biome-bare" '{"devDependencies": {"@biomejs/biome": "2.3.8"}, "scripts": {"lint": "biome ci"}}' biome
 hc 'FAIL (1 to fix)' 'lint runs biome ci with no path, so on every file' '**FAIL** T:biome'
+# biome also skips what biome.json's files.includes leaves out, whatever paths it's given.
+B='{"devDependencies": {"@biomejs/biome": "2.3.8"}}'
+pretty "$W/biome-includes" "$B" biome '{"files": {"includes": ["**/*.js", "!**/*.test.js"]}}'
+hc 'PASS' 'biome.json files.includes selects **/*.js' 'skipped page.mdx: the repo runs biome only on js files (biome.json files.includes)'
+cases=$((cases + 1))
+grep -q -F 'ok T:biome: `node_modules/.bin/biome check a.js ` clean' .git/houseguest/feat/house.md \
+  || miss "biome didn't run on a.js, which files.includes selects: $(grep 'T:' .git/houseguest/feat/house.md)"
+pretty "$W/biome-include-v1" "$B" biome '{"files": {"include": ["src/**/*.ts", "**/*.js"]}}'
+hc 'PASS' 'Biome 1 biome.json files.include selects *.ts and *.js' 'skipped page.mdx: the repo runs biome only on ts, js files (biome.json files.includes)'
+pretty "$W/biome-both" '{"devDependencies": {"@biomejs/biome": "2.3.8"}, "scripts": {"check": "biome check \"**/*.{js,mdx}\""}}' biome '{"files": {"includes": ["**/*.{js,ts}"]}}'
+hc 'PASS' 'check names *.{js,mdx} but files.includes only *.{js,ts}' 'skipped page.mdx: the repo runs biome only on js files (package.json script check, biome.json files.includes)'
+pretty "$W/biome-disjoint" '{"devDependencies": {"@biomejs/biome": "2.3.8"}, "scripts": {"check": "biome check \"**/*.mdx\""}}' biome '{"files": {"includes": ["**/*.js"]}}'
+hc 'PASS' 'check names only *.mdx, files.includes only *.js: keep the files.includes list' 'skipped page.mdx: the repo runs biome only on js files (biome.json files.includes)'
+pretty "$W/biome-includes-all" "$B" biome '{"files": {"includes": ["**", "!dist"]}}'
+hc 'FAIL (1 to fix)' 'biome.json files.includes selects every file' '**FAIL** T:biome'
 
 echo "$cases cases, $failed failed"
 [ "$failed" -eq 0 ]

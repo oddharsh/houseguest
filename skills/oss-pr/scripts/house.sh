@@ -70,14 +70,11 @@ repo_flags() {
 withflags() {  # withflags <bin> [drop-regex]: " <flags>" to splice into the command
   local r; r=$(repo_flags "$1" "${2:-}"); [ -n "$r" ] && printf ' %s' "${r%%	*}"
 }
-# fmt_scope <bin>: the file extensions the repo runs formatter <bin> (prettier, oxfmt, biome) on, read
-# from the globs its package.json scripts, CI run lines, and lint-staged config hand it, as
-# "ext|ext<TAB>where". cloudflare-docs runs prettier on js, json, and astro files but never on its .mdx
-# pages. Prints nothing when one of them reaches every file type (a folder, a glob with no extension,
-# or no glob at all, since oxfmt and biome format the whole tree when given no path) or none names a
-# glob, and then housecheck runs <bin> on every changed file it understands. .prettierignore needs no
-# reading: prettier skips the files it lists even when they're passed by name.
-fmt_scope() {
+# glob_scope: the file extensions named by the globs in "where<TAB>args" lines on stdin, as
+# "ext|ext<TAB>where". Prints nothing when one line reaches every file type (a folder, a glob with no
+# extension, or no glob at all, since oxfmt and biome format the whole tree when given no path) or no
+# line names a glob, and then housecheck runs the formatter on every changed file it understands.
+glob_scope() {
   local src args t ext exts="" where="" every="" toks globbed
   while IFS=$'\t' read -r src args; do
     read -r -a toks <<< "$(echo "$args" | tr -d "\"'")"   # read -a splits words without globbing them
@@ -95,7 +92,16 @@ fmt_scope() {
       exts="$exts $ext"; case ", $where, " in *", $src, "*) ;; *) where="${where:+$where, }$src" ;; esac
     done
     [ -n "$globbed" ] || every=1
-  done < <(
+  done
+  [ -z "$every" ] && [ -n "$exts" ] && printf '%s\t%s\n' "$(echo "$exts" | tr ' ' '\n' | awk 'NF && !seen[tolower($0)]++' | paste -sd'|' -)" "$where"
+}
+# fmt_scope <bin>: the file extensions the repo runs formatter <bin> (prettier, oxfmt, biome) on, read
+# from the globs its package.json scripts, CI run lines, and lint-staged config hand it, as
+# "ext|ext<TAB>where". cloudflare-docs runs prettier on js, json, and astro files but never on its .mdx
+# pages. .prettierignore needs no reading: prettier skips the files it lists even when they're passed
+# by name.
+fmt_scope() {
+  {
     invocations | grep -E "(^|[[:space:]/])$1([[:space:]]|$)" \
       | sed -E "s#^([^	]*)	(.*[[:space:]/])?$1([[:space:]]|$)#\1	#; s/(&&|\|\||;|\|).*//"
     for c in package.json .lintstagedrc .lintstagedrc.json; do
@@ -103,8 +109,19 @@ fmt_scope() {
       jq -r --arg c "$c" --arg b "$1" 'if $c == "package.json" then ."lint-staged" // {} else . end | to_entries[]
         | select(.value | tostring | test("(^|[^-a-z])" + $b + "([^-a-z]|$)")) | "\($c) lint-staged \(.key)\t\(.key)"' "$c" 2>/dev/null
     done
-  )
-  [ -z "$every" ] && [ -n "$exts" ] && printf '%s\t%s\n' "$(echo "$exts" | tr ' ' '\n' | awk 'NF && !seen[tolower($0)]++' | paste -sd'|' -)" "$where"
+  } | glob_scope
+}
+# biome_scope: the file extensions the root biome.json lets biome process, from files.includes
+# (files.include in Biome 1), as "ext|ext<TAB>where". Its "!" patterns only exclude, so leaving them
+# out keeps the list a superset. A biome.jsonc with comments doesn't parse, and then nothing narrows.
+biome_scope() {
+  local c
+  for c in biome.json biome.jsonc; do
+    [ -f "$c" ] || continue
+    jq -r --arg c "$c" '(.files.includes // .files.include // empty) | map(select(startswith("!") | not))
+      | "\($c) files.includes\t\(join(" "))"' "$c" 2>/dev/null | glob_scope
+    return
+  done
 }
 F='{FILES}'   # housecheck.sh substitutes the changed files here
 # Config files can sit in a folder above the changed files (wpt keeps flake8's in tools/).
@@ -133,9 +150,17 @@ fi
 tools="" skipped="" advisory="" scopes=""
 add() { tools="$tools$1	$2
 "; }
-# scope <bin>: record which file types the repo runs formatter <bin> on, when fmt_scope narrows it.
+# scope <bin>: record which file types the repo runs formatter <bin> on, when anything narrows it.
 scope() {
-  local s; s=$(fmt_scope "$1")
+  local s c="" both
+  s=$(fmt_scope "$1")
+  [ "$1" = biome ] && c=$(biome_scope)
+  # biome processes only files both its paths and biome.json select: keep the extensions in both lists.
+  # When none are, keep biome.json's list, which checks more files rather than fewer.
+  if [ -n "$c" ] && [ -n "$s" ]; then
+    both=$(echo "${s%%	*}" | tr '|' '\n' | awk -v keep="${c%%	*}" 'BEGIN { n = split(tolower(keep), k, "|"); for (i = 1; i <= n; i++) m[k[i]] = 1 } m[tolower($0)]' | paste -sd'|' -)
+    if [ -n "$both" ]; then s="$both	${s#*	}, ${c#*	}"; else s=$c; fi
+  elif [ -n "$c" ]; then s=$c; fi
   if [ -n "$s" ]; then scopes="${scopes}SCOPE	$1	$s
 "; fi
 }
