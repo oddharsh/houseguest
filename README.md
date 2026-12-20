@@ -130,6 +130,7 @@ A port, a differential harness, or a fuzzer is cheap to build now, and too big t
 - **Design sources.** Astro's factory, StrongDM's holdout scenarios, loki-mode's receipts, and others. [research/software-factories.md](research/software-factories.md)
 - **Rattle.** What a codebase that agents wrote, and a checker judges, shows about labeled verdicts, claims tagged by how they're known, and keeping a record of attacks. [research/rattle.md](research/rattle.md)
 - **Writing sources.** Brooker, Goedecke, Evans, *Docs for Developers*, and others, with what transfers from blog advice to PR text and what doesn't. [research/developer-writing.md](research/developer-writing.md)
+- **Performance PRs.** 161 PRs by one perf contributor across 24 repos: what merged (one function, one checkable argument, instruction counts), and what got withdrawn or closed (bundles, parallel parsers, skipped contributing rules). [research/ossperf.md](research/ossperf.md)
 
 ## Auto mode, the sandbox, and a repo's own config
 

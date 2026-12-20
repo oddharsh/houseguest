@@ -41,7 +41,14 @@ A class-4 finding runs the normal phases from phase 0, like any other job (`fork
 
 A memory-safety crash is probably a vulnerability, so it goes through recon's "Security reports" before anything public.
 
-Post one at a time, and let the first one's reception set the pace for the rest. A dozen PRs from a stranger in a week reads as the flood SKILL.md opens on, however good each one is.
+A speed climb harvests the same way. Run the climb in the user's fork (`proof.md`, "Hillclimbing"), one commit per step, and sort the kept steps in 2 groups:
+
+- **Steps that keep observable behavior.** Each goes upstream as its own job, in climb order.
+- **Steps that change behavior.** These include a getter where a field was, a different randomness source, and a skipped pass that a plugin could observe. They stay home, and at most become one issue proposing the design, with the climb table attached.
+
+A contributor's fork PR "experiment: make span creation 2-4x cheaper" (daniellockyer/opentelemetry-js#3) did exactly this. It reached 2.1x fewer cycles for a bare span over 6 steps, listed its own compatibility breaks, and sent only step 1 upstream, where it merged as opentelemetry-js#7354 (`research/ossperf.md`).
+
+Post one at a time, and let the first one's reception set the pace for the rest. A dozen PRs from a stranger in a week reads as the flood SKILL.md opens on, however good each one is. Even with a maintainer's tracking issue behind them, a run of 19 perf PRs in 26 days to opentelemetry-js was followed within a week by an `AGENTS.md` asking contributors to agree on an approach before non-trivial changes. The PRs went out in bursts of 2 to 5, each burst waiting until the last was reviewed.
 
 Nothing about the harvest project gets posted upstream. The PR body may say how the user found the bug in one true sentence ("Found by differential testing against a port"), and stops there: no link pitching the port, no offer to contribute the harness. If a maintainer asks for the harness, that's a new conversation they started.
 
