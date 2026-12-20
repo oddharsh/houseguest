@@ -70,20 +70,22 @@ repo_flags() {
 withflags() {  # withflags <bin> [drop-regex]: " <flags>" to splice into the command
   local r; r=$(repo_flags "$1" "${2:-}"); [ -n "$r" ] && printf ' %s' "${r%%	*}"
 }
-# prettier_scope: the file extensions the repo runs prettier on, read from the globs its package.json
-# scripts, CI run lines, and lint-staged config hand it, as "ext|ext<TAB>where". cloudflare-docs runs
-# it on js, json, and astro files but never on its .mdx pages. Prints nothing when one of them reaches
-# every file type (a folder, or a glob with no extension) or none names a glob, and then housecheck
-# runs prettier on every changed file it understands. .prettierignore needs no reading: prettier
-# skips the files it lists even when they're passed by name.
-prettier_scope() {
-  local src args t ext exts="" where="" every="" toks
+# fmt_scope <bin>: the file extensions the repo runs formatter <bin> (prettier, oxfmt, biome) on, read
+# from the globs its package.json scripts, CI run lines, and lint-staged config hand it, as
+# "ext|ext<TAB>where". cloudflare-docs runs prettier on js, json, and astro files but never on its .mdx
+# pages. Prints nothing when one of them reaches every file type (a folder, a glob with no extension,
+# or no glob at all, since oxfmt and biome format the whole tree when given no path) or none names a
+# glob, and then housecheck runs <bin> on every changed file it understands. .prettierignore needs no
+# reading: prettier skips the files it lists even when they're passed by name.
+fmt_scope() {
+  local src args t ext exts="" where="" every="" toks globbed
   while IFS=$'\t' read -r src args; do
     read -r -a toks <<< "$(echo "$args" | tr -d "\"'")"   # read -a splits words without globbing them
+    globbed=""
     for t in ${toks[@]+"${toks[@]}"}; do
       case "$t" in
         -*) continue ;;
-        *'*'*) ext=${t##*/}; ext=${ext#*.}
+        *'*'*) globbed=1; ext=${t##*/}; ext=${ext#*.}
           case "$ext" in
             '{'*'}') ext=$(echo "$ext" | tr -d '{}' | tr ',' ' ') ;;
             *[!A-Za-z0-9]*) every=1; continue ;;
@@ -92,13 +94,14 @@ prettier_scope() {
       esac
       exts="$exts $ext"; case ", $where, " in *", $src, "*) ;; *) where="${where:+$where, }$src" ;; esac
     done
+    [ -n "$globbed" ] || every=1
   done < <(
-    invocations | grep -E "(^|[[:space:]/])prettier([[:space:]]|$)" \
-      | sed -E "s#^([^	]*)	(.*[[:space:]/])?prettier([[:space:]]|$)#\1	#; s/(&&|\|\||;|\|).*//"
+    invocations | grep -E "(^|[[:space:]/])$1([[:space:]]|$)" \
+      | sed -E "s#^([^	]*)	(.*[[:space:]/])?$1([[:space:]]|$)#\1	#; s/(&&|\|\||;|\|).*//"
     for c in package.json .lintstagedrc .lintstagedrc.json; do
       [ -f "$c" ] || continue
-      jq -r --arg c "$c" 'if $c == "package.json" then ."lint-staged" // {} else . end | to_entries[]
-        | select(.value | tostring | test("(^|[^-a-z])prettier([^-a-z]|$)")) | "\($c) lint-staged \(.key)\t\(.key)"' "$c" 2>/dev/null
+      jq -r --arg c "$c" --arg b "$1" 'if $c == "package.json" then ."lint-staged" // {} else . end | to_entries[]
+        | select(.value | tostring | test("(^|[^-a-z])" + $b + "([^-a-z]|$)")) | "\($c) lint-staged \(.key)\t\(.key)"' "$c" 2>/dev/null
     done
   )
   [ -z "$every" ] && [ -n "$exts" ] && printf '%s\t%s\n' "$(echo "$exts" | tr ' ' '\n' | awk 'NF && !seen[tolower($0)]++' | paste -sd'|' -)" "$where"
@@ -127,9 +130,15 @@ if [ -f package.json ] && ! jq empty package.json 2>/dev/null; then
   pkgjson_bad="- package.json doesn't parse as JSON, so what it would say here is unknown, not absent"
   echo "house.sh: package.json doesn't parse as JSON; its scripts, packageManager, and engines are left out" >&2
 fi
-tools="" skipped="" advisory="" pscope=""
+tools="" skipped="" advisory="" scopes=""
 add() { tools="$tools$1	$2
 "; }
+# scope <bin>: record which file types the repo runs formatter <bin> on, when fmt_scope narrows it.
+scope() {
+  local s; s=$(fmt_scope "$1")
+  if [ -n "$s" ]; then scopes="${scopes}SCOPE	$1	$s
+"; fi
+}
 # notrun <tool> <why>: the repo uses the tool, but not in a way housecheck can run from the root,
 # so housecheck reports NOT RUN with the reason instead of a FAIL from a command with no config.
 notrun() { skipped="${skipped}NOTRUN	$1	$2
@@ -147,9 +156,9 @@ above() {
 
 # --- Formatters and linters, by what the repo configures ----------------------
 if want 'js|jsx|ts|tsx|mjs|cjs|mts|cts|json|jsonc|css|scss|md|mdx|yml|yaml|html|vue|svelte|astro'; then
-  if has '(^|/)(\.prettierrc[^/]*|prettier\.config\.[a-z]+)$' || dep prettier; then add prettier "$(jsrun prettier) --check$(withflags prettier '--check|-c|--list-different|-l') $F"; pscope=$(prettier_scope); fi
-  if has '(^|/)\.oxfmtrc\.jsonc?$' || dep oxfmt; then add oxfmt "$(jsrun oxfmt) --check $F"; fi
-  if has '(^|/)biome\.jsonc?$' || dep @biomejs/biome; then add biome "$(jsrun biome) check $F"; fi
+  if has '(^|/)(\.prettierrc[^/]*|prettier\.config\.[a-z]+)$' || dep prettier; then add prettier "$(jsrun prettier) --check$(withflags prettier '--check|-c|--list-different|-l') $F"; scope prettier; fi
+  if has '(^|/)\.oxfmtrc\.jsonc?$' || dep oxfmt; then add oxfmt "$(jsrun oxfmt) --check $F"; scope oxfmt; fi
+  if has '(^|/)biome\.jsonc?$' || dep @biomejs/biome; then add biome "$(jsrun biome) check $F"; scope biome; fi
   if has '(^|/)dprint\.jsonc?$|(^|/)\.dprint\.jsonc?$'; then add dprint "dprint check $F"; fi
   if has '(^|/)deno\.jsonc?$'; then add deno "deno fmt --check $F && deno lint $F"; fi
 fi
@@ -289,7 +298,7 @@ for spec in '\.editorconfig:max_line_length *= *([0-9]+)' '\.flake8|flake8\.ini|
   w=$(cat_tracked "$cf" | grep -m1 -E "${spec#*:}" | grep -o -E '[0-9]+' | tail -1)
   [ -n "$w" ] && { width="$w"; width_src="$cf"; break; }
 done
-if [ -n "$machine" ]; then printf '%s%s%s' "$tools" "$skipped" "$advisory"; [ -n "$pscope" ] && printf 'SCOPE\tprettier\t%s\n' "$pscope"; [ -n "$width" ] && printf 'LINEWIDTH\t%s\n' "$width"; printf '%s' "$tcnotes" | sed 's/^/TOOLCHAINNOTE	/'; exit 0; fi
+if [ -n "$machine" ]; then printf '%s%s%s%s' "$tools" "$skipped" "$advisory" "$scopes"; [ -n "$width" ] && printf 'LINEWIDTH\t%s\n' "$width"; printf '%s' "$tcnotes" | sed 's/^/TOOLCHAINNOTE	/'; exit 0; fi
 
 echo "## House rules"
 echo
