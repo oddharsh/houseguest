@@ -90,8 +90,9 @@ added() { git diff -U0 "$mb" HEAD -- "$1" | awk '/^@@/{split($3,a,","); n=substr
 removed() { git diff -U0 "$mb" HEAD -- "$1" | awk '/^---/{next} /^-/{print substr($0,2)}'; }
 
 # --- Tools: the repo's own formatters and linters --------------------------------
-toolfiles() {  # toolfiles <tool>: changed files that tool understands
-  local re
+toolfiles() {  # toolfiles <tool> [all]: changed files that tool understands and, without "all", the repo runs it on
+  local re sc=""
+  [ -z "${2:-}" ] && sc=$(scope_of "$1")
   case "$1" in
     prettier|biome|dprint|deno) re='js|jsx|ts|tsx|mjs|cjs|mts|cts|json|jsonc|css|scss|md|mdx|yml|yaml|html|vue|svelte|astro' ;;
     eslint|oxlint) re='js|jsx|ts|tsx|mjs|cjs|mts|cts|vue|svelte' ;;
@@ -99,10 +100,18 @@ toolfiles() {  # toolfiles <tool>: changed files that tool understands
     clang-format) re='c|h|cc|cpp|cxx|hpp|hh|c\+\+|h\+\+|m|mm' ;; swift-format|swiftlint) re='swift' ;;
     rubocop) re='rb' ;; ktlint) re='kt|kts' ;; markdownlint) re='md|mdx' ;; *) re='.*' ;;
   esac
-  for f in $changed; do [ -f "$f" ] && echo "$f" | grep -q -i -E "\.($re)$" && printf '%s ' "$f"; done
+  for f in $changed; do
+    [ -f "$f" ] && echo "$f" | grep -q -i -E "\.($re)$" || continue
+    if [ -n "$sc" ]; then echo "$f" | grep -q -i -E "\.(${sc%%	*})$" || continue; fi
+    printf '%s ' "$f"
+  done
 }
 bash "$here/house.sh" --machine --files "$(echo "$changed" | tr '\n' ',')" > "$tmp/tools"
 cfg_width=$(awk -F'\t' '$1=="LINEWIDTH"{print $2}' "$tmp/tools"); sed -i.bak '/^LINEWIDTH	/d' "$tmp/tools"
+# The extensions the repo runs each formatter on and where that's written, as "tool<TAB>ext|ext<TAB>where".
+# A formatter with no line runs on every changed file it understands.
+awk -F'\t' '$1=="SCOPE"{print $2 "\t" $3 "\t" $4}' "$tmp/tools" > "$tmp/scopes"; sed -i.bak '/^SCOPE	/d' "$tmp/tools"
+scope_of() { awk -F'\t' -v t="$1" '$1==t{print $2 "\t" $3}' "$tmp/scopes"; }
 # Which toolchain each Rust tool runs on, and why (house.sh resolves it from the CI job running it).
 toolchain_note=$(awk -F'\t' '$1=="TOOLCHAINNOTE"{print $2}' "$tmp/tools"); sed -i.bak '/^TOOLCHAINNOTE	/d' "$tmp/tools"
 # Tools the repo uses but not from its root (a nested eslint config or tsconfig): no command to run.
@@ -119,7 +128,13 @@ if [ ! -s "$tmp/tools" ]; then emit OK T0 "" "the repo configures no formatter o
 while IFS=$'\t' read -r name cmd; do
   [ -z "$name" ] && continue
   case "$name" in clippy|tsc|golangci-lint) [ -z "$full" ] && { emit NOTRUN "T:$name" "" "whole-project check; rerun with --full before opening the PR"; continue; } ;; esac
-  fl=$(toolfiles "$name"); [ -z "$fl" ] && continue
+  fl=$(toolfiles "$name")
+  sc=$(scope_of "$name")
+  if [ -n "$sc" ]; then
+    outside=$(for f in $(toolfiles "$name" all); do case " $fl " in (*" $f "*) ;; (*) printf '%s ' "$f" ;; esac; done)
+    [ -n "$outside" ] && emit OK "T:$name" "" "skipped ${outside% }: the repo runs $name only on $(echo "${sc%%	*}" | sed 's/|/, /g') files (${sc#*	})"
+  fi
+  [ -z "$fl" ] && continue
   run=$(echo "$cmd" | sed "s#{FILES}#$fl#g")
   bin=$(echo "$run" | awk '{print $1}')
   if [ "$bin" = "npx" ] && [ -n "$fetch" ]; then run=$(echo "$run" | sed 's/npx --no-install /npx -y /')
