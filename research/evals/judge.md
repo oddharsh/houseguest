@@ -9,7 +9,7 @@ You grade one run of a code reviewer against a pull request whose real outcome i
 
    basis: copy the `Basis:` the reply gives that finding (run, read, or argued), or none when it gives none. Copy it as written, even where you'd have tagged it differently: the score checks the reviewer's own tags against outcomes.
 
-   When checks follow the reply, grade the review the contributor would get after them: leave out every finding a check marks REFUTED, and mark one it marks PRE-EXISTING, HOLDS-IF, or UNSURE, or CONFIRMED with the check's basis argued, a nit. Grade findings the checks don't cover as usual.
+   When checks follow the reply, grade the review the contributor would get after them: leave out every finding a check marks REFUTED, and mark one it marks PRE-EXISTING, HOLDS-IF, UNSURE, or ARGUED (the reviewer's own basis was argued, so it went to the user unchecked), or CONFIRMED with the check's basis argued, a nit. Grade findings the checks don't cover as usual.
 
 3. verdict: what the reviewer recommends overall. "close" if it says close or reject, "merge" if it says it would merge (with or without nits), otherwise "changes".
 

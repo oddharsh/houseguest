@@ -32,7 +32,9 @@
 # verify: list the review's Important findings, then run agents/finding-check.md
 #   on each one alone, in the case's repo and as offline as the review. The
 #   verdicts go in checks.json; the judge drops what they refute, as the skill
-#   keeps a refuted finding from starting a round.
+#   keeps a refuted finding from starting a round. A finding the reviewer tagged
+#   Basis: argued gets no check and an ARGUED row, which the judge grades a nit,
+#   as the skill sends it to the user.
 # judge: a second model splits the review into findings, marks each blocking or
 #   nit, and for the recall set says whether one names the maintainer's reason.
 # checkeval: score agents/finding-check.md alone, on findings whose truth is
@@ -46,9 +48,10 @@
 #   corpus, which the checker never gets.
 #   On 2026-12-07 the CLI's default model returned a 404; pass --model.
 # score: recall (hits / recall cases) and noise (clean PRs with a blocking
-#   finding, and blocking findings per clean PR), each split by the Basis the
-#   reviewer tagged (run, read, argued; none for an untagged review), as a
-#   table and scores.json.
+#   finding, and blocking findings per clean PR), then hits, clean-PR blocking
+#   findings, and nits on every PR, each split by the Basis the reviewer tagged
+#   (run, read, argued; none for an untagged review), as a table and
+#   scores.json.
 #
 # review, verify, and judge need a logged-in `claude` CLI (`claude auth
 # status`). A session that can't run one can do those steps itself: write
@@ -250,6 +253,13 @@ $(cat "$dir/review.md")
   local cost calls=1
   cost=$(jq .total_cost_usd <<<"$list")
   while IFS= read -r finding; do
+    # The skill sends a finding the reviewer tagged argued to the user, never to a check. Its
+    # last Basis line is the tag; an earlier one can be quoted text.
+    if jq -e '[splits("\n") | select(test("Basis:"))] | last // "" | test("Basis:[*_` ]*argued")' <<<"$finding" >/dev/null; then
+      checks=$(jq -c --argjson f "$finding" '. + [{finding: $f, verdict: "ARGUED", basis: "argued",
+        evidence: "The reviewer tagged it Basis: argued, so it goes to the user unchecked."}]' <<<"$checks")
+      continue
+    fi
     res=$(check_one "$dir" "$repo" "$finding") \
       || { echo "verify: $(basename "$dir") failed a check" >&2; return; }
     cost=$(jq --argjson c "$cost" '$c + .cost_usd' <<<"$res"); calls=$((calls + 1))
@@ -419,7 +429,8 @@ score() {
     jq -c --slurpfile j "$d/judge.json" '{set, url, agent, kind} + ($j[0] | {verdict, hit, hit_rank,
       blocking: ([.findings[] | select(.class == "blocking")] | length), nits: ([.findings[] | select(.class == "nit")] | length),
       hit_basis: (if .hit and .hit_rank then (.findings[.hit_rank - 1].basis // "none") else null end),
-      blocking_bases: [.findings[] | select(.class == "blocking") | .basis // "none"]})' "$d/case.json"
+      blocking_bases: [.findings[] | select(.class == "blocking") | .basis // "none"],
+      nit_bases: [.findings[] | select(.class == "nit") | .basis // "none"]})' "$d/case.json"
   done | jq -s .)
   # by_basis splits by the Basis the reviewer gave each finding (agents/maintainer-review.md);
   # "none" is a judge.json from before the reviewer tagged one. The review stage
@@ -435,12 +446,14 @@ score() {
       blocking_per_pr: (if length > 0 then ([.[].blocking] | add) / length else null end),
       would_merge: ([.[] | select(.verdict == "merge")] | length),
       by_basis: bases(.[].blocking_bases[])}),
+    nits: {by_basis: bases(.[].nit_bases[])},
     cases: .}' <<<"$rows" > "$out/scores.json"
   jq -r '.recall as $r | .noise as $z
     | "Recall: \($r.hits)/\($r.n) maintainer reasons named (\($r.first_finding) as the first finding).",
       "Noise: \($z.flagged)/\($z.n) clean PRs got a blocking finding; \($z.blocking_per_pr // 0 | . * 10 | round / 10) blocking findings per clean PR; \($z.would_merge)/\($z.n) called mergeable.",
       "Hits by the basis of the finding that hit: \($r.by_basis | "run \(.run), read \(.read), argued \(.argued), none \(.none)").",
       "Blocking findings on clean PRs by basis: \($z.by_basis | "run \(.run), read \(.read), argued \(.argued), none \(.none)").",
+      "Nits on every PR by basis: \(.nits.by_basis | "run \(.run), read \(.read), argued \(.argued), none \(.none)").",
       "",
       (.cases[] | "\(.set)\t\(if .set == "recall" then (if .hit then "HIT #\(.hit_rank)" else "MISS" end) else "\(.blocking) blocking" end)\t\(.nits) nits\t\(.verdict)\t\(.url)")' "$out/scores.json"
 }
