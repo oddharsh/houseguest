@@ -32,7 +32,7 @@ pkg_has() { [ -f package.json ] && grep -q -E "$1" package.json; }
 dep() { [ -f package.json ] && jq -e --arg d "$1" '((.devDependencies // {}) + (.dependencies // {})) | has($d)' package.json >/dev/null 2>&1; }
 toml_has() { [ -f pyproject.toml ] && grep -q -E "$1" pyproject.toml; }
 want() {  # want <ext-regex>: true if my files (or the repo, without --files) include these
-  if [ -n "$mine" ]; then exts "$mine" | grep -q -E "^($1)$"; else exts | grep -q -E "^($1)$"; fi
+  if [ -n "$mine" ]; then grep -q -E "^($1)$" < <(exts "$mine"); else grep -q -E "^($1)$" < <(exts); fi
 }
 jsrun() {  # jsrun <bin>: prefer the repo's installed copy
   if [ -x "node_modules/.bin/$1" ]; then echo "node_modules/.bin/$1"
@@ -59,7 +59,7 @@ repo_flags() {
   seg=$(echo "$cmd" | sed -E "s#.*(^|[[:space:]/])$1([[:space:]]|$)##; s/(&&|\|\||;|\|).*//")
   for t in $seg; do
     case "$t" in
-      -*) echo "$t" | grep -q -E "^(${2:-^$})$" || out="$out $t" ;;
+      -*) grep -q -E "^(${2:-^$})$" <<< "$t" || out="$out $t" ;;
       *) case "$prev" in -*=*|"") ;; -*)
            case "$t" in .|./|*'*'*|*/) ;; *) [ -d "$t" ] || out="$out $t" ;; esac ;; esac ;;
     esac
@@ -133,7 +133,7 @@ up() {
     d=$(dirname "$f")
     while :; do
       for c in $(echo "$all" | grep -E "^$( [ "$d" = . ] && echo "" || echo "$d/" )($1)$"); do
-        if [ -z "${2:-}" ] || cat_tracked "$c" | grep -q -F "[$2]"; then echo "$c"; return; fi
+        if [ -z "${2:-}" ] || grep -q -F "[$2]" < <(cat_tracked "$c"); then echo "$c"; return; fi
       done
       [ "$d" = . ] && break; d=$(dirname "$d")
     done
@@ -193,7 +193,7 @@ if want 'js|jsx|ts|tsx|mjs|cjs|mts|cts|vue|svelte'; then
   # on "no configuration file" (workerd keeps tools/base.eslint.config.mjs for Bazel lint_test).
   eslint_flags=$(withflags eslint '--cache'); eslint_nested=$(above '[^/]*eslint\.config\.[a-z]+')
   if has '^eslint\.config\.[a-z]+$' || [ -n "$(up '\.eslintrc[^/]*')" ] || pkg_has '"eslintConfig"' \
-    || echo "$eslint_flags" | grep -q -E '(^|[[:space:]])(-c|--config)([[:space:]=]|$)'; then add eslint "$(jsrun eslint)$eslint_flags $F"
+    || grep -q -E '(^|[[:space:]])(-c|--config)([[:space:]=]|$)' <<< "$eslint_flags"; then add eslint "$(jsrun eslint)$eslint_flags $F"
   elif [ -n "$eslint_nested" ]; then notrun eslint "your files sit under $eslint_nested, which eslint doesn't load from the repo root; run eslint the way the repo does for that folder"; fi
   if has '(^|/)\.?oxlintrc\.json$|(^|/)oxlint\.json$' || dep oxlint; then add oxlint "$(jsrun oxlint)$(withflags oxlint) $F"; fi
   # tsc -p . needs a root tsconfig.json. A nested one covers only the TypeScript under it (workerd's
@@ -203,7 +203,7 @@ if want 'js|jsx|ts|tsx|mjs|cjs|mts|cts|vue|svelte'; then
   elif [ -n "$tsc_nested" ] && want 'ts|tsx|mts|cts'; then notrun tsc "no tsconfig.json at the repo root, and your files sit under $tsc_nested; run tsc -p on the one that owns them"; fi
   # The JS counterpart of the Python advisory below, skipped when an eslint config exists anywhere,
   # even one that doesn't cover these files (workerd lints through Bazel with tools/base.eslint.config.mjs).
-  if ! printf '%s%s' "$tools" "$skipped" | grep -q -E '^(NOTRUN	)?(eslint|oxlint|biome|deno)	' && ! has '(^|/)([^/]*eslint\.config\.[a-z]+|\.eslintrc[^/]*)$'; then
+  if ! grep -q -E '^(NOTRUN	)?(eslint|oxlint|biome|deno)	' <<< "$tools$skipped" && ! has '(^|/)([^/]*eslint\.config\.[a-z]+|\.eslintrc[^/]*)$'; then
     advisory="${advisory}ADVISORY	oxlint	oxlint -A all -W correctness --format unix $F
 "
   fi
@@ -234,7 +234,7 @@ job_toolchain() {
     | awk '{ split($1, a, "@"); r = a[2]; c = ($0 ~ /#/) ? $NF : ""; print (r ~ /^[0-9a-f]{40}$|^v[0-9]+$|^master$/) ? (c != "" ? c : "stable") : r }' | grep -E "$TC_RE" | head -1)
   echo "${t:-stable}"
 }
-installed_tc() { command -v rustup >/dev/null 2>&1 && rustup toolchain list 2>/dev/null | grep -q -E "^$(printf '%s' "$1" | sed 's/[.]/\\./g')([.-]|$)"; }
+installed_tc() { command -v rustup >/dev/null 2>&1 && grep -q -E "^$(printf '%s' "$1" | sed 's/[.]/\\./g')([.-]|$)" < <(rustup toolchain list 2>/dev/null); }
 # rust_tool <name> <cargo subcommand> <fallback command>
 rust_tool() {
   local name="$1" sub="$2" cmd="$3" job="" line="" tc="stable" src="no CI job runs it; using defaults"
@@ -300,7 +300,7 @@ if want 'py|pyi'; then
   if toml_has '^\[tool\.mypy\]' || has '(^|/)mypy\.ini$'; then add mypy "mypy $F"; fi
   # With no Python linter of the repo's own, pyflakes' rules still catch a new undefined name or
   # unused import; housecheck reports them on added lines as FLAGs, never FAILs.
-  if ! printf '%s' "$tools" | grep -q -E '^(ruff|flake8)	' && ! has '(^|/)\.?pylintrc$' && ! toml_has '^\[tool\.pylint'; then
+  if ! grep -q -E '^(ruff|flake8)	' <<< "$tools" && ! has '(^|/)\.?pylintrc$' && ! toml_has '^\[tool\.pylint'; then
     advisory="${advisory}ADVISORY	ruff	ruff check --isolated --no-cache --select F --output-format concise $F
 "
   fi
