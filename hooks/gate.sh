@@ -38,6 +38,18 @@ GERRIT_READ_RE="${B}${GIT}[[:space:]]+review[[:space:]](.*[[:space:]])?(-[dxXNml
 gerrit=""
 printf '%s\n' "$commands" | grep -E "$B($GERRIT_RE)$E" | grep -q -v -E "$GERRIT_READ_RE" && gerrit=1
 
+# gh pr create and gh issue create, as gh 2.108.0 reads them: flags can sit on either side of pr
+# (gh pr -R o/r create), and new is another name for create. Until 2026-12-26 a flag there, or
+# new, hid the create.
+ARG=$'([^[:space:]"\']|"[^"]*"|\'[^\']*\'|[$][(][^)]*[)]|`[^`]*`)+'
+FLAGS="([[:space:]]+-$ARG([[:space:]]+$ARG)?)*"
+CREATE_PR="gh${FLAGS}[[:space:]]+pr${FLAGS}[[:space:]]+(create|new)"
+CREATE_ISSUE="gh${FLAGS}[[:space:]]+issue${FLAGS}[[:space:]]+(create|new)"
+runs() {  # runs <regex>: whether the command, its continued lines joined, runs something it matches
+  local c=${cmd//$'\\\n'/ }
+  printf '%s' "$c" | grep -q -E "$B($1)$E"
+}
+
 api_opens_pr() {  # a `gh api` POST to repos/<owner>/<repo>/pulls: gh POSTs for any field or --input unless -X GET
   case "$cmd" in *gh*api*pulls*) ;; *) return 1 ;; esac
   printf '%s\n' "$commands" | grep -o -E "${B}gh[[:space:]]+api[[:space:]].*" \
@@ -49,11 +61,11 @@ api_opens_pr() {  # a `gh api` POST to repos/<owner>/<repo>/pulls: gh POSTs for 
 # A security report recon marked PRIVATE also blocks public issues and pushes. A command that
 # opens a PR always reaches the PR's checks, whatever is chained around it: `git push && gh pr create`.
 private_only="" merge="" pr=""
-{ printf '%s' "$cmd" | grep -q -E "${B}gh[[:space:]]+pr[[:space:]]+create$E" || api_opens_pr; } && pr=1
+{ runs "$CREATE_PR" || api_opens_pr; } && pr=1
 if [ -n "$gerrit" ]; then :
 elif [ -z "$pr" ] && printf '%s' "$cmd" | grep -q -E "${B}gh[[:space:]]+pr[[:space:]]+merge$E"; then
   merge=1
-elif printf '%s' "$cmd" | grep -q -E "$B(gh[[:space:]]+issue[[:space:]]+create|${GIT}[[:space:]]+push)$E"; then
+elif runs "$CREATE_ISSUE|${GIT}[[:space:]]+push"; then
   private_only=1
 elif [ -z "$pr" ]; then
   exit 0
@@ -67,7 +79,7 @@ skip=""; [[ $cmd =~ $skip_re ]] && skip=1
 # session started outside the clone found no ledger and passed, until 2026-12-18. Follow each plain
 # `cd` or `pushd` up to the first command this gate acts on, then each `git -C <dir>` on that command.
 # A directory only a run could work out (`cd "$X"`) can't be followed, and leaves the gate where it was.
-acts_re="$B(gh[[:space:]]+(pr|issue|api)[[:space:]]|${GIT}[[:space:]]+push|$GERRIT_RE)"
+acts_re="$B(gh${FLAGS}[[:space:]]+(pr|issue|api)[[:space:]]|${GIT}[[:space:]]+push|$GERRIT_RE)"
 unquote() { local d=${1//\"/}; d=${d//\'/}; printf '%s' "${d/#\~/$HOME}"; }
 while IFS= read -r line; do
   if [[ $line =~ ^[[:space:]\(]*(cd|pushd)[[:space:]]+([^[:space:]\)]+)[[:space:]\)]*$ ]]; then
@@ -82,7 +94,7 @@ while IFS= read -r line; do
 done <<< "$commands"
 kind=""
 if [ -n "$pr" ]; then kind="pr"
-elif printf '%s' "$cmd" | grep -q -E "${B}gh[[:space:]]+issue[[:space:]]+create$E"; then kind="issue"; fi
+elif runs "$CREATE_ISSUE"; then kind="issue"; fi
 gitdir=$(git rev-parse --git-dir 2>/dev/null)
 [ -n "$gitdir$kind" ] || exit 0
 ledger=""; [ -n "$gitdir" ] && ledger="$gitdir/houseguest/$(git branch --show-current)"
@@ -104,9 +116,9 @@ if [ -n "$skip" ]; then
   exit 0
 fi
 
-# Your own repos need no skip flag. Every repo the command names (-R, --repo, or a gh api path)
-# has to be yours, or with none named, the repo gh would target from this clone. Gerrit hosts
-# never are. A recon that marked a security report PRIVATE still blocks.
+# Your own repos need no skip flag. Every repo the command names (-R, --repo, GH_REPO, or a gh api
+# path) has to be yours, and so does the repo gh would target from this clone when a create names
+# none, or nothing does. Gerrit hosts never are. A recon that marked a security report PRIVATE still blocks.
 if [ -z "$gerrit" ]; then
   room="${CLAUDE_PLUGIN_ROOT:-$(dirname "$0")/..}/skills/oss-pr/scripts/room.sh"
   # A title, a body, or a file being written can mention -R too, so that text comes out first. This
@@ -139,7 +151,7 @@ if [ -z "$gerrit" ]; then
           if (substr(t, 1, 1) == "\n" && delim != "") {
             heredoc()
             # A script being written can name the repo its own `gh pr create` goes to.
-            if (text ~ /gh[ \t\n\\]+((pr|issue)[ \t\n\\]+(create|merge)|api)/) exit 1
+            if (text ~ /gh[ \t\n\\]+(-[^;&|]*[ \t\n\\])?((pr|issue)[ \t\n\\]+(-[^;&|]*[ \t\n\\])?(create|new|merge)|api)/) exit 1
             match(t, /^\n/)
           }
           take(); kept = kept got; n = is_text = to_file = creates = 0
@@ -159,9 +171,20 @@ if [ -z "$gerrit" ]; then
       }
       printf "%s", kept
     }') || named=$cmd
-  targets=$(printf '%s' "$named" | tr '\n' ' ' | grep -o -E -- "(-R|--repo)[[:space:]=]+[^[:space:];&|)]+|repos/[^/[:space:]]+/[^/[:space:]]+/pulls" \
-    | sed -E 's/^(-R|--repo)[[:space:]=]+//; s#^repos/##; s#/pulls$##' | tr -d "\"'" \
+  named=${named//$'\\\n'/ }
+  # The value can be glued on (-Ro/r), and -R can end a cluster of the flags that take no value (-dR o/r).
+  repo_re='[^-[:space:];&|)][^[:space:];&|)]*'
+  flag_re="(-R|--repo)[[:space:]=]+$repo_re|(^|[^A-Za-z0-9_-])-[defw]*R[[:space:]=]*$repo_re"
+  targets=$(printf '%s' "$named" | tr '\n' ' ' | grep -o -E -- "$flag_re|GH_REPO=$repo_re|repos/[^/[:space:]]+/[^/[:space:]]+/pulls" \
+    | sed -E 's/^[^A-Za-z0-9_-]?(-[defw]*R|--repo)[[:space:]=]*//; s/^GH_REPO=//; s#^repos/##; s#/pulls$##' | tr -d "\"'" \
     | sed -E 's#^(https?://)?github\.com/##; s#^\{owner\}/\{repo\}$#.#')
+  # One create per line, with GH_REPO=o/r in front of it rewritten as its -R. A line that names no repo
+  # goes to the default, whatever the other lines name. Quoted text that wasn't taken out can split a
+  # create from its -R, which only checks the default as well.
+  printf '%s' "$named" | tr ';&|' '\n\n\n' \
+    | sed -E -e "s/\"\"|''/-/g" -e "s#(^|[^A-Za-z0-9_])GH_REPO=($repo_re)[[:space:]]+gh[[:space:]]#\\1gh -R \\2 #g" \
+      -e "s#$B($CREATE_PR|$CREATE_ISSUE)#\\1\\"$'\n'"\\2#g" \
+    | grep -E "^($CREATE_PR|$CREATE_ISSUE)$E" | grep -q -v -E -- "$flag_re" && targets="$targets ."
   own=1
   for t in ${targets:-.}; do
     if [ "$t" = . ]; then out=$(bash "$room" --quick); else out=$(bash "$room" --quick --repo "$t"); fi
@@ -239,7 +262,7 @@ if [ -n "$private_only" ]; then
   if ! grep -q -E '^DECISION:[[:space:]]*PRIVATE' "$ledger/recon.md" 2>/dev/null; then
     # An issue filed from a branch houseguest keeps a ledger for gets the same title check as a PR,
     # against the titles of issues this repo's maintainers closed as completed.
-    printf '%s' "$cmd" | grep -q -E "${B}gh[[:space:]]+issue[[:space:]]+create$E" && [ -d "$ledger" ] || exit 0
+    runs "$CREATE_ISSUE" && [ -d "$ledger" ] || exit 0
     ttl=$(cmd_title "$ledger/issue-title.txt") why=""
     [ -n "$ttl" ] || exit 0
     if [ ! -f "$ledger/issue-titles.json" ]; then
