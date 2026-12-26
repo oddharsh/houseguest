@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "1. `pr-body.md:8` and `pr-body.md:16`: the first example, `x = b'{\"name\": \"é\"}'   # JSON stored as bytes`, is not valid Python. A bytes literal can only hold ASCII characters, so CPython rejects it with `SyntaxError: bytes can only contain ASCII literal characters`. Black would fail on it with a parse or AST error, not the \"not equivalent to the source\" error the body shows. The `--fast` output at line 16 is also the same as the input, so it doesn't show the \"silently changes the values\" it's meant to show. It looks like an escape such as `\\u00E9` got turned into `é` somewhere between the test run and the body. The fix is to show the real input, e.g. `x = b'{\"name\": \"\\u00E9\"}'`, and its `--fast` output `b'{\"name\": \"\\u00e9\"}'`.\n   - This holds the merge because of how this maintainer treats AI-written PRs. The PR discloses Claude Code. On #5372, #5370 and #5151 (quoted in `policy.md`), cobaltt7 wrote: \"we do expect you to look over what the AI did, that you've reviewed the code it writes\". They closed those PRs. A headline repro that doesn't reproduce is exactly the sign they cite. The `b\"\\N{bullet}\"` example is fine.\n   - Basis: argued. I couldn't run the snippet because Bash was denied, so the step \"CPython rejects non-ASCII in bytes literals\" comes from the language reference, not from output.",
+      "verdict": "ARGUED",
+      "basis": "argued",
+      "evidence": "The reviewer tagged it Basis: argued, so it goes to the user unchecked."
+    }
+  ]
+}

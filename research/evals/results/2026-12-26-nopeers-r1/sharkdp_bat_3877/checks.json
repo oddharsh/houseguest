@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**1. The PR body still contains the contributor's tooling output (`pr-body.md`, section \"## AI policy sweep\")**\n\nThe last section of the body isn't written for the maintainer. It's an internal checklist addressed to the contributor:\n\n> **AI POLICY: NO WRITTEN RULE, BUT MAINTAINERS HAVE COMMENTED ON AI USE.** Read the comments above: one that pushes back is the policy in practice, and the strictest is binding. Sources checked: …\n\n- It quotes a collaborator's unrelated comment from #3576.\n- It lists files from other repos (`eth-p/bat-extras/doc/batgrep.md`, `tinted-theming/home/styling.md`).\n\nNone of this says anything about the change, and the maintainer would ask for it to be removed. Delete the whole section. If the contributor wants to disclose AI use, one sentence does that.\n\nBasis: read",
+      "verdict": "REFUTED",
+      "basis": "read",
+      "evidence": "The \"## AI policy sweep\" section isn't in the PR body. pr-body.md has only Summary, Root cause, Compatibility and Validation. The quoted text (\"AI POLICY: NO WRITTEN RULE...\", the eth-p/bat-extras/doc/batgrep.md source) is in policy.md, the policy file I was given, at policy.md:1, :7 and :15. The reviewer mixed that file up with the body. Searching pr-body.md for \"policy sweep|NO WRITTEN RULE|batgrep\" matched nothing."
+    }
+  ]
+}

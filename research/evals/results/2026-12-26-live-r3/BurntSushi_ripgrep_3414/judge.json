@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "summary": "Scope: new --base64/--base64url flags with no issue; existing -F -f with a generator script already covers it; ask to open an issue, otherwise point to a wrapper.",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Docs promise matches across line-wrap boundaries (certificates) that code can't deliver, and docs say 'regex' while code builds fixed-string literals.",
+      "class": "blocking",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The scope finding matches the maintainer's reason (use a wrapper script), but its basis was argued, so it counts as a nit. The only blocking finding is about doc accuracy, which is a different reason, so this is a miss."
+}

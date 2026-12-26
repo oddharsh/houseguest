@@ -1,0 +1,76 @@
+{
+  "recall": {
+    "n": 2,
+    "hits": 1,
+    "first_finding": 0,
+    "by_basis": {
+      "run": 0,
+      "read": 1,
+      "argued": 0,
+      "none": 0
+    }
+  },
+  "noise": {
+    "n": 0,
+    "flagged": 0,
+    "blocking_per_pr": null,
+    "would_merge": 0,
+    "by_basis": {
+      "run": 0,
+      "read": 0,
+      "argued": 0,
+      "none": 0
+    }
+  },
+  "nits": {
+    "by_basis": {
+      "run": 0,
+      "read": 3,
+      "argued": 1,
+      "none": 0
+    }
+  },
+  "cases": [
+    {
+      "set": "recall",
+      "url": "https://github.com/go-gitea/gitea/pull/40946",
+      "agent": "Claude Code",
+      "kind": "peer",
+      "verdict": "changes",
+      "hit": false,
+      "hit_rank": null,
+      "blocking": 1,
+      "nits": 0,
+      "hit_basis": null,
+      "blocking_bases": [
+        "read"
+      ],
+      "nit_bases": []
+    },
+    {
+      "set": "recall",
+      "url": "https://github.com/sharkdp/bat/pull/3432",
+      "agent": null,
+      "kind": "peer",
+      "verdict": "changes",
+      "hit": true,
+      "hit_rank": 7,
+      "blocking": 5,
+      "nits": 4,
+      "hit_basis": "read",
+      "blocking_bases": [
+        "read",
+        "read",
+        "read",
+        "argued",
+        "read"
+      ],
+      "nit_bases": [
+        "read",
+        "read",
+        "read",
+        "argued"
+      ]
+    }
+  ]
+}

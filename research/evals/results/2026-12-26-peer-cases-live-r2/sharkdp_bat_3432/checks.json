@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**1. A stale asset cache makes `bat --help` fail with exit 1.**\n- `src/bin/bat/app.rs:137` (in `display_help`) calls `assets_from_cache_or_binary(false, cache_dir)?`.\n- `src/bin/bat/assets.rs:22-34` checks `AssetsMetadata::load_from_folder(cache_dir)?` and `is_compatible_with(crate_version!())` *before* it looks at `use_custom_assets`. An incompatible cache returns `Err(\"The binary caches … are not compatible with this version of bat …\")`.\n- That error goes up through `App::new()?` to `main.rs:429-432`, which prints it and calls `process::exit(1)`.\n- Case: a user upgrades bat while `bat cache --build` output from the old version is still on disk, then runs `bat --help` to find out what to do. Before this PR, clap printed help from inside `get_matches_from`. Now help fails.\n- This goes against `app.rs:148-149`, which says help is among the \"special arguments that don't require full application setup\". `tests/integration_tests.rs:1328` (`help_works_with_invalid_config`) protects the same idea for config files.\n\nBasis: read",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "Not run (offline); I traced the path. The PR adds `.disable_help_flag(true)` and a custom SetTrue `help` arg in `clap_app.rs`. `App::new` then calls `display_help(...)?`, which runs `assets_from_cache_or_binary(false, cache_dir)?`. In `src/bin/bat/assets.rs:22-35`, that function returns Err(\"The binary caches ... are not compatible with this version of bat\") when `AssetsMetadata::is_compatible_with` fails (`assets_metadata.rs:67-79`, major+minor must match; legacy .bin files without metadata also fail). It does this before looking at `use_custom_assets`. The error reaches `main.rs:343` `App::new()?` and then `main.rs:425-432` `default_error_handler`; `process::exit(1)`. At base, `app.rs:111` `get_matches_from` used clap's built-in help flag, which prints help and exits 0 before asset loading, so the PR introduces this. Extra findings 2-6 were appended after the finding block; I didn't check them."
+    }
+  ]
+}

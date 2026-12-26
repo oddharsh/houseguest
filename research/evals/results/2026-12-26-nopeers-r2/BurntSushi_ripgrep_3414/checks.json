@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**Scope: a new pair of top-level flags for a narrow use case that ripgrep can already handle**\n\n- `crates/core/flags/defs.rs:50-51` adds `&Base64` and `&Base64Url` to `FLAGS`. Together with the new 284-line `crates/core/base64.rs`, that is two public switches and four completion entries that BurntSushi would maintain permanently.\n- All the flags do is turn each pattern into a fixed list of literals (`expand_patterns`, `crates/core/flags/hiargs.rs:149-160`) and force `fixed_strings = true`. A user gets exactly the same search today with `rg -F -f <(some-b64-expander admin)`, because `-f` already reads patterns from a file or stdin (`hiargs.rs:1042-1061`).\n- The body links no feature-request issue. The repo's `feature_request.md` template asks for the behavior and motivation to be described first. The README (`README.md:163`) says the project began by \"not wanting to add every feature under the sun\". I'd expect this maintainer to ask why this belongs in ripgrep rather than in a small pattern-generator script, and to say so before reviewing any code.\n- Basis: argued. The step I inferred is the maintainer's appetite for new flags: no written rule requires an issue before a feature PR, and I didn't use the network to look for an existing issue.",
+      "verdict": "ARGUED",
+      "basis": "argued",
+      "evidence": "The reviewer tagged it Basis: argued, so it goes to the user unchecked."
+    }
+  ]
+}

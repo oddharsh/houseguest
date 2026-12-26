@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "summary": "Team repositories page lists private repos the viewer can't access (no per-repo permission filter like the API's GetTeamRepos), leaking private repo names to non-members.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Team members page reveals hidden org members to outsiders; API gates members behind reqOrgMembership.",
+      "class": "blocking",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states the maintainer's reason exactly: the opened-up repositories page lacks the API's per-repo permission trim and leaks private repo names. The check confirmed it."
+}

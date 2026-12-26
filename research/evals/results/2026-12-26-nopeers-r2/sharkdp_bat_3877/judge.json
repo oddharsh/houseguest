@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "PR description contains leftover AI policy sweep tooling section (refuted by check: not in the description)",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Stdin detection depends on first pipe read chunk size; description doesn't mention it",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The only blocking finding was refuted by the check, because the described section isn't in the PR description. That leaves just a nit, and the reviewer recommends merging once the description is fixed, which matches the real outcome."
+}

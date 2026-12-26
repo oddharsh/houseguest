@@ -1,0 +1,63 @@
+{
+  "findings": [
+    {
+      "summary": "NO_COLOR and force-colorization ignored in help path",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "true_color set to use_color instead of is_truecolor_terminal()",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Theme never set in help Config, so --theme, BAT_THEME and light detection are ignored; the dark default is always used",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Pager args from --pager and BAT_PAGER dropped by get_pager_executable",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Stale asset cache makes bat --help fail",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Controller errors swallowed with .ok(), so help can print nothing and exit 0",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Paging rules ignored in help path",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "CHANGELOG churn",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "PR body claim that coloring is the same is inaccurate",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "New tests don't cover the cases above",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Lean: remove HelpType enum, use .cloned()",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 3,
+  "why": "Finding A3 says the help Config leaves theme empty, so --theme and BAT_THEME are ignored and the default theme is always used. That is the maintainer's reason. The check confirmed it, and it is the third finding in the list."
+}

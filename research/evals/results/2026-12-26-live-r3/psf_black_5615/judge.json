@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Test doesn't cover the end-of-file crash described in the body; maintainer would likely ask for it",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Combined `# fmt: off  # fmt: skip` after blank line now ignored, changing behavior; suggest adding `not is_fmt_off`",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Both findings are nits and the reviewer recommends merging, which matches the merge outcome."
+}

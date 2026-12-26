@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Changelog entry has placeholder #XXXX PR number so the changelog CI check fails until replaced",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Pre-existing: later lines in UTF-16BE can still split mid-character in read_utf16_line; out of scope",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reply says the fix is correct and recommends merging. Its changelog finding was confirmed with basis read, so it counts as a nit, and the pre-existing finding is a nit too. Neither is blocking."
+}

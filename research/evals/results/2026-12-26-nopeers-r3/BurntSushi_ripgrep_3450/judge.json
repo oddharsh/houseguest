@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "The determinism problem the PR claims to fix doesn't exist, because base already sorted definitions. The test would pass on base, and the body's 'behavior identical' claim is wrong only for the select(\"all\") path.",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "The `let _ = btypes.build().unwrap();` line in the test is unneeded.",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "The test comment describes a bug the code never had.",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 1,
+  "verdict": "changes",
+  "why": "Finding 1 says the output was already deterministic and the test adds nothing beyond base. That is the maintainer's \"no demonstrated need\" reason in substance. The check marked it CONFIRMED with basis argued, so it is graded as a nit."
+}

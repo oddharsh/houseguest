@@ -1,0 +1,33 @@
+{
+  "findings": [
+    {
+      "summary": "New public API with no linked issue; subclasses can already override make_response or views convert their own model, body doesn't explain why not",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "No tests added",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Type hints reject the advertised feature (view returning User fails mypy/pyright)",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Hook is a staticmethod, can't use self",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Docs/error messages not updated",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 notes that subclasses can already override make_response or views can convert their own model, questioning the need for the new hook. That matches the maintainer's reason in substance, though it's framed around the missing issue."
+}

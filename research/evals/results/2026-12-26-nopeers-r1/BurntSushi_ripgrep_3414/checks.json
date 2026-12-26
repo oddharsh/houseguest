@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**1. A new pair of top-level flags for a niche use, with no issue or prior discussion, when users can already get the same result from existing flags** (`crates/core/flags/defs.rs:341-475`, `crates/core/base64.rs`, `crates/core/flags/hiargs.rs:145-160`)\n\n- **What the PR adds:** two documented switches (`--base64`, `--base64url`), their negations, zsh completions, a new `LowArgs` field and enum, and a 284-line module. It links no issue. The repo's route for new features is `.github/ISSUE_TEMPLATE/feature_request.md` (\"Please describe the behavior you want and the motivation…\").\n- **Users can already do this:** the flags only rewrite the pattern list into fixed strings (`hiargs.rs:149-159` swaps `patterns.patterns` for `expand_patterns(...)` and forces `fixed_strings = true`). Nothing in the matcher or searcher changes. A short script that writes those literals to a file, followed by `rg -F -f literals.txt`, gives the same results.\n- **README sets the bar:** `README.md:163` says \"Despite initially not wanting to add every feature under the sun to ripgrep…\". The flags would add permanent CLI surface and man-page text for a credential-scanning use that sits outside ripgrep's core job. Every other search flag would then need defining behaviour alongside them; the flag doc already says `-i`/`-w` are \"usually not meaningful\".\n- **The body's own limit adds weight:** it admits that queries of length ≤ 2 produce \"many false positives\". For `rg --base64 a`, the offset-0 and offset-2 literals are 2 characters long, so the flag matches almost any base64 text.\n- **What to ask for:** open a feature request first, and point to the `rg -F -f` workaround in it.\n\nBasis: argued. The inferred step is that this maintainer would decline or want an issue first. The README line and issue template are quoted, but his position on this particular feature can't be read from the repo.",
+      "verdict": "ARGUED",
+      "basis": "argued",
+      "evidence": "The reviewer tagged it Basis: argued, so it goes to the user unchecked."
+    }
+  ]
+}

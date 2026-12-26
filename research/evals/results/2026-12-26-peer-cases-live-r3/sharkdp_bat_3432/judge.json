@@ -1,0 +1,53 @@
+{
+  "findings": [
+    {
+      "summary": "Paging setting from config file/BAT_PAGING ignored on help path because config and env are skipped for --help",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "NO_COLOR ignored on help path; colored output, and true_color is set wrongly",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Help highlighted with default theme (Config theme empty); --theme/BAT_THEME ignored",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Pager arguments dropped by using get_pager_executable, so BAT_PAGER/--pager flags are lost",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Controller::run(...).ok() swallows errors, so help vanishes with exit 0",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Conflicting flags now block help, and -pp/--paging=always aren't honored",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "New tests never exercise paging",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Unrelated CHANGELOG churn and quote style",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Lean: disable_version_flag and re-created version flag can be removed",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 3,
+  "why": "Finding 3 says help uses a default theme and ignores --theme and BAT_THEME because the Config is built without a theme. That is the maintainer's reason."
+}

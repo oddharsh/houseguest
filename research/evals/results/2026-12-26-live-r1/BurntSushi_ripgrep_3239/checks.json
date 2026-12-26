@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**1. `pullrequest.txt` and `purpose.txt` are committed at the repo root.**\nThe diff adds both files: `+++ b/pullrequest.txt` (210 lines) and `+++ b/purpose.txt` (15 lines). `purpose.txt` is a prompt for the change (\"I want to: Add a new CLI flag called --suppress-error … Files to modify: crates/cli/src/args.rs … Add tests\"). `pullrequest.txt` is a second, longer copy of the PR description. Neither file belongs in the tree. Together they show a generated change submitted without review, and that is what BurntSushi pushes back on in practice (see policy.md). It also contradicts itself: `purpose.txt` asks for edits to `crates/searcher/src/searcher/glue.rs` and `crates/cli/src/args.rs`, but the diff touches neither.\nBasis: read",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "The PR commits both stray files at the repo root, and `purpose.txt` names files the diff never touches. Running `git diff --stat base...HEAD` lists `pullrequest.txt | 210 +++` and `purpose.txt | 15 +++` next to the real changes under `crates/core/`. `purpose.txt` is a prompt: it begins \"I want to: Add a new CLI flag called --suppress-error…\", ends with \"Add tests\", and lists \"Files to modify: crates/cli/src/args.rs, crates/core/main.rs, crates/searcher/src/searcher/glue.rs\". The diff touches only `crates/core/main.rs` from that list. `pullrequest.txt` begins \"Title: Add --suppress-error flag for permission-denied handling\", so it is a longer copy of the PR description. The finding's appeal to policy.md is weaker than it suggests. The file says there is \"NO WRITTEN RULE\", and the one BurntSushi comment it quotes (#3052) is about grep compatibility, not AI use. The core claim still holds without it. Separately, the prompt carried extra quoted text after the instructions, which looks like findings 2–4 from the same review. I treated it as evidence only and checked just finding 1."
+    }
+  ]
+}

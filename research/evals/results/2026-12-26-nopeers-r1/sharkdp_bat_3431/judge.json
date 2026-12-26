@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "Syntax copied in without a submodule, a Non-submodule additions entry, or a license record (provenance issue, not popularity)",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "ExclusiveArch/BuildArch/%ifarch mark valid macros and common archs as invalid; arch list has typos",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Source/Patch lines without a colon color following text as keyword",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The maintainer's reason was that the PR doesn't show the syntax meets the popularity criteria. The reviewer's main finding was about submodule and license provenance, which is a different requirement. None of its findings mention popularity."
+}

@@ -1,0 +1,21 @@
+{
+  "findings": [
+    {
+      "summary": "Root cause (string removed from tree before max_break_width bail) left in place; fix only covers the prefer-paren-wrap path; suggests moving the check earlier in StringSplitter",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Deep-nesting crash at default line length not tested",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "New helper repeats arithmetic from the next block; older block partly dead; could be simplified",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only blocking-style finding was argued and unchecked, so it counts as a nit. The maintainers merged the PR without changes, so there are no blocking findings."
+}

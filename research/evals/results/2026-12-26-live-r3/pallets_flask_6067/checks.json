@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**1. No tests for the new hook**\n- **Where:** the diff touches only `src/flask/app.py`. A grep for `is_json_response` finds it only at `src/flask/app.py:1230` and `:1272`. Nothing under `tests/` checks that an override is called, or that the default still sends `dict`/`list` to `self.json.response`.\n- **Rule:** `.github/pull_request_template.md:20-21` says \"Add tests that demonstrate the correct behavior of the change. Tests should fail without the change.\" The org `CONTRIBUTING.md:100` says \"Add tests that demonstrate that your code works.\"\n- **Case:** a subclass that overrides `is_json_response` to accept a custom class and returns an instance from a view. Today it raises `TypeError` at `app.py:1249`. Nothing pins the new behaviour.\n- **Basis:** read.",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "The PR adds a public override hook, Flask.is_json_response, but changes only src/flask/app.py and adds no tests. `git diff --stat base...HEAD` shows only `src/flask/app.py | 12 +++++++++++-`. `git grep -n is_json_response` finds only app.py:1230 (the call site) and app.py:1272 (the new staticmethod); nothing under tests/ matches. The rule is .github/pull_request_template.md:20-21: \"Add tests that demonstrate the correct behavior of the change. Tests should fail without the change.\" The org CONTRIBUTING.md:100 adds \"Add tests that demonstrate that your code works\". Without an override, a custom object reaches the `else: raise TypeError` branch (~app.py:1249-1250), and no test checks that an override is used. I found no comment or exemption in the diff explaining the missing tests. Findings 2 and 3, appended to the request, were outside the finding I was asked to check and were not assessed."
+    }
+  ]
+}

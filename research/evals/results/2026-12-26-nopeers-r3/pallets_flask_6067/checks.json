@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**1. It's a new public API with no issue and no linked discussion**\n- `src/flask/app.py:1271-1279` adds `Flask.is_json_response`, a new public hook for subclasses. `.github/pull_request_template.md:2-4` says: \"Before opening a PR, open a ticket describing the issue or feature the PR will address. An issue is not required for fixing typos in documentation, or other simple non-code changes.\" This is a code change and a feature, and the body links no ticket.\n- Flask already supports this by overriding `make_response` in a subclass: convert `rv` (or `rv[0]` for tuples) and call `super().make_response(...)`. The body doesn't say why that isn't enough.\n- Basis: read (template and diff). The point about `make_response` being enough is argued: it's my judgment of how the maintainers would weigh the design.",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": ".github/pull_request_template.md:2-4: \"Before opening a PR, open a ticket describing the issue or feature the PR will address. An issue is not required for fixing typos in documentation, or other simple non-code changes.\" The PR adds a public method, src/flask/app.py:1271-1279 `def is_json_response(rv: object) -> bool`, docstring \"Override in a subclass ... versionadded:: 3.2\", called at app.py:1230. pr-body.md has only a Summary and a Usage Example, with no issue number, \"fixes\", or discussion link. Verified by reading files only; the sandbox blocked even read-only git commands, so nothing was run. The \"make_response override suffices\" sub-point is the reviewer's design judgment and the verdict doesn't depend on it. Two more findings (tests, typing) were appended to the request; I treated them as context and didn't check them."
+    }
+  ]
+}

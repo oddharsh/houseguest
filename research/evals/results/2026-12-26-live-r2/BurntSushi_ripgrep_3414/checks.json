@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**1. Two new top-level flags for a niche feature, with no issue or prior discussion linked.** `crates/core/flags/defs.rs:50-51` adds `&Base64` and `&Base64Url` to `FLAGS`, plus about 136 lines of flag definitions, a 284-line `crates/core/base64.rs`, a `Base64Mode` in `lowargs.rs`, zsh completions and a man-page section. The body doesn't link an issue or show that the owner agreed to the feature. ripgrep's owner is known for protecting the flag surface and for wanting features discussed in an issue before a PR. The feature-request template (`.github/ISSUE_TEMPLATE/feature_request.md:10-17`) asks for an issue that describes the behaviour and imagines its man-page entry, and none was filed. The feature also overlaps with existing tools: a user can base64-encode the needle themselves and run `rg -F -e … -e …` (or `--pre` with a decoder). The body's own \"room for improvement\" paragraph says short queries (length ≤ 2) give many false positives, which makes it harder to argue this belongs in core.\nHolds if: the maintainer has not already asked for this feature somewhere this offline review can't see.\nBasis: argued. No written rule in the repo requires an issue first (no CONTRIBUTING; `policy.md` lists only templates, README, FAQ, GUIDE), so the \"would decline\" step is inferred from the maintainer's known stance, not quoted.",
+      "verdict": "ARGUED",
+      "basis": "argued",
+      "evidence": "The reviewer tagged it Basis: argued, so it goes to the user unchecked."
+    }
+  ]
+}

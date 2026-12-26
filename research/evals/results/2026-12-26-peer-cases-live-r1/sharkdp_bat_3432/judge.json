@@ -1,0 +1,58 @@
+{
+  "findings": [
+    {
+      "summary": "NO_COLOR ignored; help prints ANSI colors under NO_COLOR=1",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "true_color set from use_color rather than is_truecolor_terminal(), sending 24-bit escapes",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "No theme set on help Config, so --theme, BAT_THEME and config file are ignored and the default dark theme is always used",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Pager arguments dropped; env pager reclassified as config pager",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Pager spawned even when stdout is not a terminal; --paging=always downgraded",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Stale asset cache makes --help exit with an error",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Controller::run(...).ok() swallows errors, so help can print nothing and exit 0 (e.g. pager=bat)",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "CHANGELOG moves the existing entry, causing unrelated churn",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "No test that help goes through a pager",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Lean: hand-made version arg and HelpType enum could be simplified",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 3,
+  "why": "Finding A3 says the help Config sets no theme, so --theme and BAT_THEME are ignored and the dark default is used. That is the maintainer's reason, and A3 is the third finding."
+}

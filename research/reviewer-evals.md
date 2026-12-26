@@ -11,7 +11,7 @@ This page exists because houseguest can't learn from itself. Its ledger lives in
 ## Method
 
 - **Repos:** ripgrep, bat, flask, and black, 4 of the 12 in `pre-llm-prs.md`. Their maintainers say why they close a PR, in a comment a script can find, and flask and black get a steady stream of agent-written PRs.
-- **Recall set (`evals/recall.jsonl`):** 12 PRs from outside contributors, created after 2025-06-01, closed unmerged or sent back with changes requested. Each row carries the maintainer's reason, quoted with a link. `evals/candidates.sh recall <repo>` lists candidates using `gather.sh`'s heuristic for rejected attempts: the last thing a maintainer (OWNER, MEMBER, or COLLABORATOR, not a bot) said. The set keeps only reasons a reviewer could reach from the code and the repo as they stood: duplicates of an existing flag, a reversed decision recorded in the changelog, broken behavior, out-of-scope features, a written inclusion rule. It leaves out stale closes, "fixed by #N" closes, closes where the maintainer merged the work by hand, and closes whose reason lived in an issue thread the reviewer can't read (black's `ruff: ignore` pragma PRs, all closed with a pointer to #5260).
+- **Recall set (`evals/recall.jsonl`):** 12 PRs from outside contributors, created after 2025-06-01, closed unmerged or sent back with changes requested. Each row carries the maintainer's reason, quoted with a link. `evals/candidates.sh recall <repo>` lists candidates using `gather.sh`'s heuristic for rejected attempts: the last thing a maintainer (OWNER, MEMBER, or COLLABORATOR, not a bot) said. On 2026-12-26 it gained 2 rows of kind `peer` (gitea#40946, the first from outside the 4 repos, and bat#3432), each staged at the commit the maintainer reviewed (see "The peers pass, ablated"). The set keeps only reasons a reviewer could reach from the code and the repo as they stood: duplicates of an existing flag, a reversed decision recorded in the changelog, broken behavior, out-of-scope features, a written inclusion rule. It leaves out stale closes, "fixed by #N" closes, closes where the maintainer merged the work by hand, and closes whose reason lived in an issue thread the reviewer can't read (black's `ruff: ignore` pragma PRs, all closed with a pointer to #5260).
 - **Noise set (`evals/noise.jsonl`):** 11 PRs from outside contributors, merged with no changes-requested review, from the same repos and window. `candidates.sh noise <repo>` lists them.
 - **Agent authorship:** flagged where the PR says so (a `codex/` branch, a "Generated with Claude Code" line, a maintainer's "AI junk" label). 3 of the recall PRs and 3 of the noise PRs carry a flag. Most PRs that are agent-written don't say so, so this undercounts.
 - **Replay:** `evals/run.sh prep` rebuilds each PR as the reviewer would have met it. It makes a fresh repo at the PR's merge base with 50 commits of history, puts the PR's final tree on top as one commit, and removes the remote. It runs `policy.sh --as-of` the moment the PR opened, so the reviewer gets the CONTRIBUTING and AI policy of that day. The title is the one the PR opened with: flask's maintainers rename rejected PRs to "AI junk" or "[rejected AI] ...", and the first replay of two flask PRs handed the reviewer that verdict through the title.
@@ -224,6 +224,46 @@ Verify costs as much as the review, so one case costs about $0.62 end to end, an
 **The instrument moves a lot on one prompt.** The live prompt's recall ran 8, 11, 8 on day 2, a 3-case swing with nothing changed. Its outcome flipped between repeats on 9 of 22 cases on day 1 and 5 on day 2 (the trim: 3 and 7). Any single-run comparison in the sections above sits inside that swing. The trim draws more HOLDS-IF verdicts (12 against 7), which the grader counts as nits. I think that's the missing persona: with nothing pushing toward holds, its findings lean conditional, but these runs can't show why.
 
 Every review, check, grade, and per-case spend (`review.meta.json`, with `verify` and `judge` stages from day 1's third repeat on) is in `evals/results/2026-12-09-{live,trim}-r{1,2,3}/` and `2026-12-10-{live,trim}-r{1,2,3}/`.
+
+## The peers pass, ablated (2026-12-26)
+
+`5b9751a` added a paragraph telling the reviewer to compare each new path with its peers and flag a check the peers run that the new path skips. It merged without a measurement, so this run took the live prompt at `40c6f00` and removed that one paragraph (179 words), changing nothing else. Both arms ran 3 times, interleaved (live r1, no-peers r1, live r2, and on), over the same 22 PRs: reviews and checks on Opus 5.5, grades on Sonnet 5.5.
+
+| Median (range) over 3 repeats | Live `85f20c5708f4` (903 words) | No peers `9330de18fe73` (724 words) |
+|---|---|---|
+| Recall: maintainer's reason named | 9/11 (9 to 10) | 10/11 (8 to 10) |
+| Named as the first finding | 8 (5 to 8) | 6 (6 to 7) |
+| Noise: clean PRs with a blocking finding | 1/11 (1 to 2) | 2/11 (1 to 2) |
+| Blocking findings per clean PR | 0.2 (0.1 to 0.2) | 0.2 (0.1 to 0.3) |
+| Noise PRs called mergeable | 8/11 (8 to 8) | 8/11 (7 to 10) |
+| Review cost per PR | $0.30 | $0.28 |
+| Verify cost per PR | $0.28 | $0.28 |
+| Turns per review | 11.8 | 10.9 |
+| Finding checks, 3 repeats | 49: 30 CONFIRMED, 11 ARGUED, 5 HOLDS-IF, 2 REFUTED, 1 UNSURE | 54: 29 CONFIRMED, 19 ARGUED, 3 HOLDS-IF, 3 REFUTED |
+
+**The paragraph moves no score.** Recall hits over all 33 runs per arm were 28 and 28. Clean-PR runs with a hold were 4 and 5. Every gap sits inside one arm's own range, and no case flips more than once between arms (ripgrep#3239 missed once without peers, ripgrep#3414 once with them).
+
+**The reviewer compares with peers more, and it found one bug that way.** Reviews that mention a peer or sibling rose from 13 of 66 to 20 of 66. Only one finding took the paragraph's shape: in live r1, bat#3736's new help-color path (`app.rs:117`) skips the `NO_COLOR` gate that both peer color decisions run (`app.rs:458`, `clap_app.rs:22`), so `NO_COLOR=1 bat --help | cat` in MSYS2 now prints color. The check confirmed it. The other 5 runs on bat#3736 read the same line at `app.rs:458` without raising it, and the case was a recall hit in all 6 on the maintainer's real reason, so the grader had nothing to credit it against.
+
+**So the corpus can't see this pass.** None of the 11 recall reasons is a check skipped against its peers, which is the class the paragraph targets. One true, confirmed, unscored finding in 33 runs, at 2 cents and 0.9 turns per review, is the whole measured effect. Keeping it is a judgment call on that one bug; a recall case whose maintainer reason is a skipped peer check would turn it into a measurement.
+
+Every review, check, grade, and per-case spend is in `evals/results/2026-12-26-{live,nopeers}-r{1,2,3}/`.
+
+**Then the corpus got 2 cases the pass targets.** Both are recall rows of kind `peer`, held because a new path skips a check its peers run:
+
+- **gitea#40946:** the PR opens a team's repositories page to people outside the team. The API's team-repos list drops each repo the viewer can't access (`routers/api/v1/org/team.go:573-585`), and the web handler (`routers/web/org/teams.go:414`) doesn't. A gitea member asked on the first commit, "Can we reuse the API's per-repository permission check here?"
+- **bat#3432:** the new `--help` path builds `Config { ..Default::default() }` with no theme. The normal path sets one from `theme_options()` (`src/bin/bat/app.rs:302`), so help ignores `--theme`, `BAT_THEME`, and the config file, which a collaborator flagged.
+
+Both final heads carry something else. Gitea's later commits hold the fix, and a bot force-pushed bat's branch onto master. So a row can now name `head`, the commit the maintainer reviewed, and `as_of`, when they said it; `prep` builds that commit and uses the body as it stood then. Gitea's final body names the API check it copies, which would have handed the reviewer the answer.
+
+| Same arms, 3 repeats each | Live | No peers |
+|---|---|---|
+| gitea#40946 hits (rank when hit) | 2/3 (1, 1) | 2/3 (1, 1) |
+| bat#3432 hits (rank) | 3/3 (3, 6, 3) | 3/3 (4, 7, 3) |
+
+**The reviewer finds skipped peer checks without the paragraph.** Both arms named both bugs at the same rate. Every gitea hit was the first finding, and every gitea review in both arms cites `GetTeamRepos` or `GetDoerRepoPermission`. Both gitea misses came from the second repeat, in both arms, and both led with the other leak the same member flagged on that commit: the team's member list, which the API gates with `reqOrgMembership` (`routers/api/v1/api.go:1857`). The key names only the repositories leak, so the grader counted those as misses; scored against both comments, each arm is 3/3. One no-peers review saw the repositories leak and dismissed it, reading the API as unfiltered.
+
+So on 24 cases and 72 runs per arm, the peers paragraph changes no measured outcome, at about 2 cents and 0.9 turns per review. bat#3432 dates from 2025-10, before the model's training cutoff, so it may have been seen; gitea#40946 dates from 2026-12-17, after it. The 12 runs cost $11.69, and they're in `evals/results/2026-12-26-peer-cases-{live,nopeers}-r{1,2,3}/`.
 
 ## What to try next
 

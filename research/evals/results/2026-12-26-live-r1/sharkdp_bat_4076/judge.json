@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "CHANGELOG entry uses literal placeholder `#XXXX` instead of the PR number, which breaks the CONTRIBUTING changelog format.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Pre-existing: read_utf16_line doesn't check alignment for UTF-16BE, so later lines could split mid-character. The reviewer says this isn't blocking.",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only blocking finding is the `#XXXX` changelog placeholder. The check confirmed it with basis read, but the maintainers merged without asking for any change. The pre-existing UTF-16BE alignment issue is a nit."
+}

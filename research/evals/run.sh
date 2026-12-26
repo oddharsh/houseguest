@@ -11,7 +11,11 @@
 #   run.sh all    <out-dir> [--model M] [--jobs N]
 #   run.sh archive <out-dir> <dest-dir>         copy cases and scores, not clones
 #
-# Corpora default to recall.jsonl and noise.jsonl beside this script. Each
+# Corpora default to recall.jsonl and noise.jsonl beside this script. A row
+# may name `head`, the commit the maintainer reviewed, and `as_of`, when they
+# said it, for a PR whose final head already carries the fix they asked for (or
+# lost its commits); prep then builds that commit and uses the body as it stood
+# at `as_of`. Each
 # stage skips cases whose output already exists, so a rerun after a prompt
 # change only needs `rm <out-dir>/*/{review.md,checks.json} <out-dir>/keys/*/judge.json`
 # first.
@@ -120,7 +124,9 @@ prep_one() {  # prep_one <set> <json row>
 
   local pr base head created mb
   pr=$(gh api "repos/$repo/pulls/$n") || { echo "prep: $repo#$n: PR lookup failed" >&2; return 1; }
-  base=$(jq -r .base.sha <<<"$pr"); head=$(jq -r .head.sha <<<"$pr"); created=$(jq -r .created_at <<<"$pr")
+  base=$(jq -r .base.sha <<<"$pr"); created=$(jq -r .created_at <<<"$pr")
+  head=$(jq -r '.head // empty' <<<"$row"); [ -z "$head" ] && head=$(jq -r .head.sha <<<"$pr")
+  local as_of; as_of=$(jq -r '.as_of // empty' <<<"$row")
   # The merge base, not the base tip: it's what GitHub diffs a PR against.
   mb=$(gh api "repos/$repo/compare/$base...$head" --jq .merge_base_commit.sha 2>/dev/null)
   [ -z "$mb" ] && mb="$base"
@@ -152,13 +158,16 @@ prep_one() {  # prep_one <set> <json row>
   title=$(gh api graphql -F n="$n" -f o="${repo%/*}" -f r="${repo#*/}" -f query='
     query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){
       timelineItems(itemTypes:[RENAMED_TITLE_EVENT],first:1){nodes{... on RenamedTitleEvent{previousTitle}}}
-      userContentEdits(first:20){nodes{editor{login}}}}}}' \
-    --jq '.data.repository.pullRequest | [.timelineItems.nodes[0].previousTitle // null,
-      ([.userContentEdits.nodes[].editor.login | select(. != null)] | unique)] | @json' 2>/dev/null)
-  edits=$(jq -c --arg a "$login" '.[1] - [$a]' <<<"${title:-[null,[]]}")
-  title=$(jq -r '.[0] // empty' <<<"${title:-[null,[]]}")
+      userContentEdits(first:20){nodes{editor{login} editedAt diff}}}}}' 2>/dev/null \
+    | jq -c --arg t "$as_of" '.data.repository.pullRequest | [.timelineItems.nodes[0].previousTitle // null,
+      ([.userContentEdits.nodes[] | select($t == "" or .editedAt <= $t) | .editor.login | select(. != null)] | unique),
+      ([.userContentEdits.nodes[] | select($t != "" and .editedAt <= $t)] | max_by(.editedAt) | .diff // null)]' 2>/dev/null)
+  edits=$(jq -c --arg a "$login" '.[1] - [$a]' <<<"${title:-[null,[],null]}")
+  local body; body=$(jq -r '.[2] // empty' <<<"${title:-[null,[],null]}")
+  title=$(jq -r '.[0] // empty' <<<"${title:-[null,[],null]}")
   [ -z "$title" ] && title=$(jq -r .title <<<"$pr")
-  { echo "# $title"; echo; jq -r '.body // ""' <<<"$pr"; } > "$dir/pr-body.md"
+  [ -z "$body" ] && body=$(jq -r '.body // ""' <<<"$pr")
+  { echo "# $title"; echo; echo "$body"; } > "$dir/pr-body.md"
   bash "$plugin/skills/oss-pr/scripts/policy.sh" --repo "$repo" --as-of "$created" --keep "$dir/docs" \
     > "$dir/policy.md" 2>/dev/null
 

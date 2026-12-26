@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "PR is an ad for the contributor's own third-party demo service (Demoshell badge with utm tracking, external branding); not requested, duplicates existing 'try it quickly' docs, gives a third party permanent README/PyPI placement. Would close.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Badge directly above `---` without blank line renders as setext H2 and loses the divider.",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Checklist unticked and no changelog entry or skip-news request.",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 argues the README shouldn't carry a badge advertising the contributor's third-party demo service, which is the maintainer's reason of not advertising demos the core team doesn't maintain. The check confirmed it."
+}

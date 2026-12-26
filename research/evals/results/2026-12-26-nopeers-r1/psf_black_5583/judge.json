@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "PR body's first example uses non-ASCII char in a bytes literal (invalid Python), so the reproduction is wrong",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only finding is about the PR body's example. It was tagged argued and went unchecked, so it counts as a nit. The reviewer would hold the merge for it, so the verdict is changes."
+}

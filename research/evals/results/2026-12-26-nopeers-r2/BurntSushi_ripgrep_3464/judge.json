@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Redundant double wrapping of depth at from_entry/from_entry_os sites (WithDepth twice); inner with_depth adds nothing",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "PR body gives no reason or test for the behavior change",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The Important finding was confirmed, but it describes harmless redundancy that a maintainer would merge without fixing, so I graded it a nit. The PR body finding is also a nit. The reviewer's verdict was \"changes\", though the maintainers merged the PR unchanged."
+}
