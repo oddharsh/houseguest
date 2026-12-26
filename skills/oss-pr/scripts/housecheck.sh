@@ -49,10 +49,10 @@ ack="$ledger/house-ack.md"; [ -f "$ack" ] || : > "$ack"
 tmp=$(mktemp -d); trap '[ -n "${HOUSE_DEBUG:-}" ] && cp -R "$tmp" "$HOUSE_DEBUG"; rm -rf "$tmp"' EXIT
 
 GEN_RE='(^|/)(__snapshots__|dist|build|vendor|third_party|node_modules|generated|gen)/|\.snap$|\.min\.[a-z]+$|(^|/)(pnpm-lock\.yaml|package-lock\.json|yarn\.lock|Cargo\.lock|go\.sum|poetry\.lock|uv\.lock|Gemfile\.lock|bun\.lockb?)$'
-changed=$(git diff --name-only --diff-filter=ACMR "$mb" HEAD | grep -v -E "$GEN_RE" | while IFS= read -r f; do [ -f "$f" ] && head -5 "$f" | grep -q -E '@generated|DO NOT EDIT|auto-?generated' && continue; echo "$f"; done)
+changed=$(git diff --name-only --diff-filter=ACMR "$mb" HEAD | grep -v -E "$GEN_RE" | while IFS= read -r f; do [ -f "$f" ] && grep -q -E '@generated|DO NOT EDIT|auto-?generated' < <(head -5 "$f") && continue; echo "$f"; done)
 added_files=$(git diff --name-only --diff-filter=A "$mb" HEAD)
 alladded=$(git diff -U0 "$mb" HEAD | grep -E '^\+[^+]' | sed 's/^+//')   # every added line, any file
-is_test() { echo "$1" | grep -q -E '(^|/)(tests?|__tests__|spec|testdata)/|[._-](test|spec)\.[a-z]+$|_test\.(go|py|rs)$|(^|/)test_[^/]+\.py$'; }
+is_test() { grep -q -E '(^|/)(tests?|__tests__|spec|testdata)/|[._-](test|spec)\.[a-z]+$|_test\.(go|py|rs)$|(^|/)test_[^/]+\.py$' <<< "$1"; }
 gone_test=$(git diff -M --name-only --diff-filter=D "$mb" HEAD | while IFS= read -r f; do is_test "$f" && { echo "$f"; break; }; done)
 [ -n "$changed$gone_test" ] || { echo "housecheck.sh: no changes against $base"; exit 0; }
 
@@ -103,8 +103,8 @@ toolfiles() {  # toolfiles <tool> [all]: changed files that tool understands and
     rubocop) re='rb' ;; ktlint) re='kt|kts' ;; markdownlint) re='md|mdx' ;; *) re='.*' ;;
   esac
   for f in $changed; do
-    [ -f "$f" ] && echo "$f" | grep -q -i -E "\.($re)$" || continue
-    if [ -n "$sc" ]; then echo "$f" | grep -q -i -E "\.(${sc%%	*})$" || continue; fi
+    [ -f "$f" ] && grep -q -i -E "\.($re)$" <<< "$f" || continue
+    if [ -n "$sc" ]; then grep -q -i -E "\.(${sc%%	*})$" <<< "$f" || continue; fi
     printf '%s ' "$f"
   done
 }
@@ -163,7 +163,7 @@ while IFS=$'\t' read -r name cmd; do
   hits=0
   while IFS=: read -r path ln _ msg; do
     [ -n "$path" ] || continue
-    added "$path" | cut -f1 | grep -q -x -F "$ln" || continue
+    grep -q -x -F "$ln" < <(added "$path" | cut -f1) || continue
     hits=$((hits + 1))
     case "$name" in
       ruff) text=$(echo "$msg" | sed -E "s/^ +//; s/ \[\*\]//; s/^([A-Z]+[0-9]+) /\1 at line $ln: /") ;;   # " F401 [*] message"
@@ -191,8 +191,8 @@ for f in $changed; do
   case " $owned " in *" $f "*) continue ;; esac
   if git show "$mb:$f" >/dev/null 2>&1; then
     tabs=$(git show "$mb:$f" | grep -c $'^\t'); spaces=$(git show "$mb:$f" | grep -c '^  ')
-    if [ "$spaces" -gt $((tabs * 4 + 5)) ] && echo "$a" | cut -f2- | grep -q $'^\t'; then emit FLAG W3 "$f" "tab-indented lines in a space-indented file"; fi
-    if [ "$tabs" -gt $((spaces * 4 + 5)) ] && echo "$a" | cut -f2- | grep -q '^  [^ *]'; then emit FLAG W3 "$f" "space-indented lines in a tab-indented file"; fi
+    if [ "$spaces" -gt $((tabs * 4 + 5)) ] && grep -q $'^\t' < <(echo "$a" | cut -f2-); then emit FLAG W3 "$f" "tab-indented lines in a space-indented file"; fi
+    if [ "$tabs" -gt $((spaces * 4 + 5)) ] && grep -q '^  [^ *]' < <(echo "$a" | cut -f2-); then emit FLAG W3 "$f" "space-indented lines in a tab-indented file"; fi
   fi
   lim="${cfg_width:-$maxlen}"
   if [ -z "$lim" ] && git show "$mb:$f" >/dev/null 2>&1; then
@@ -217,9 +217,9 @@ for f in $changed; do
   code_new=$(echo "$a" | cut -f2- | grep -v -E "^[[:space:]]*($s|$)" | wc -l | tr -d ' ')
   echo "$a" | while IFS=$'\t' read -r ln text; do
     body=$(printf '%s\n' "$text" | awk -v s="$s" '{ sub(/^[[:space:]]*/, ""); while (index($0, s) == 1) $0 = substr($0, length(s) + 1); sub(/^!?[[:space:]]*/, ""); print }')
-    echo "$text" | grep -q -E "^[[:space:]]*$s" || continue
-    echo "$body" | grep -q -i -E "$NARR" && echo "C1	$ln	narrating comment: \"$(echo "$body" | cut -c1-80)\""
-    echo "$body" | grep -q -i -E '(per|from) (the )?(review|issue|discussion|conversation|chat)|as (discussed|requested|suggested)|(claude|chatgpt|copilot|llm|the ai)\b' && echo "C1	$ln	comment refers to the conversation or tooling: \"$(echo "$body" | cut -c1-80)\""
+    grep -q -E "^[[:space:]]*$s" <<< "$text" || continue
+    grep -q -i -E "$NARR" <<< "$body" && echo "C1	$ln	narrating comment: \"$(echo "$body" | cut -c1-80)\""
+    grep -q -i -E '(per|from) (the )?(review|issue|discussion|conversation|chat)|as (discussed|requested|suggested)|(claude|chatgpt|copilot|llm|the ai)\b' <<< "$body" && echo "C1	$ln	comment refers to the conversation or tooling: \"$(echo "$body" | cut -c1-80)\""
   done > "$tmp/c1"
   while IFS=$'\t' read -r code ln msg; do [ -n "$code" ] && emit FLAG "$code" "$f:$ln" "$msg"; done < "$tmp/c1"
   # C4: a comment block sitting above a multi-line list whose items it explains
@@ -264,7 +264,7 @@ for f in $changed; do
   if [ -n "$pub" ] && ! is_test "$f"; then
     echo "$a" | cut -f2- | grep -E "$pub" | grep -v -F -x -f <(echo "$r") | head -4 | while IFS= read -r l; do
       sym=$(echo "$l" | grep -o -E '(function|const|let|class|type|interface|enum|fn|struct|trait|mod|static|def|var)[[:space:]]+[A-Za-z0-9_$]+' | head -1 | awk '{print $2}')
-      [ -n "$sym" ] && git show "$mb:$f" 2>/dev/null | grep -q -w -- "$sym" && continue
+      [ -n "$sym" ] && grep -q -w -- "$sym" < <(git show "$mb:$f" 2>/dev/null) && continue
       echo "S1	new public symbol: \`$(echo "$l" | sed 's/^[[:space:]]*//' | cut -c1-90)\`. Check how neighbors expose things (an inline option type, an internal helper) before making it public"
     done > "$tmp/s1"
     while IFS=$'\t' read -r code msg; do [ -n "$code" ] && emit FLAG "$code" "$f" "$msg"; done < "$tmp/s1"
@@ -290,9 +290,9 @@ for f in $changed; do
     emit OK S3 "$f" "\`$f\` condition changed: \`$(echo "$o" | sed 's/^[[:space:]]*//' | cut -c1-80)\` became \`$(echo "$n" | sed 's/^[[:space:]]*//' | cut -c1-80)\`; say why in the PR if it isn't the point of the change"
   done
   guards=$(echo "$r" | grep -E '^[[:space:]]*(if|guard|unless|elif|else if|} else if)\b|^[[:space:]]*if[[:space:]]*\(' | grep -v -F -x -f <(echo "$a" | cut -f2-) | while IFS= read -r g; do
-    [ -n "$changed_ifs" ] && echo "$changed_ifs" | cut -f1 | grep -q -x -F -- "$g" && continue
+    [ -n "$changed_ifs" ] && grep -q -x -F -- "$g" < <(echo "$changed_ifs" | cut -f1) && continue
     cond=$(echo "$g" | sed -E 's/^[[:space:]]*(\}[[:space:]]*)?(else[[:space:]]+)?(if|elif|guard|unless)[[:space:]]*\(?//; s/\)?[[:space:]]*(\{|:|then|return.*)?[[:space:]]*$//' | cut -c1-60)
-    [ -n "$cond" ] && echo "$alladded" | grep -q -F -- "$cond" && continue
+    [ -n "$cond" ] && grep -q -F -- "$cond" <<< "$alladded" && continue
     echo "$g"
   done | head -3)
   [ -n "$guards" ] && emit FLAG S3 "$f" "removed condition(s): $(echo "$guards" | sed 's/^[[:space:]]*//' | tr '\n' ' ' | cut -c1-160). Restore the condition around your new code (the old body may be gone; the check stays). Only a test in your diff that fails with that condition wrapping your new code justifies dropping it; name it in the ack"
@@ -444,7 +444,7 @@ for p in '^[a-z]+(\([^)]+\))?!?: ' '^[a-z0-9._/-]+: ' '^\[[^]]+\] ' '^(Fixed|Ref
   n=$(echo "$subj" | grep -c -E "$p"); [ "$tot" -gt 10 ] && [ $((n * 10)) -ge $((tot * 6)) ] && { pat="$p"; break; }
 done
 if [ -n "$pat" ]; then
-  git log --no-merges --format=%s "$mb..HEAD" | while IFS= read -r s; do echo "$s" | grep -q -E "$pat" || echo "K2	commit \"$(echo "$s" | cut -c1-80)\" doesn't follow the repo's subject pattern \`$pat\`"; done > "$tmp/k2"
+  git log --no-merges --format=%s "$mb..HEAD" | while IFS= read -r s; do grep -q -E "$pat" <<< "$s" || echo "K2	commit \"$(echo "$s" | cut -c1-80)\" doesn't follow the repo's subject pattern \`$pat\`"; done > "$tmp/k2"
   while IFS=$'\t' read -r code msg; do [ -n "$code" ] && emit FLAG "$code" "(commits)" "$msg"; done < "$tmp/k2"
 fi
 
@@ -454,8 +454,8 @@ for f in $added_files; do
   # A literal suffix match: grep -E reads the + in .c++ as a quantifier and errors.
   sib=$(git ls-tree --name-only "$mb" "$d/" 2>/dev/null | awk -v e=".$e" 'substr($0, length($0) - length(e) + 1) == e' | head -12)
   n=0; h=0
-  for s in $sib; do n=$((n+1)); git show "$mb:$s" 2>/dev/null | head -5 | grep -q -i -E 'SPDX-License-Identifier|copyright|licensed under' && h=$((h+1)); done
-  if [ "$n" -ge 3 ] && [ $((h * 10)) -ge $((n * 8)) ] && ! head -5 "$f" | grep -q -i -E 'SPDX-License-Identifier|copyright|licensed under'; then
+  for s in $sib; do n=$((n+1)); grep -q -i -E 'SPDX-License-Identifier|copyright|licensed under' < <(git show "$mb:$s" 2>/dev/null | head -5) && h=$((h+1)); done
+  if [ "$n" -ge 3 ] && [ $((h * 10)) -ge $((n * 8)) ] && ! grep -q -i -E 'SPDX-License-Identifier|copyright|licensed under' < <(head -5 "$f"); then
     emit FLAG L1 "$f" "$h of $n neighboring .$e files open with a license header; this new file doesn't"
   fi
 done
@@ -465,7 +465,7 @@ done
 slug=$(git remote get-url upstream 2>/dev/null || git remote get-url origin 2>/dev/null)
 slug=$(echo "$slug" | sed -E 's#^(git@|ssh://git@|https?://)github\.com[:/]##; s#\.git$##')
 stats="$ledger/lean-stats.json"
-if [ ! -s "$stats" ] && echo "$slug" | grep -q -E '^[^/]+/[^/]+$'; then
+if [ ! -s "$stats" ] && grep -q -E '^[^/]+/[^/]+$' <<< "$slug"; then
   me=$(gh api user --jq .login 2>/dev/null)
   gh pr list -R "$slug" --state merged --limit 100 --json additions,deletions,changedFiles,author 2>/dev/null \
     | jq -c --arg me "$me" '[.[] | select((.author.is_bot // false) | not) | select((.author.login // "") | test("\\[bot\\]$|^app/|dependabot|renovate|github-actions|changeset|release-please"; "i") | not) | select(.author.login != $me)]
@@ -482,7 +482,7 @@ if [ -s "$stats" ] && [ "$(jq -r '.n // 0' "$stats")" -gt 0 ]; then
 else emit OK Z1 "" "$lines changed lines in $nfiles files (couldn't learn the repo's merged-PR sizes)"; fi
 # Z2: more than one concern. Source files in unrelated packages, or more than one changeset.
 area() { echo "$1" | awk -F/ '{ if ($1 ~ /^(packages|crates|apps|libs|plugins|extensions|services|modules|components|tools)$/ && NF > 2) print $1 "/" $2; else if (NF > 1) print $1; else print "(root)" }'; }
-areas=$(for f in $changed; do is_test "$f" && continue; echo "$f" | grep -q -i -E '\.(md|mdx|rst|txt|snap)$|^\.changeset/|(^|/)(CHANGELOG|package\.json|Cargo\.toml|go\.mod|pyproject\.toml)' && continue; area "$f"; done | sort -u)
+areas=$(for f in $changed; do is_test "$f" && continue; grep -q -i -E '\.(md|mdx|rst|txt|snap)$|^\.changeset/|(^|/)(CHANGELOG|package\.json|Cargo\.toml|go\.mod|pyproject\.toml)' <<< "$f" && continue; area "$f"; done | sort -u)
 na=$(echo "$areas" | sed '/^$/d' | wc -l | tr -d ' ')
 [ "$na" -gt 1 ] && emit FLAG Z2 "(diff)" "source changes in $na areas ($(echo "$areas" | tr '\n' ' ' | sed 's/ $//')). If they're separate changes, they're separate PRs (lean.md, one concern per PR)"
 ncs=$(echo "${mine_cs:-}" | sed '/^$/d' | wc -l | tr -d ' ')
