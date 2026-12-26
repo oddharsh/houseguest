@@ -74,6 +74,7 @@ A port, a differential harness, or a fuzzer is cheap to build now, and too big t
 | `skills/pr-copy` | PR, issue, and review-reply text outside an oss-pr job, such as in your own repos, using oss-pr's `pr-copy.md` |
 | `skills/followup` | What's waiting on you across your open contributions, and how past ones ended (`followup.sh`, `outcomes.sh`) |
 | `skills/practice` | Your own judgment across jobs: what you caught, steered, and threw away, read from the ledgers (`practice.sh`), against the skills in `craft.md`. Its retro clusters a repo's recent fixes by root cause (`retro.sh`) |
+| `skills/bumps` | What your dependencies shipped since you last read their notes: what reaches your repo, what it unlocks, why the maintainers did it, and switches to try (`bumps.sh`). Past briefs are in `research/bumps` |
 | `agents/` | `intent-check`, `maintainer-review`, `finding-check`, `final-check`, plus `second-fix` and `compare` for an optional blind second opinion |
 | `hooks/gate.sh` | The PR gate |
 | `hooks/session.sh` | Prints the next phase when a session starts on a branch with a ledger |
@@ -89,6 +90,7 @@ A port, a differential harness, or a fuzzer is cheap to build now, and too big t
 | `tests/pinning.sh` | Runs the flow for sending a fork rule upstream as a test: `prove.sh` passes on a planted commit that breaks the rule, fails on a plant that misses it or carries a second change, and `next.sh` routes each intent verdict: `bash tests/pinning.sh` |
 | `tests/practice.sh` | Runs `practice.sh` on ledgers shaped like real ones: `bash tests/practice.sh` |
 | `tests/regression.sh` | Runs recon's flow for a bug seen only on canary against a stub `gh` backed by a local repo: `channels.sh` lists the bad commit, `git bisect run` names it, and `next.sh` reads the recon line: `bash tests/regression.sh` |
+| `tests/bumps.sh` | Runs `bumps.sh` against a stub `gh`, and checks this repo pins its CI tools where Dependabot can read them: `bash tests/bumps.sh` |
 | `tests/retro.sh` | Runs `retro.sh` on a repo with commits on fixed dates: `bash tests/retro.sh` |
 | `tests/arrival.sh` | Runs `arrival.sh` on small repos carrying real vouch workflows, auto-closers, AI tripwires, and Claude Code config, each beside a near miss that has to stay quiet: `bash tests/arrival.sh` |
 | `skills/oss-pr/scripts/` | 22 helpers, listed below |

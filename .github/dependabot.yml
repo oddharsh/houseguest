@@ -6,3 +6,17 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+  # The tools CI installs. Dependabot never reads a workflow's run: lines, so their versions live
+  # in .github/tools, and tests/bumps.sh fails on one pinned back in a run: line.
+  - package-ecosystem: pip
+    directory: /.github/tools
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: npm
+    directory: /.github/tools
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
