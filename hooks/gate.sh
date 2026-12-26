@@ -38,13 +38,14 @@ GERRIT_READ_RE="${B}${GIT}[[:space:]]+review[[:space:]](.*[[:space:]])?(-[dxXNml
 gerrit=""
 printf '%s\n' "$commands" | grep -E "$B($GERRIT_RE)$E" | grep -q -v -E "$GERRIT_READ_RE" && gerrit=1
 
-# gh pr create and gh issue create, as gh 2.108.0 reads them: flags can sit on either side of pr
-# (gh pr -R o/r create), and new is another name for create. Until 2026-12-26 a flag there, or
-# new, hid the create.
+# gh pr create, gh issue create, and gh pr merge, as gh 2.108.0 reads them: flags can sit on either
+# side of pr (gh pr -R o/r create), and new is another name for create. Until 2026-12-26 a flag
+# there, or new, hid the command.
 ARG=$'([^[:space:]"\']|"[^"]*"|\'[^\']*\'|[$][(][^)]*[)]|`[^`]*`)+'
 FLAGS="([[:space:]]+-$ARG([[:space:]]+$ARG)?)*"
 CREATE_PR="gh${FLAGS}[[:space:]]+pr${FLAGS}[[:space:]]+(create|new)"
 CREATE_ISSUE="gh${FLAGS}[[:space:]]+issue${FLAGS}[[:space:]]+(create|new)"
+MERGE_PR="gh${FLAGS}[[:space:]]+pr${FLAGS}[[:space:]]+merge"
 runs() {  # runs <regex>: whether the command, its continued lines joined, runs something it matches
   local c=${cmd//$'\\\n'/ }
   printf '%s' "$c" | grep -q -E "$B($1)$E"
@@ -63,7 +64,7 @@ api_opens_pr() {  # a `gh api` POST to repos/<owner>/<repo>/pulls: gh POSTs for 
 private_only="" merge="" pr=""
 { runs "$CREATE_PR" || api_opens_pr; } && pr=1
 if [ -n "$gerrit" ]; then :
-elif [ -z "$pr" ] && printf '%s' "$cmd" | grep -q -E "${B}gh[[:space:]]+pr[[:space:]]+merge$E"; then
+elif [ -z "$pr" ] && runs "$MERGE_PR"; then
   merge=1
 elif runs "$CREATE_ISSUE|${GIT}[[:space:]]+push"; then
   private_only=1
@@ -117,14 +118,16 @@ if [ -n "$skip" ]; then
 fi
 
 # Your own repos need no skip flag. Every repo the command names (-R, --repo, GH_REPO, or a gh api
-# path) has to be yours, and so does the repo gh would target from this clone when a create names
-# none, or nothing does. Gerrit hosts never are. A recon that marked a security report PRIVATE still blocks.
+# path) has to be yours, and so does the repo gh would target from this clone when a create or merge
+# names none, or nothing does. Gerrit hosts never are. A recon that marked a security report PRIVATE
+# still blocks.
 if [ -z "$gerrit" ]; then
   room="${CLAUDE_PLUGIN_ROOT:-$(dirname "$0")/..}/skills/oss-pr/scripts/room.sh"
   # A title, a body, or a file being written can mention -R too, so that text comes out first. This
   # reads the few forms it knows (plain and quoted words, `<<'EOF'`, `"$(cat <<'EOF'`, commands that
   # can't run a file or turn one into arguments). On anything else it exits 1 and the whole command
-  # is searched, text included: that can block a PR to your own repo, but never pass someone else's.
+  # is searched, text included. A repo found in the text only adds a check, which can block a PR to
+  # your own repo: $unnamed, below, decides on its own whether the clone's default needs one too.
   named=$(printf '%s' "$cmd" | awk '
     { t = t $0 "\n" }
     function take() { got = substr(t, 1, RLENGTH); t = substr(t, RLENGTH + 1) }
@@ -178,13 +181,23 @@ if [ -z "$gerrit" ]; then
   targets=$(printf '%s' "$named" | tr '\n' ' ' | grep -o -E -- "$flag_re|GH_REPO=$repo_re|repos/[^/[:space:]]+/[^/[:space:]]+/pulls" \
     | sed -E 's/^[^A-Za-z0-9_-]?(-[defw]*R|--repo)[[:space:]=]*//; s/^GH_REPO=//; s#^repos/##; s#/pulls$##' | tr -d "\"'" \
     | sed -E 's#^(https?://)?github\.com/##; s#^\{owner\}/\{repo\}$#.#')
-  # One create per line, with GH_REPO=o/r in front of it rewritten as its -R. A line that names no repo
-  # goes to the default, whatever the other lines name. Quoted text that wasn't taken out can split a
-  # create from its -R, which only checks the default as well.
-  printf '%s' "$named" | tr ';&|' '\n\n\n' \
-    | sed -E -e "s/\"\"|''/-/g" -e "s#(^|[^A-Za-z0-9_])GH_REPO=($repo_re)[[:space:]]+gh[[:space:]]#\\1gh -R \\2 #g" \
-      -e "s#$B($CREATE_PR|$CREATE_ISSUE)#\\1\\"$'\n'"\\2#g" \
-    | grep -E "^($CREATE_PR|$CREATE_ISSUE)$E" | grep -q -v -E -- "$flag_re" && targets="$targets ."
+  # One create or merge per line, with GH_REPO=o/r in front of it rewritten as its -R. A line that names
+  # no repo goes to the default, whatever the other lines name. Quoted text that wasn't taken out can
+  # split a command from its -R, which only checks the default as well.
+  acts="$CREATE_PR|$CREATE_ISSUE|$MERGE_PR"
+  # A -R counts only as a word of its own, never inside quoted text: each line loses its words and
+  # redirects from the left until a repo flag comes first. A word this can't read (nested quoting, a
+  # comment, the end of a $(...)) stops it there, and the default is checked. Still missed, since
+  # nobody writes them: another flag's value that is a -R (--label -Ro/r), and a later -R "".
+  simple=$'[^\\"\'`$()#]|[$][A-Za-z0-9_]|\'[^\']*\'|"([^\\"`$]|[$][A-Za-z0-9_])*"'
+  word=$'([A-Za-z0-9_./:=@%+,~^-]|[$][A-Za-z0-9_]|\'[^\']*\'|"([^\\"`$]|\\\\.|[$][A-Za-z0-9_]|[$][(]('"$simple"$')*[)])*")+'
+  unnamed=$(printf '%s' "$named" | tr ';&|' '\n\n\n' \
+    | sed -E -e "s/([R[:space:]=])(\"\"|'')/\\1-/g" -e "s#(^|[^A-Za-z0-9_])GH_REPO=($repo_re)[[:space:]]+gh[[:space:]]#\\1gh -R \\2 #g" \
+      -e "s#$B($acts)#\\1\\"$'\n'"\\2#g" \
+    | grep -E "^($acts)$E" \
+    | sed -E -e :a -e "/^gh[[:space:]]+(--repo[[:space:]=]+|-[defw]*R[[:space:]=]*)$repo_re/d" \
+      -e "s!^gh[[:space:]]+([0-9]*>>?[[:space:]]*)?$word!gh!" -e ta)
+  [ -z "$unnamed" ] || targets="$targets ."
   own=1
   for t in ${targets:-.}; do
     if [ "$t" = . ]; then out=$(bash "$room" --quick); else out=$(bash "$room" --quick --repo "$t"); fi
@@ -227,7 +240,9 @@ title_flags() {  # title_flags <stats file> <title>: what title.sh flags, joined
 
 if [ -n "$merge" ]; then
   # Only PRs houseguest made: the PR's head branch has a ledger in this clone.
-  args=$(printf '%s' "$cmd" | tr '\n' ' ' | sed -E 's/.*gh[[:space:]]+pr[[:space:]]+merge//; s/[;&|)`].*//')
+  # Flags from before merge go in front of the ones after it: \1 is gh's, \6 is pr's (FLAGS holds 4 groups).
+  args=${cmd//$'\\\n'/ }
+  args=$(printf '%s' "$args" | tr '\n' ' ' | sed -E -e "s/.*gh($FLAGS)[[:space:]]+pr($FLAGS)[[:space:]]+merge/\\1\\6/" -e 's/[;&|)`].*//')
   # The PR is the first word that's neither a flag nor a flag's value, wherever it sits.
   sel=$(printf '%s' "$args" | sed -E -e ':a' -e "s/^[[:space:]]+(-[RAbFt]|--(repo|author-email|body|body-file|subject|match-head-commit))([[:space:]]+|=)(\"[^\"]*\"|'[^']*'|[^[:space:]]+)//" -e ta \
     -e 's/^[[:space:]]+-[^[:space:]]*//' -e ta -e 's/^[[:space:]]+//; s/[[:space:]].*//' | tr -d "\"'")
