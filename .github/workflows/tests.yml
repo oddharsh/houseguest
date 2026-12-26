@@ -15,8 +15,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: .github/tools/requirements.txt
       # Warnings and errors fail. Info and style notes (289 on 2026-12-07) aren't checked.
-      - run: git ls-files -z '*.sh' | xargs -0 uvx --from shellcheck-py==0.11.0.1 shellcheck --severity=warning
+      - run: git ls-files -z '*.sh' | xargs -0 uvx -c .github/tools/requirements.txt --from shellcheck-py shellcheck --severity=warning
 
   tests:
     strategy:
@@ -28,10 +30,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: .github/tools/requirements.txt
       # gate.sh skips its housecheck cases when ruff or oxlint is missing; CI installs both
       # and fails on any SKIP line, so a broken install can't pass as green.
-      - run: uv tool install ruff@0.17.6
-      - run: npm install --global oxlint@1.96.0
+      - run: uv tool install -c .github/tools/requirements.txt ruff
+      - run: npm install --global "oxlint@$(jq -r .devDependencies.oxlint .github/tools/package.json)"
       - name: Run every test file
         shell: bash
         run: |
@@ -57,7 +61,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: .github/tools/requirements.txt
       # The same tools as the tests job, so each mutant runs the same gate.sh cases.
-      - run: uv tool install ruff@0.17.6
-      - run: npm install --global oxlint@1.96.0
+      - run: uv tool install -c .github/tools/requirements.txt ruff
+      - run: npm install --global "oxlint@$(jq -r .devDependencies.oxlint .github/tools/package.json)"
       - run: bash tests/controls.sh --jobs 4
