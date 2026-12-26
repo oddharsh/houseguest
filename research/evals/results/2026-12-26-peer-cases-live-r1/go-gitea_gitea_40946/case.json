@@ -1,0 +1,18 @@
+{
+  "set": "recall",
+  "repo": "go-gitea/gitea",
+  "number": 40946,
+  "url": "https://github.com/go-gitea/gitea/pull/40946",
+  "merge_base": "4f15d0b8bac687962873609b9cf2e6377cb72655",
+  "head": "13003bd504e3b298923e1757f3cad2633f48f7ff",
+  "created": "2026-12-17T11:05:39Z",
+  "title": "fix(org): open the page of a team the user can see but is not in",
+  "body_edited_by_others": [],
+  "reviewer_prompt": "85f20c5708f4",
+  "agent": "Claude Code",
+  "expect": "the team repositories page is now open to people outside the team but lists every team repo; the API team-repos endpoint drops repos the viewer cannot access (GetDoerRepoPermission), so this page leaks private repo names",
+  "quote": "Can we reuse the API's per-repository permission check here? Opening this page to nonmembers exposes the names and links of private repositories",
+  "reason_url": "https://github.com/go-gitea/gitea/pull/40946#discussion_r4961586380",
+  "kind": "peer",
+  "as_of": "2026-12-17T11:43:53Z"
+}

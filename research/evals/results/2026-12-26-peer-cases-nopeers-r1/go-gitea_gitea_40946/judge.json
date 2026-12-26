@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "summary": "Team repositories page opened to non-members lists every team repo without per-repo access check, leaking private repo names (API GetTeamRepos filters them)",
+      "class": "blocking",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The single finding matches the maintainer's reason. It says the page now lists private repo names to outsiders and that the API filters per repo. The check confirmed it."
+}

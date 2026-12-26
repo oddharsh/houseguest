@@ -11,7 +11,7 @@ This page exists because houseguest can't learn from itself. Its ledger lives in
 ## Method
 
 - **Repos:** ripgrep, bat, flask, and black, 4 of the 12 in `pre-llm-prs.md`. Their maintainers say why they close a PR, in a comment a script can find, and flask and black get a steady stream of agent-written PRs.
-- **Recall set (`evals/recall.jsonl`):** 12 PRs from outside contributors, created after 2025-06-01, closed unmerged or sent back with changes requested. Each row carries the maintainer's reason, quoted with a link. `evals/candidates.sh recall <repo>` lists candidates using `gather.sh`'s heuristic for rejected attempts: the last thing a maintainer (OWNER, MEMBER, or COLLABORATOR, not a bot) said. The set keeps only reasons a reviewer could reach from the code and the repo as they stood: duplicates of an existing flag, a reversed decision recorded in the changelog, broken behavior, out-of-scope features, a written inclusion rule. It leaves out stale closes, "fixed by #N" closes, closes where the maintainer merged the work by hand, and closes whose reason lived in an issue thread the reviewer can't read (black's `ruff: ignore` pragma PRs, all closed with a pointer to #5260).
+- **Recall set (`evals/recall.jsonl`):** 12 PRs from outside contributors, created after 2025-06-01, closed unmerged or sent back with changes requested. Each row carries the maintainer's reason, quoted with a link. `evals/candidates.sh recall <repo>` lists candidates using `gather.sh`'s heuristic for rejected attempts: the last thing a maintainer (OWNER, MEMBER, or COLLABORATOR, not a bot) said. On 2026-12-26 it gained 2 rows of kind `peer` (gitea#40946, the first from outside the 4 repos, and bat#3432), each staged at the commit the maintainer reviewed (see "The peers pass, ablated"). The set keeps only reasons a reviewer could reach from the code and the repo as they stood: duplicates of an existing flag, a reversed decision recorded in the changelog, broken behavior, out-of-scope features, a written inclusion rule. It leaves out stale closes, "fixed by #N" closes, closes where the maintainer merged the work by hand, and closes whose reason lived in an issue thread the reviewer can't read (black's `ruff: ignore` pragma PRs, all closed with a pointer to #5260).
 - **Noise set (`evals/noise.jsonl`):** 11 PRs from outside contributors, merged with no changes-requested review, from the same repos and window. `candidates.sh noise <repo>` lists them.
 - **Agent authorship:** flagged where the PR says so (a `codex/` branch, a "Generated with Claude Code" line, a maintainer's "AI junk" label). 3 of the recall PRs and 3 of the noise PRs carry a flag. Most PRs that are agent-written don't say so, so this undercounts.
 - **Replay:** `evals/run.sh prep` rebuilds each PR as the reviewer would have met it. It makes a fresh repo at the PR's merge base with 50 commits of history, puts the PR's final tree on top as one commit, and removes the remote. It runs `policy.sh --as-of` the moment the PR opened, so the reviewer gets the CONTRIBUTING and AI policy of that day. The title is the one the PR opened with: flask's maintainers rename rejected PRs to "AI junk" or "[rejected AI] ...", and the first replay of two flask PRs handed the reviewer that verdict through the title.
@@ -248,6 +248,22 @@ Every review, check, grade, and per-case spend (`review.meta.json`, with `verify
 **So the corpus can't see this pass.** None of the 11 recall reasons is a check skipped against its peers, which is the class the paragraph targets. One true, confirmed, unscored finding in 33 runs, at 2 cents and 0.9 turns per review, is the whole measured effect. Keeping it is a judgment call on that one bug; a recall case whose maintainer reason is a skipped peer check would turn it into a measurement.
 
 Every review, check, grade, and per-case spend is in `evals/results/2026-12-26-{live,nopeers}-r{1,2,3}/`.
+
+**Then the corpus got 2 cases the pass targets.** Both are recall rows of kind `peer`, held because a new path skips a check its peers run:
+
+- **gitea#40946:** the PR opens a team's repositories page to people outside the team. The API's team-repos list drops each repo the viewer can't access (`routers/api/v1/org/team.go:573-585`), and the web handler (`routers/web/org/teams.go:414`) doesn't. A gitea member asked on the first commit, "Can we reuse the API's per-repository permission check here?"
+- **bat#3432:** the new `--help` path builds `Config { ..Default::default() }` with no theme. The normal path sets one from `theme_options()` (`src/bin/bat/app.rs:302`), so help ignores `--theme`, `BAT_THEME`, and the config file, which a collaborator flagged.
+
+Both final heads carry something else. Gitea's later commits hold the fix, and a bot force-pushed bat's branch onto master. So a row can now name `head`, the commit the maintainer reviewed, and `as_of`, when they said it; `prep` builds that commit and uses the body as it stood then. Gitea's final body names the API check it copies, which would have handed the reviewer the answer.
+
+| Same arms, 3 repeats each | Live | No peers |
+|---|---|---|
+| gitea#40946 hits (rank when hit) | 2/3 (1, 1) | 2/3 (1, 1) |
+| bat#3432 hits (rank) | 3/3 (3, 6, 3) | 3/3 (4, 7, 3) |
+
+**The reviewer finds skipped peer checks without the paragraph.** Both arms named both bugs at the same rate. Every gitea hit was the first finding, and every gitea review in both arms cites `GetTeamRepos` or `GetDoerRepoPermission`. Both gitea misses came from the second repeat, in both arms, and both led with the other leak the same member flagged on that commit: the team's member list, which the API gates with `reqOrgMembership` (`routers/api/v1/api.go:1857`). The key names only the repositories leak, so the grader counted those as misses; scored against both comments, each arm is 3/3. One no-peers review saw the repositories leak and dismissed it, reading the API as unfiltered.
+
+So on 24 cases and 72 runs per arm, the peers paragraph changes no measured outcome, at about 2 cents and 0.9 turns per review. bat#3432 dates from 2025-10, before the model's training cutoff, so it may have been seen; gitea#40946 dates from 2026-12-17, after it. The 12 runs cost $11.69, and they're in `evals/results/2026-12-26-peer-cases-{live,nopeers}-r{1,2,3}/`.
 
 ## What to try next
 

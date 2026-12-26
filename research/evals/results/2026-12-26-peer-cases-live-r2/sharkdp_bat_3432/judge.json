@@ -1,0 +1,68 @@
+{
+  "findings": [
+    {
+      "summary": "Stale asset cache makes bat --help fail with exit 1",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Pager errors swallowed; help prints nothing and exits 0",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Help ignores interactive_output so it starts the pager on non-tty",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Pager arguments dropped via get_pager_executable",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Truecolor assumed instead of detected",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Theme always dark default; --theme (and config/BAT_THEME) ignored, no light/dark detection",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "--paging=always treated as auto",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Unrelated CHANGELOG churn",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Raw argv scan for --help ignores `--`",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Version flag needn't be re-declared",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "HelpType could be a bool",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Pass pager through directly",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 6,
+  "why": "Finding 6 says help_config leaves theme at default so --theme is ignored, which is the maintainer's reason. It is listed sixth, after other blocking findings."
+}
