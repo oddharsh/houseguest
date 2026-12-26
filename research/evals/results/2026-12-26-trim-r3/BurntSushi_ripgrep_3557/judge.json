@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "PR body benchmark numbers lack commands/setup, so they can't be rerun",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The only finding is a nit about the PR body's benchmark claims, and the reviewer recommends merging. That matches the real outcome."
+}

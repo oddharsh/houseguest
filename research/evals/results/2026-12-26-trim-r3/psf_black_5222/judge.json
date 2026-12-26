@@ -1,0 +1,48 @@
+{
+  "findings": [
+    {
+      "summary": "Benchmark claim (75→20 MB) is unverifiable and likely doesn't hold under the mypyc-compiled build; no tests added despite ticked box",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Node no longer copies children list (shared mutable list)",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Leaf prefix `prefix or self._prefix` changes behavior",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Stale docstring mentions removed context argument",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "ABC adds isinstance overhead",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Unused logger slot in TokenProxy",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "used_names still built in parser; remove dead code",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "No-op empty __slots__ on PgenGrammar and StringMerger",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The scope/no-focus finding, which matched the maintainer's reason, was REFUTED by the check and so dropped. The remaining mypyc benchmark finding is only HOLDS-IF, so it counts as a nit and doesn't carry the maintainer's reason."
+}

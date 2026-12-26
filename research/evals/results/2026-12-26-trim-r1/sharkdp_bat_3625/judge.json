@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "summary": "Forces PagingMode::Never for --list-themes, undoing paging deliberately added recently (PR #3239, #3457 fix); regression without justification",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "No CHANGELOG entry for a behavior change, required by CONTRIBUTING",
+      "class": "blocking",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states the maintainer's reason: the PR reverses the recently, deliberately added paging for --list-themes (#3239)."
+}

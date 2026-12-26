@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "PR description's lead reproduction uses a literal é inside a bytes literal, which is invalid Python and wouldn't produce the shown error. The reviewer wants the description fixed before merge.",
+      "class": "blocking",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only finding holds the merge over a false claim in the PR body, and the check confirmed it from reading the file. The maintainers merged without asking for changes, so this blocking finding counts against the review."
+}

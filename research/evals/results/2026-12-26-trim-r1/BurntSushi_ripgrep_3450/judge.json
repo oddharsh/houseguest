@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "summary": "select(\"all\")/negate(\"all\") order change is unmentioned and untested; body says matching is identical",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "PR body doesn't meet AI_POLICY (not in own words, overstated benefits)",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Test comment mentions HashMap quirks in a module that no longer uses HashMap",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "test_deterministic_order can be removed since it passes on base",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The finding closest to the maintainer's reason (output was already deterministic, so no demonstrated need) was REFUTED by the check and dropped. The remaining findings concern the select(\"all\") behavior, the AI policy and a test comment, and none of them says no need was shown."
+}

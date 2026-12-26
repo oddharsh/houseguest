@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "summary": "Existing text `\\b{end-half}` is valid regex syntax (what -w compiles to); the PR replaces it with `{end-half}\\b`, which isn't a valid pattern, so the doc change is wrong.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "New roff escaping is broken (`\\{` and `\\b` are roff escapes), unlike the `\\\\b{start-half}` line above; would render garbage.",
+      "class": "blocking",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states the maintainer's reason exactly: the original is a valid pattern and the PR changes it to the invalid `{end-half}\\b`. The check confirmed it with read basis."
+}

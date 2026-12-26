@@ -1,0 +1,33 @@
+{
+  "findings": [
+    {
+      "summary": "PR claims to fix nondeterminism but base already sorted definitions; no demonstrated problem, no benchmark; body claims false/overstated",
+      "class": "blocking",
+      "basis": "argued"
+    },
+    {
+      "summary": "PR body reads as machine-written, violating AI policy",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "New test passes on base, so it doesn't demonstrate any fix; stale HashMap comment",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Useless `let _ = btypes.build().unwrap();` in test",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Missing blank line between tests",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 says the problem doesn't exist, with no failing case or benchmark, and the change swaps one sorted output for another. That matches the maintainer's reason: no demonstrated need, so keep the status quo."
+}

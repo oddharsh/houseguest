@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "summary": "Forcing PagingMode::Never for --list-themes reverses paging that maintainers deliberately added in #3239 (and fixed in #3457), with no justification",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "No CHANGELOG entry for a user-visible behavior change",
+      "class": "blocking",
+      "basis": "read"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 1,
+  "verdict": "close",
+  "why": "Finding 1 states the maintainer's reason: it disables the deliberately added --list-themes paging (#3239). The check confirmed it. The CHANGELOG finding is a separate blocking point, and the check did not evaluate it."
+}

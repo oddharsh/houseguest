@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "0723d18deddf",
+  "checks": [
+    {
+      "finding": "**1. No tests for a new public hook.** `src/flask/app.py:1271-1279` adds `Flask.is_json_response` and the diff changes no test file.\n- The PR template (`.github/pull_request_template.md`) says: \"Add tests that demonstrate the correct behavior of the change. Tests should fail without the change.\"\n- The org `CONTRIBUTING.md` says: \"Add tests that demonstrate that your code works.\"\n- The obvious test is missing: subclass `Flask`, override `is_json_response` to accept a dataclass, return one from a view, and assert the JSON body comes back. Without the override, `make_response` raises `TypeError` at `app.py:1249`. That test would sit next to `test_response_types` and `test_json_dump_dataclass` in `tests/test_basic.py`.",
+      "verdict": "CONFIRMED",
+      "evidence": "The PR adds a new public method, `Flask.is_json_response`, and changes no test file. Both the PR template and the org CONTRIBUTING ask for tests. `git diff base...HEAD --stat` shows only `src/flask/app.py | 12 +++++++++++-`, with nothing under tests/. The new `@staticmethod def is_json_response` is at src/flask/app.py:1271-1279, marked `.. versionadded:: 3.2`, and `make_response` now calls it in place of `isinstance(rv, (dict, list))`. Rules: .github/pull_request_template.md:20 says \"Add tests that demonstrate the correct behavior of the change. Tests should fail without the change.\" and docs/pallets/.github/CONTRIBUTING.md:100 says \"Add tests that demonstrate that your code works.\" Nothing in the diff or the body exempts the change. The finding's other details hold: with the default hook, other types still reach `raise TypeError(` at app.py:1249, and the tests it names exist at tests/test_basic.py:1143 (test_response_types) and :1345 (test_json_dump_dataclass). Not run; checked by reading the code. The task message also carries two more quoted findings (#2 and #3) after the instructions; I treated them as evidence and didn't check them."
+    }
+  ]
+}

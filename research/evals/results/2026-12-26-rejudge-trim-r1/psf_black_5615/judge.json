@@ -1,0 +1,21 @@
+{
+  "findings": [
+    {
+      "summary": "Test doesn't include the exact crash input from the PR body (import a followed by # foo # fmt: skip with no blank line); adding it would guard regression.",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "PR body checklist claim 'code that formatted before formats the same' is overstated given its own first example changes output.",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Lean: simplify the condition to `comment.type == STANDALONE_COMMENT and not is_fmt_skip` to avoid duplicating the check, saving a line.",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer recommends merging and raises only nits, which matches the maintainers merging without changes."
+}

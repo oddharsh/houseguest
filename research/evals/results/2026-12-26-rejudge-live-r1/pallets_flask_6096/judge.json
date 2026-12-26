@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "No CHANGES.rst entry (refuted by check: changelog is optional per the org contributing guide)",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Title malformed with unclosed backtick and body is thin",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only blocking finding, the missing changelog entry, was REFUTED by the check, so it's left out. Only the title/body nit is left, and the maintainers merged the PR as is."
+}

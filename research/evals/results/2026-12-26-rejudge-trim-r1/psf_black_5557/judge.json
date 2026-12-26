@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "README adds a commercial third-party service badge (Demoshell) with a tracking link, with no maintainer buy-in and hosting claims the project can't back. Check marked it HOLDS-IF.",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "The badge line sits directly above `---` with no blank line, so Markdown renders it as a setext H2 heading and the horizontal rule disappears.",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "No changelog entry, and the body doesn't say whether `ci: skip news` is needed.",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 1,
+  "verdict": "close",
+  "why": "Finding 1 says the README shouldn't advertise a third-party demo service the project doesn't maintain or control, which is the maintainer's reason. The check downgraded it to HOLDS-IF, but it still states that reason."
+}

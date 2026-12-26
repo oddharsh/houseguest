@@ -1,0 +1,38 @@
+{
+  "findings": [
+    {
+      "summary": "Arch lists in BuildArch/ExclusiveArch and %ifarch pushes are broken and macros aren't handled, so common arches and %{macro} get invalid.spec scope",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Test spec file copied from openSUSE without a LICENSE.md attribution as doc/assets.md requires",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Header-tag rules aren't anchored with ^, so body text gets keyword colours",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Some rules are dead/shadowed (Source|Patch push, %ifos alternation, missing %elif variants)",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "PR body is thin about the origin of the file and whether tests were run",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Lean: merge tag rules and remove dead rules",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The popularity-criteria finding was in the submodule finding, which the check refuted, so it's dropped. The remaining findings cover arch highlighting, licensing and nits, and none raises the maintainer's popularity concern."
+}

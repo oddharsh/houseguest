@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "No changelog entry in CHANGES.rst for the fix",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer found no blocking issues and would merge with a changelog entry, which matches the merge. The only finding is a nit."
+}

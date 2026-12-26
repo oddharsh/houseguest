@@ -1,0 +1,33 @@
+{
+  "findings": [
+    {
+      "summary": "Memory claim has no reproducible measurement and likely doesn't apply to mypyc-compiled builds; several rewrites allocate more, and the eq/repr changes don't affect memory.",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Changes blib2to3 internals with no tests, though the checklist says tests were added.",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "A memory PR bundles about a dozen unrelated stylistic and lint-style rewrites across linegen, lines, output, trans, pgen, driver and others. They should be split out or dropped.",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Leaf prefix semantics changed: `prefix or self._prefix` differs from `prefix is not None`.",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "The changelog line overstates the change and doesn't match the style of nearby entries.",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 3,
+  "why": "Finding 3 says the PR bundles many unrelated stylistic rewrites under a memory claim, which is the maintainer's no-clear-focus reason. Finding 1 also covers the claim not holding under mypyc, but finding 3 is the clearest match."
+}

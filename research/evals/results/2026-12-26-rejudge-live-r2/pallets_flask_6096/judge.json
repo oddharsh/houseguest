@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "No changelog entry in CHANGES.rst, required by the PR template",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Broken backticks in PR title",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Both findings are nits, and the reviewer recommends merging. That matches the real outcome, so there are no blocking findings."
+}

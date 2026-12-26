@@ -1,0 +1,21 @@
+{
+  "findings": [
+    {
+      "summary": "Test doesn't include the exact crash input from the PR body (import a followed by # foo # fmt: skip with no blank line).",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "PR body checklist line 'code that formatted before formats the same' overstates, contradicted by its own first example.",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Lean: the new check duplicates line 281; restructure to save one line.",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer recommends merging and gives only nits, which matches the maintainers merging without changes."
+}

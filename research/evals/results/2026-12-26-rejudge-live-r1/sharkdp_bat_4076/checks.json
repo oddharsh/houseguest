@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "0723d18deddf",
+  "checks": [
+    {
+      "finding": "**1. The CHANGELOG entry uses a placeholder instead of the PR number.** This is in `CHANGELOG.md:9`: `... see #XXXX (@cindykrafft)`. `CONTRIBUTING.md:39-44` says entries \"must follow this format: `- Short description of what has been changed, see #123 (@user)`\" and \"Please replace `#123` with the number of your pull request (not issue) and `@user` by your GitHub username.\" Replace `#XXXX` with the real number once the PR is open, before asking for review.",
+      "verdict": "CONFIRMED",
+      "evidence": "The placeholder is real, but it sits at CHANGELOG.md:29, not line 9 as the finding says. Line 29 reads: \"- Fix the first line of UTF-16BE input swallowing the second line, which broke line numbers, `--line-range` and highlighting, see #XXXX (@cindykrafft)\". That is this PR's own entry; its wording matches the PR title. The finding quotes the rule correctly from CONTRIBUTING.md:39-44: entries \"must follow this format: `- Short description of what has been changed, see #123 (@user)`\" and \"Please replace `#123` with the number of your pull request (not issue) and `@user` by your GitHub username.\" No other unreleased entry uses a placeholder. Bash was denied, so I didn't run git diff or blame. The claim that the PR added this line rests on the entry describing exactly this PR's change."
+    }
+  ]
+}

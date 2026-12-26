@@ -1,0 +1,21 @@
+{
+  "findings": [
+    {
+      "summary": "Helper duplicates width check and re-checks conditions already required; suggests refactor",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Depth guard copies StringSplitter's limit without a comment pointing to it",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Deeply nested claim not tested; corpus numbers unverifiable",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "All three findings are nits, and the reviewer would merge. That matches the maintainers, who merged without changes."
+}

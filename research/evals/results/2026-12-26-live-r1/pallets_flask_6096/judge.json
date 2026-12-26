@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "No CHANGES.rst entry, which the PR template asks for. The fix changes user-visible behavior for IPv6 SERVER_NAME and session_transaction base_url.",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Title has an unclosed backtick and the body is thin. It doesn't say what replaced partition.",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only blocking finding is the missing CHANGES.rst entry. The check confirmed it with basis read, so it stays blocking, though the maintainers merged without that change. The reviewer's verdict is to merge once the entry is added, which counts as changes."
+}

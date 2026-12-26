@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Conftest drops undo of env vars set directly on os.environ (delenv with raising=False records nothing for absent keys), so dotenv/FLASK_* values leak across tests; suggests setenv then delenv.",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Bare yield in fixture has no teardown; can simply return; docstring wording.",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The maintainers merged the PR, and the reviewer's one Important finding is about test env leakage. The check marked it CONFIRMED but gave no run basis, and the reviewer's own basis was argued, so I downgraded it to a nit. The second finding is a nit too. The reviewer says it would merge without the Important finding but still asks for that change, so the verdict is changes."
+}

@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "CHANGELOG entry uses placeholder `#XXXX`; needs real PR number",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Pre-existing: read_utf16_line ends line on any 00 0A pair without checking character boundary; not changed by this PR",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer found no blocking issues and recommends merging once the changelog number is filled in. That matches the maintainers' decision to merge without changes."
+}

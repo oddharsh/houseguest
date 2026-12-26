@@ -1,0 +1,26 @@
+{
+  "findings": [
+    {
+      "summary": "Depth added twice in from_entry and from_entry_os (redundant inner with_depth; nested WithDepth); revert the hunks",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Windows metadata_internal not given depth while Unix twin was; inconsistent depth() result across platforms",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Use existing Error::from_walkdir helper for the Walkdir arm",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "PR body thin and no test for depth() on new cases",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "Noise set: the reviewer asked for changes on two blocking findings (redundant double depth wrapping, and a Windows/Unix inconsistency), but maintainers merged without changes."
+}

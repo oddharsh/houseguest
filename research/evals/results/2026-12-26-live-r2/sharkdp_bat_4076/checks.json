@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**1. The changelog entry still has a placeholder PR number.** `CHANGELOG.md:29` says `see #XXXX (@cindykrafft)`.\n- The rule is in `CONTRIBUTING.md`, under \"Changelog entry format\": \"Please replace `#123` with the number of your pull request (not issue) and `@user` by your GitHub username.\"\n- Fix: put the real PR number in once the PR is open. This is the only thing I'd ask for before merging.",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "The PR adds this line, now at CHANGELOG.md:29 on HEAD (from `git diff base...HEAD -- CHANGELOG.md`): \"+- Fix the first line of UTF-16BE input swallowing the second line, which broke line numbers, `--line-range` and highlighting, see #XXXX (@cindykrafft)\". CONTRIBUTING.md:39-44, under \"Changelog entry format\", gives the format \"- Short description of what has been changed, see #123 (@user)\" and says: \"Please replace `#123` with the number of your pull request (not issue) and `@user` by your GitHub username.\" CONTRIBUTING.md is at the repo root, so the rule covers CHANGELOG.md, and nothing in the file or the PR body explains the placeholder. The entry breaks the rule."
+    }
+  ]
+}

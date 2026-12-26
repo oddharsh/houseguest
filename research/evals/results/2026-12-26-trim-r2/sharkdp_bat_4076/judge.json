@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Changelog entry uses placeholder #XXXX, which fails the required changelog CI check; must be replaced with the PR number",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "No unit test for the UTF-16BE first-line case; only an integration test exists",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only blocking finding is the changelog placeholder, and the check confirmed it from reading the files. The maintainers merged the PR without asking for changes. The unit-test finding is a nit."
+}

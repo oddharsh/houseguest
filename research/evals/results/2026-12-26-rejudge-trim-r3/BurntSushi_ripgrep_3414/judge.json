@@ -1,0 +1,38 @@
+{
+  "findings": [
+    {
+      "summary": "-i/-w/-x silently accepted with --base64, giving false positives; should force case-sensitive or reject",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Docs describe mechanism wrongly (regex vs literals), a long doc line, a false 'skip regex parsing' claim, and a 'literal byte string' claim that doesn't hold for non-UTF-8",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "'Naturally free of duplicates' claim is false across offsets (e.g. NUL bytes)",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "No integration test in tests/feature.rs",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Lean: Base64Mode enum is redundant with base64::Alphabet",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Lean: unneeded Vec preallocation",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "hit": false,
+  "hit_rank": null,
+  "verdict": "changes",
+  "why": "The only finding that came near the maintainer's reason (out of scope for ripgrep; use a wrapper script) was the scope/process one, and the check REFUTED it, so it is dropped. The remaining findings are nits about docs, tests and lean code, and none says the feature doesn't belong in ripgrep."
+}

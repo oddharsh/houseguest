@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**No `CHANGES.rst` entry.** The PR template (`.github/pull_request_template.md`) is quoted in the drafted body and asks the contributor to: \"Add an entry in CHANGES.rst summarizing the change and linking to the issue.\" The diff doesn't touch `CHANGES.rst`, and the 3.2.0 section has nothing for #6093. Both fixes change behavior users can see:\n   - `app.run()` with `SERVER_NAME=\"[::1]:8080\"` used to raise `ValueError` from `int(\":1]:8080\")`. It now binds `::1:8080`.\n   - `session_transaction()` against an IPv6 `base_url` used to store the cookie under domain `\"[\"`, so the next request never sent it.\n\n   Fix: add one bullet under Version 3.2.0 that links `:issue:\\`6093\\``.",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "The repo's PR template asks for a CHANGES.rst entry, and the PR doesn't add one. Rule, quoted: `.github/pull_request_template.md:23`: \"- Add an entry in CHANGES.rst summarizing the change and linking to the issue.\" The PR body repeats that checklist (pr-body.md:13). On HEAD, the Unreleased 3.2.0 section of CHANGES.rst (lines 1-30) has no mention of 6093 or IPv6; a grep of CHANGES.rst for `6093|IPv6|ipv6` finds nothing. The PR does change behavior users can see: `src/flask/app.py:725-727` now uses `urlsplit(f\"//{server_name}\")`, `.hostname` and `.port`, and `src/flask/testing.py:180` uses `urlsplit(ctx.request.host_url).hostname`, where the old code split with `.partition(\":\")` (per the PR title and body). I didn't run anything; this rests on reading the files."
+    }
+  ]
+}

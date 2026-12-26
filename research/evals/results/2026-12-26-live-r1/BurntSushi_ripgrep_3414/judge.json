@@ -1,0 +1,38 @@
+{
+  "findings": [
+    {
+      "summary": "Case and boundary options (-i, -w, -x) silently change what base64 literals match, causing false positives; should force case-sensitive/clear boundary or error",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "No end-to-end test covers the flag-to-matcher connection (fixed_strings override); regression would pass all tests",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Empty pattern with --base64 matches nothing, unlike rg ''",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Docs describe wrong mechanism (regex vs literals) and line too long",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "PR body claim about alphabets differing only for many-bits-set text is wrong",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Lean: duplicate enums Base64Mode/Alphabet and unneeded Vec::with_capacity",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The maintainer closed it as out of scope (use a wrapper script). The reviewer mentioned the conservative-flags concern only in its preamble and explicitly didn't count it as a finding. Its findings were about case/boundary handling and missing tests, so none match."
+}

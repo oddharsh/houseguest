@@ -1,0 +1,33 @@
+{
+  "findings": [
+    {
+      "summary": "Unrelated drive-by stylistic refactors bundled into a memory PR (should_hug, startswith, extend, r0|r1, ABC, eq/repr flags, etc.); should be split/narrowed to Node/Leaf memory change",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Performance claim (75MB→20MB) unsupported: no script/build type; mypyc-compiled wheels already lack __dict__ so savings mostly don't apply; checklist claims tests/docs not in diff; used_names claim misleading",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "TokenProxy.__slots__ includes unused 'logger'",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "No-op __slots__ = () on StringMerger and PgenGrammar since bases lack __slots__",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "update_sibling_maps pre-fills dicts then overwrites, extra pass",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding states the maintainer's reason: unfocused bundling of small opinionated stylistic refactors under a memory PR. The second finding also covers the mypyc performance-claim point."
+}

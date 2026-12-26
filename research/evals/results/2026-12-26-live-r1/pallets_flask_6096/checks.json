@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**1. No `CHANGES.rst` entry, which the PR template asks for.**\n- **Rule:** `.github/pull_request_template.md`, which is also the comment block left at the bottom of `pr-body.md`, says: \"Add an entry in CHANGES.rst summarizing the change and linking to the issue.\"\n- **What's missing:** the diff touches `src/flask/app.py`, `src/flask/testing.py` and two test files, but not `CHANGES.rst`.\n- **Why it matters:** this fix changes behavior users can see. `app.run()` with `SERVER_NAME = \"[::1]:8080\"` used to crash on `int(\":1]:8080\")` and now starts the server. `session_transaction(base_url=\"http://[::1]:8000/\")` used to set the session cookie for the host `\"[\"` and now sets it for `::1`. That belongs under \"Unreleased\" for 3.2.0 (`CHANGES.rst:1-4`) with `:issue:`6093``.\n- **Fix:** add one bullet.",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "The PR template (.github/pull_request_template.md:23, repeated in pr-body.md:13) says: \"Add an entry in CHANGES.rst summarizing the change and linking to the issue.\" HEAD changes runtime behavior in src/flask/app.py:725-727 (`urlsplit(f\"//{server_name}\")` with `.hostname`/`.port`) and in src/flask/testing.py:180 (`urlsplit(ctx.request.host_url).hostname`). Searching HEAD's CHANGES.rst for `6093|IPv6|ipv6|\\[::1\\]` found no matches, so the Unreleased 3.2.0 section has no entry for this fix. Bash was denied, so I didn't run git diff; I checked the result on HEAD instead."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "findings": [
+    {
+      "summary": "Syntax file copied in without submodule or a 'Non-submodule additions' entry in doc/assets.md; no provenance or license recorded",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "archs context marks valid architectures and macros as invalid.spec (missing x86_64/aarch64, typos), and the committed highlighted test output locks that in",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Tag keyword rules lack ^ anchor so they match mid-line text",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Use scope: instead of captures: 0:",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Missing space in CHANGELOG entry before parenthesis",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The maintainer's reason was that the syntax doesn't show it meets the popularity criteria in doc/assets.md. The reviewer's findings cover provenance and submodule use, plus the invalid scoping of architectures. Neither raises popularity, so there is no hit."
+}

@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "Forcing PagingMode::Never for --list-themes undoes the deliberately added paging (PR #3239, #3457) without justification",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "No CHANGELOG entry for a behavior change, which CONTRIBUTING requires",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Fix was never run and the test covers only --paging=always",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 1,
+  "verdict": "changes",
+  "why": "Finding 1 states the maintainer's reason: it reverses the recently added, deliberate paging for --list-themes. The check marked it HOLDS-IF, so it is graded as a nit, but it still matches the reason."
+}

@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "The PR changes already-correct docs: `\\b{end-half}` is a valid half word boundary assertion matching the -w implementation, and the replacement `{end-half}\\b` is not valid regex syntax.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "The new line `\\fB\\{end-half}\\b\\fP` drops the doubled backslash escape, so it is broken roff and won't render as intended.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "The body gives no evidence for the 'typo' claim; the CHANGELOG and config.rs show half-boundary semantics were intentional.",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states the maintainer's reason: the original is valid and the replacement `{end-half}\\b` is not a valid pattern, so the doc change is wrong. The check confirmed it."
+}

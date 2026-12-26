@@ -1,0 +1,48 @@
+{
+  "findings": [
+    {
+      "summary": "Flag misses walker/directory permission errors (haystack.rs path) and --files modes, so suppression doesn't work in the common case",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Unit tests race on process-global ERRORED flag; flaky, should be an integration test",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Scratch files pullrequest.txt and purpose.txt committed at repo root",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "New flag overlaps existing -s/--no-messages, value names read backwards, no justification or issue; holds if no prior accepted request",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Helper could be a single match, ~10 fewer lines",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Field ordering in HiArgs not alphabetical",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "zsh completion lacks value choices and sits in mutually exclusive messages group",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "PR body formatting/wording issues",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 4,
+  "verdict": "close",
+  "why": "Finding 4 names the overlap with -s/--no-messages, which is the maintainer's reason. The check marked it HOLDS-IF, so it is graded as a nit, but it still matches in substance. The reviewer also recommended closing."
+}

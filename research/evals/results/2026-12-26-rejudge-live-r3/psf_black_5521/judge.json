@@ -1,0 +1,21 @@
+{
+  "findings": [
+    {
+      "summary": "New helper repeats the width check and split check already present nearby; suggests dropping helper and sharing max_string_width, and the comments clause is untested",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Depth formula copied from StringSplitter max_break_width with no linking comment",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Nested-collection claim in body has no test at default line length",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "All three findings are nits and the reviewer says it would merge after cleanup, which matches the real outcome. No blocking findings."
+}

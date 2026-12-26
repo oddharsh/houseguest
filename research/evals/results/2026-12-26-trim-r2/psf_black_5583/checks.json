@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**The PR body's reproduction is not valid Python, and its sample output contradicts its own claim** (`pr-body.md:8` and `pr-body.md:16`)\n- **The example is a syntax error.** Line 8 is `x = b'{\"name\": \"é\"}'`. Bytes literals can only hold ASCII characters, so Python rejects this as `SyntaxError: bytes can only contain ASCII literal characters`. Black's safety check would fail to parse the source; it wouldn't report \"not equivalent to the source\". So the snippet doesn't show the bug it describes. It looks like a `\\u00E9` (or similar) got decoded into a literal `é` somewhere while the body was drafted.\n- **The `--fast` output undercuts the claim.** It's introduced with \"silently changes the values\", but line 16 prints `x = b'{\"name\": \"é\"}'`, identical to the input. Only the `\\N{bullet}` line actually shows a change.\n- **Why it holds the merge.** The body says the PR was written with Claude Code. This maintainer has been closing AI-generated PRs whose authors evidently didn't review the output (cobaltt7 on #5372, #5370, #5151, #5407: \"we do expect you to look over what the AI did… and that submitted PRs are up to our code standards\"). A motivating example that can't be Python and output that contradicts the sentence above it is exactly what triggers that response.\n- **Fix:** use a reproduction that is actually valid and re-run it, e.g. `x = b'{\"name\": \"\\u00E9\"}'`. Its `--fast` output should show `\\u00e9`.",
+      "verdict": "CONFIRMED",
+      "basis": "argued",
+      "evidence": "I ran nothing. `od -c` of pr-body.md lines 8 and 16 shows a literal UTF-8 'é' (303 251) inside `b'...'`. Python rejects non-ASCII characters in bytes literals with a SyntaxError (a language rule I didn't run or quote from a file here), so the example can't produce Black's 'not equivalent' error. Line 16, the output under '# silently changes the values' (line 15), is byte-for-byte the same as line 8, so only the `\\N{bullet}`→`\\N{BULLET}` line shows a change. pr-body.md:8 `x = b'{\"name\": \"é\"}'   # JSON stored as bytes`; pr-body.md:16 `x = b'{\"name\": \"é\"}'`."
+    }
+  ]
+}

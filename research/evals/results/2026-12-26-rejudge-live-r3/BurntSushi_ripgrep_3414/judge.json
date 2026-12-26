@@ -1,0 +1,43 @@
+{
+  "findings": [
+    {
+      "summary": "No end-to-end rgtest verifies --base64 forces fixed-strings; unit tests would pass if the forcing was removed",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "-i and -w/-x still apply with --base64 and give wrong results",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Flag docs describe a regex the code never builds, overrun line width, and overstate byte-string handling",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "rg --base64 '' returns nothing, unlike the empty pattern",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "PR body's account of the encoder doesn't match the code, which is a copy from jsont.rs",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Lean: Base64Mode enum is redundant; use Option<Alphabet>",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Lean: remove the literals_are_unique test",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The reviewer only mentioned in passing that the flag is unrequested and the project takes few features, and it explicitly left that out of its findings. Its listed findings are about tests, docs and code size, so none says the flag is out of scope and belongs in a wrapper script."
+}

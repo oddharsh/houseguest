@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "No changelog entry in CHANGES.rst; PR template asks for one",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reply recommends merging, and its only finding is a changelog nit. The maintainers merged the PR without changes."
+}

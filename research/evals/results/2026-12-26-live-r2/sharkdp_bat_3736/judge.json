@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "summary": "Env-var mintty check (MSYSTEM/TERM_PROGRAM) enables color for --help regardless of stdout, so piped or redirected output gets ANSI escapes; also bypasses NO_COLOR",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "PR body and CHANGELOG claim file display is fixed and still treated as interactive, but the diff only changes the --help path",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Stated root cause is probably wrong: Rust std is_terminal already has an msys PTY fallback",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Use is_some_and and collapse the cfg stub into one expression",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states the maintainer's concern in substance: the environment-only mintty check ignores whether stdout is a pipe, so piped output gets color. It frames this around --help, but the cause is the same."
+}

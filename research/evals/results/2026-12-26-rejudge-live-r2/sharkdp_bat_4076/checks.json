@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "0723d18deddf",
+  "checks": [
+    {
+      "finding": "**1. The changelog entry still has a placeholder PR number.** `CHANGELOG.md:29` says `see #XXXX (@cindykrafft)`.\n- The rule is in `CONTRIBUTING.md`, under \"Changelog entry format\": \"Please replace `#123` with the number of your pull request (not issue) and `@user` by your GitHub username.\"\n- Fix: put the real PR number in once the PR is open. This is the only thing I'd ask for before merging.",
+      "verdict": "CONFIRMED",
+      "evidence": "CHANGELOG.md:29 on HEAD reads \"- Fix the first line of UTF-16BE input swallowing the second line, which broke line numbers, `--line-range` and highlighting, see #XXXX (@cindykrafft)\". CONTRIBUTING.md:41-44 requires \"see #123 (@user)\" and says \"Please replace `#123` with the number of your pull request (not issue) and `@user` by your GitHub username.\" The entry's wording matches this PR's title, so the line belongs to this PR. Bash was blocked, so I couldn't run git blame or git diff to confirm the line is missing from base. The PR is a draft that hasn't been opened, so the number can only be filled in once it is."
+    }
+  ]
+}

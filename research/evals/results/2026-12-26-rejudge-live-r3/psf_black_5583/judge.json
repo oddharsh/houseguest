@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "PR body reproducer is invalid: line 8 has a literal é in a bytes literal (SyntaxError), and the --fast output contradicts the claim. The body needs fixing before merge.",
+      "class": "blocking",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only finding is that the PR body's reproducer is wrong. The check confirmed it, and it counts as a false claim in the body. The code was merged as is, so this is a blocking finding on a noise PR."
+}

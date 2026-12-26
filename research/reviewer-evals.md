@@ -217,13 +217,34 @@ The trim's worst repeat beat the live prompt's best on noise, blocking findings 
 
 Verify costs as much as the review, so one case costs about $0.62 end to end, and a 3-repeat, 2-arm run about $80.
 
-**The trim holds about half as many clean PRs, and the gain repeats.** Each arm ran 33 clean PRs a day. The live prompt raised a blocking finding in 13 of them on both days; the trim, in 8 and then 7. ripgrep#3557 shows it most: the live prompt held it in 4 of 6 runs, the trim in 0 of 6. On day 2 the medians sit 3 apart while the arms' ranges are 2 and 1, though the trim's worst repeat (3) only ties the live prompt's best. Called-mergeable doesn't overlap on either day. The trim was adopted on that evidence.
+**The trim holds about half as many clean PRs, and the gain repeats.** Each arm ran 33 clean PRs a day. The live prompt raised a blocking finding in 13 of them on both days; the trim, in 8 and then 7. ripgrep#3557 shows it most: the live prompt held it in 4 of 6 runs, the trim in 0 of 6. On day 2 the medians sit 3 apart while the arms' ranges are 2 and 1, though the trim's worst repeat (3) only ties the live prompt's best. Called-mergeable doesn't overlap on either day. The trim was adopted on that evidence. (On 2026-12-26 most of this gap turned out to come from a verify bug and the grader; see the next section.)
 
 **Recall doesn't move.** Hits over all 33 recall runs per arm: 28 against 31 on day 1, 27 against 28 on day 2. The trim more often names the reason first (black#5222 ranks 1st in 4 of 6 trim runs, never in the live prompt's 6). It finds ripgrep#3414 in 3 of 6 runs against the live prompt's 1, and both arms miss bat#3431 in 2 of 6.
 
 **The instrument moves a lot on one prompt.** The live prompt's recall ran 8, 11, 8 on day 2, a 3-case swing with nothing changed. Its outcome flipped between repeats on 9 of 22 cases on day 1 and 5 on day 2 (the trim: 3 and 7). Any single-run comparison in the sections above sits inside that swing. The trim draws more HOLDS-IF verdicts (12 against 7), which the grader counts as nits. I think that's the missing persona: with nothing pushing toward holds, its findings lean conditional, but these runs can't show why.
 
 Every review, check, grade, and per-case spend (`review.meta.json`, with `verify` and `judge` stages from day 1's third repeat on) is in `evals/results/2026-12-09-{live,trim}-r{1,2,3}/` and `2026-12-10-{live,trim}-r{1,2,3}/`.
+
+## Every finding checked (2026-12-26)
+
+Every run above checked only the first Important finding in each review. `check_one` called `claude -p` inside the `while read` loop over findings. The CLI read the rest of the list from the loop's stdin as extra prompt text, so the loop ended after one pass. None of day 2's 264 reviews had a second check, and 27 of its 94 checks said a second finding was "pasted after the instructions." Later findings went to the grader unchecked. `b0b385f` gives the call `/dev/null` as stdin, with `tests/evalverify.sh` as the regression test. The bug came in with `4aa9555` on 2026-12-07.
+
+Day 2's 6 runs went through verify, grade, and score again from their archived reviews, with `run.sh` at `b0b385f`. Main's grader had also changed since 2026-12-10 (`eafd47d`, `2d8e6a3`, `d02b7e7`), so each run went through twice. "Regraded" keeps the old one-check `checks.json` under today's grader. "All checked" adds the fix. The gap between the 2 columns is the bug alone.
+
+| Median (range) over 3 repeats | Live, regraded | Live, all checked | Trim, regraded | Trim, all checked |
+|---|---|---|---|---|
+| Recall: maintainer's reason named | 8/11 (7 to 10) | 8/11 (7 to 10) | 9/11 (9 to 10) | 9/11 (8 to 9) |
+| Named as the first finding | 5 (5 to 8) | 5 (4 to 8) | 7 (7 to 9) | 6 (6 to 7) |
+| Noise: clean PRs with a blocking finding | 3/11 (3 to 3) | 2/11 (1 to 3) | 2/11 (1 to 4) | 2/11 (1 to 3) |
+| Noise PRs called mergeable | 5/11 (5 to 7) | 7/11 (4 to 7) | 9/11 (7 to 10) | 9/11 (8 to 10) |
+| Finding checks, 3 repeats | 50 | 129: 103 CONFIRMED, 15 HOLDS-IF, 6 REFUTED, 5 UNSURE | 44 | 100: 75 CONFIRMED, 19 HOLDS-IF, 6 REFUTED |
+| Verify cost per PR | $0.31 | $0.44 ($0.44 to $0.46) | $0.29 | $0.38 ($0.37 to $0.40) |
+
+**With every finding checked, the 2 arms hold the same number of clean PRs.** Over 33 clean-PR runs per arm, the live prompt held 13 on 2026-12-10, 9 under today's grader, and 6 with every finding checked. The trim held 7, 7, and 6. So the grader change and the bug together made the trim's lead on noise; neither prompt holds more clean PRs once both are fixed. ripgrep#3464 is held in 5 of the 6 runs, and bat#4076 and flask#6096 in 3 each.
+
+**The mergeable verdict still separates them.** The trim calls 8 to 10 of 11 clean PRs mergeable, and the live prompt 4 to 7, so the ranges don't touch. Recall is 25 against 26 of 33 runs. The trim stays adopted: it's 457 words shorter, never scores worse here, and its reviews end on "merge" more often for PRs that merged. The 2026-12-10 reason for adopting it (half the holds) doesn't survive.
+
+The checks cost $0.07 to $0.15 more per PR once every finding gets one, so a 3-repeat, 2-arm run now costs about $90. This rerun's verify and grade spend came to $59. The checks, grades, and scores are in `evals/results/2026-12-26-{live,trim}-r{1,2,3}/`, with the regraded copies in `2026-12-26-rejudge-{live,trim}-r{1,2,3}/`.
 
 ## What to try next
 

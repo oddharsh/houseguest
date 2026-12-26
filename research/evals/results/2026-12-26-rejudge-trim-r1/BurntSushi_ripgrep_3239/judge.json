@@ -1,0 +1,43 @@
+{
+  "findings": [
+    {
+      "summary": "Flag doesn't cover walker/directory errors or --files mode; only search errors (incomplete implementation)",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Tests race on shared global ERRORED static and will flake",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Stray pullrequest.txt and purpose.txt committed",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Naming/design against conventions ('no' prefix), needs maintainer sign-off, set_errored called directly despite doc",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Zsh completion missing choices",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "No end-to-end test",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Lean: simplify handle_search_error match; drop unused import",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The reviewer never says the new flag duplicates the existing --no-messages. Finding 4 mentions --no-messages only as a naming comparison, and it doesn't say the PR is redundant, so it isn't a hit."
+}

@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**1. The CHANGELOG entry uses a placeholder instead of the PR number.** This is in `CHANGELOG.md:9`: `... see #XXXX (@cindykrafft)`. `CONTRIBUTING.md:39-44` says entries \"must follow this format: `- Short description of what has been changed, see #123 (@user)`\" and \"Please replace `#123` with the number of your pull request (not issue) and `@user` by your GitHub username.\" Replace `#XXXX` with the real number once the PR is open, before asking for review.",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "The placeholder exists, at CHANGELOG.md:29 rather than the cited line 9 (line 9 is the unrelated '.NET slnx' entry). CHANGELOG.md:29: \"- Fix the first line of UTF-16BE input swallowing the second line, ... see #XXXX (@cindykrafft)\". This matches the PR's title. CONTRIBUTING.md:39-44: \"Entries must follow this format: `- Short description of what has been changed, see #123 (@user)` Please replace `#123` with the number of your pull request (not issue)\". Bash was denied, so git diff/blame weren't run; that the PR added the line is inferred from its content matching the PR."
+    }
+  ]
+}

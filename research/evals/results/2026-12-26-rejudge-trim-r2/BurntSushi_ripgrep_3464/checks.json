@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "0723d18deddf",
+  "checks": [
+    {
+      "finding": "**Class: the depth tag differs by platform**\n\n1. `crates/ignore/src/walk.rs:294` is the Windows `DirEntryRaw::metadata_internal`. The diff leaves it unchanged, so it still builds `Error::Io(..).with_path(&self.path)` with no depth. Its Unix twin at `walk.rs:304-306` now adds `.with_depth(self.depth)`. So for the same failure (`DirEntry::metadata()` on a followed symlink whose target is gone), `Error::depth()` returns `Some(n)` on Unix and `None` on Windows. The PR exists to make `depth()` available \"where we know the appropriate depth\", and `self.depth` is right there in the Windows version too. The PR should change both versions the same way, or say why it doesn't.",
+      "verdict": "CONFIRMED",
+      "evidence": "The PR adds `.with_depth(self.depth)` only to the non-Windows `DirEntryRaw::metadata_internal` (walk.rs:297-307, diff hunk @@ -299,7 +301,9 @@). The `#[cfg(windows)]` version at walk.rs:288-295 is unchanged and still has `.map_err(|err| Error::Io(io::Error::from(err)).with_path(&self.path))`. The `depth: usize` field on `DirEntryRaw` has no cfg attribute (walk.rs:247), so Windows could use it too. `Error::depth()` (lib.rs:252-258) looks through `WithPath` and returns `Some` only on `WithDepth`. So the same `metadata()` failure gives `Some(depth)` on Unix and `None` on Windows. I read the code but didn't run it (the check is read-only). The text I was given also had a second finding pasted after this one (redundant `WithDepth` in `from_entry`/`from_entry_os`); I didn't check it."
+    }
+  ]
+}
