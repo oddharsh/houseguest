@@ -174,6 +174,7 @@ gate 0 'gh issue create -R o/r --title x'  # a PR template doesn't govern issues
 gate 0 'git push origin feat'
 gate 0 'HOUSEGUEST_SKIP=1 gh pr create --fill'
 gate 0 'gh pr create -R me/tool --fill'    # your own repo
+gate 2 $'cat > b.md <<\'EOF\'\nRan `merge.sh 15453 -R cli/cli`.\nEOF\ngh pr create --title x --body-file b.md' "$ARRIVES up/stream"
 printf 'DECISION: PRIVATE\n' > .git/houseguest/feat/recon.md
 gate 2 'gh issue create -R o/r --title x' "$PRIVATE"
 gate 2 'gh pr create --fill' 'recon decided PRIVATE'
@@ -440,6 +441,41 @@ export GH_DEFAULT=me/tool
 gate 2 'git push origin feat' 'DECISION: PRIVATE'
 unset GH_DEFAULT
 rm .git/houseguest/feat/recon.md
+
+# The target comes from the command, never from text it carries. Until 2026-12-26 a PR body that
+# mentioned `-R cli/cli` made cli/cli the target, and one that mentioned `-R me/tool` hid the real one.
+export GH_DEFAULT=me/tool
+WRITES=$'cat > body.md <<\'EOF\'\nRan `merge.sh 15453 -R cli/cli`; it\'s "fine" (mostly).\nEOF\n'
+gate 0 "${WRITES}gh pr create --base main --title 'Fix it' --body-file body.md"
+gate 2 "${WRITES}gh pr create -R tmpl/tool --title 'Fix it' --body-file body.md" "$PR"
+gate 2 "gh pr create -R tmpl/tool --title 'Fix it' --body-file - <<'EOF'"$'\nsee -R me/tool\nEOF' "$PR"
+gate 0 "B=/tmp/body.md; cat <<'EOF' > \"\$B\" && gh pr create --title x --body-file \"\$B\""$'\n-R cli/cli\nEOF'
+INLINE=$'gh pr create --title x \\\n  --body "$(cat <<\'EOF\'\nRun `gh pr create -R cli/cli`; it\'s "fine".\nEOF\n)"'
+gate 0 "$INLINE"
+gate 2 "$INLINE -R tmpl/tool" "$PR"
+gate 0 $'gh pr create --title "Fix -R cli/cli" --body "one; two\nsee \\"-R cli/cli\\" & more"'
+gate 2 $'gh pr create --title "Fix -R cli/cli" --body "one; two\nthree & four" -R tmpl/tool' "$PR"
+gate 0 "gh pr create --title='Fix -R cli/cli' --fill 2>&1 | tail -3"
+# What the reader can't follow is searched whole, as before: there the text could be the target.
+gate 2 'bash -c "gh pr create -R tmpl/tool"' "$PR"
+gate 2 'url=$(gh pr create -R tmpl/tool --fill)' "$PR"
+gate 2 'args="-R tmpl/tool"; gh pr create $args' "$PR"
+gate 2 $'cat > args <<\'EOF\'\n-R tmpl/tool\nEOF\nxargs gh pr create < args' "$PR"
+gate 2 $'cat > args <<\'EOF\'\n-R tmpl/tool\nEOF\ngh pr create $(cat args)' "$PR"
+gate 2 $'cat > args <<\'EOF\'\n-R tmpl/tool\nEOF\ngit -c alias.pr="!xargs gh pr create < args" pr' "$PR"
+gate 2 $'cat > pr.sh <<\'EOF\'\ngh pr create -R tmpl/tool --fill\nEOF\ngh pr create --fill' "$PR"
+gate 2 $'cat > pr.sh <<\'EOF\'\n$GH pr create -R tmpl/tool\nEOF\nGH=gh bash pr.sh; gh pr create --fill' "$PR"
+gate 2 $'cat <<EOF\n$(gh pr create -R tmpl/tool --fill)\nEOF' "$PR"
+gate 2 $'gh pr create --title "a <<\'EOF\'\n" -R tmpl/tool --body "\nEOF\n"' "$PR"
+# A flag's name inside a longer word isn't the flag, so the -R after it is real.
+gate 2 'gh pr create --fill 2>&1--title -R tmpl/tool' "$PR"
+gate 2 'gh pr create --fill > --title -R tmpl/tool' "$PR"
+gate 2 $'gh pr create --title x\\\n--body -R tmpl/tool' "$PR"
+gate 2 "$INLINE--body -R tmpl/tool" "$PR"
+gate 2 $'gh pr create --body\nargs="-R tmpl/tool"; gh pr create $args' "$PR"
+gate 2 $'gh pr create --fill -R "$(cat <<\'EOF\'\ntmpl/tool\nEOF\n)"' "$PR"
+unset GH_DEFAULT
+gate 2 'gh pr create --title x --body "see -R me/tool"' "$PR"  # goes to tmpl/tool
 
 # A fork you own sends its PRs to the parent, which isn't yours.
 repo "$W/myfork"
