@@ -22,14 +22,19 @@ cwd=$(printf '%s' "$input" | jq -r '.cwd // empty')
 # /opt/homebrew/bin/gh. A command ends at ; & | or a newline (a backslash-newline continues it),
 # so each line of $commands is one.
 B=$'(^|[;&|(`"\'/[:space:]])' E=$'([;&|)`"\'[:space:]]|$)'
+# git with any options before its subcommand: `git -C dir push`, `git -c name=value push`. Every git
+# matcher below starts with $GIT. Until 2026-12-26 each spelled its own and knew at most one -C, so the
+# `git -c core.hooksPath=/dev/null push` that Claude Code's /steward watch writes passed a PRIVATE recon.
+WORD=$'([^[:space:]"\']|"[^"]*"|\'[^\']*\')+'
+GIT="git([[:space:]]+((-[Cc]|--(git-dir|work-tree|namespace|config-env))[[:space:]]+$WORD|-[^Cc[:space:]]$WORD|-[^Cc[:space:]]))*"
 commands=$(c=${cmd//$'\\\n'/ }; printf '%s' "$c" | tr ';&|' '\n\n\n')
 
 # Gerrit's equivalents of `gh pr create`: Chromium's `git cl upload`, Go's `git codereview mail`,
 # git-review (Wikimedia, Qt, OpenStack), Android's `repo upload`, and a plain push to refs/for/<branch>.
-GERRIT_RE='git[[:space:]]+cl[[:space:]]+upload|git[[:space:]]+codereview[[:space:]]+mail|git[[:space:]]+review|repo[[:space:]]+upload|git[[:space:]]+push[[:space:]].*refs/for/[^[:space:]]*'
+GERRIT_RE="$GIT[[:space:]]+(cl[[:space:]]+upload|codereview[[:space:]]+mail|review|push[[:space:]].*refs/for/[^[:space:]]*)|repo[[:space:]]+upload"
 # git-review also downloads, lists, and compares changes; only its upload publishes anything,
 # so each command is checked on its own: `git review -l; git review` still uploads.
-GERRIT_READ_RE="${B}git[[:space:]]+review[[:space:]](.*[[:space:]])?(-[dxXNmls]|--(download|cherrypick|cherrypick-indicate|cherrypick-only|compare|list|setup))$E"
+GERRIT_READ_RE="${B}$GIT[[:space:]]+review[[:space:]](.*[[:space:]])?(-[dxXNmls]|--(download|cherrypick|cherrypick-indicate|cherrypick-only|compare|list|setup))$E"
 gerrit=""
 printf '%s\n' "$commands" | grep -E "$B($GERRIT_RE)$E" | grep -q -v -E "$GERRIT_READ_RE" && gerrit=1
 
@@ -48,7 +53,7 @@ private_only="" merge="" pr=""
 if [ -n "$gerrit" ]; then :
 elif [ -z "$pr" ] && printf '%s' "$cmd" | grep -q -E "${B}gh[[:space:]]+pr[[:space:]]+merge$E"; then
   merge=1
-elif printf '%s' "$cmd" | grep -q -E "$B(gh[[:space:]]+issue[[:space:]]+create|git[[:space:]]+(-C[[:space:]]+[^[:space:]]+[[:space:]]+)?push)$E"; then
+elif printf '%s' "$cmd" | grep -q -E "$B(gh[[:space:]]+issue[[:space:]]+create|$GIT[[:space:]]+push)$E"; then
   private_only=1
 elif [ -z "$pr" ]; then
   exit 0
@@ -60,15 +65,18 @@ skip=""; [[ $cmd =~ $skip_re ]] && skip=1
 [ -n "$cwd" ] && { cd "$cwd" 2>/dev/null || true; }
 # The command can run somewhere else than the session's directory: `cd <clone> && git push` from a
 # session started outside the clone found no ledger and passed, until 2026-12-18. Follow each plain
-# `cd` or `pushd` up to the first command this gate acts on, then a `git -C <dir>` on that command.
+# `cd` or `pushd` up to the first command this gate acts on, then each `git -C <dir>` on that command.
 # A directory only a run could work out (`cd "$X"`) can't be followed, and leaves the gate where it was.
-acts_re="$B(gh[[:space:]]+(pr|issue|api)[[:space:]]|git[[:space:]]+(-C[[:space:]]+[^[:space:]]+[[:space:]]+)?push|$GERRIT_RE)"
+acts_re="$B(gh[[:space:]]+(pr|issue|api)[[:space:]]|$GIT[[:space:]]+push|$GERRIT_RE)"
 unquote() { local d=${1//\"/}; d=${d//\'/}; printf '%s' "${d/#\~/$HOME}"; }
 while IFS= read -r line; do
   if [[ $line =~ ^[[:space:]\(]*(cd|pushd)[[:space:]]+([^[:space:]\)]+)[[:space:]\)]*$ ]]; then
     cd "$(unquote "${BASH_REMATCH[2]}")" 2>/dev/null || true
   elif printf '%s' "$line" | grep -q -E "$acts_re"; then
-    [[ $line =~ git[[:space:]]+-C[[:space:]]+([^[:space:]]+) ]] && { cd "$(unquote "${BASH_REMATCH[1]}")" 2>/dev/null || true; }
+    # Each -C is relative to the one before it, as git reads them.
+    while IFS= read -r dir; do
+      cd "$(unquote "$dir")" 2>/dev/null || true
+    done < <(printf '%s' "$line" | grep -o -E "$GIT" | head -1 | grep -o -E -- "[[:space:]]-C[[:space:]]+$WORD" | sed -E 's/^[[:space:]]-C[[:space:]]+//')
     break
   fi
 done <<< "$commands"
@@ -198,7 +206,7 @@ EOF
     exit 2
   fi
   # The advisory's temporary private fork (<repo>-ghsa-xxxx-xxxx-xxxx) is where the fix belongs.
-  for w in $(printf '%s' "$cmd" | sed -E 's/.*git[[:space:]]+push//'); do
+  for w in $(printf '%s' "$cmd" | sed -E "s/.*$GIT[[:space:]]+push//"); do
     case "$w" in -*) continue ;; esac
     url=$(git remote get-url "$w" 2>/dev/null || printf '%s' "$w")
     printf '%s' "$url" | grep -q -E -- '-ghsa(-[a-z0-9]{4}){3}' && exit 0
