@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Test that a failed lookup reads as unknown, never as "nothing found", in policy.sh, channels.sh,
-# and house.sh.
+# and house.sh, and that merge.sh reads gh's answer without what gh prints on stderr.
 #
 #   bash tests/lookups.sh
 #
@@ -47,6 +47,11 @@ case "\$args" in
   *"git/trees/$SHA?recursive=1") echo '{"truncated":false,"tree":[{"type":"blob","path":"CONTRIBUTING.md"}]}' ;;
   *"contents/CONTRIBUTING.md"*) echo "Thanks for helping. Open an issue first." ;;
   *search/issues*) ;;
+  "pr view 7 -R o/r --json number,url")
+    [ -z "\${GH_HINT:-}" ] || printf 'hint: if you need to wait for this pull request, use this:\n    gh event listen\n' >&2
+    echo '{"number":7,"url":"https://github.com/o/r/pull/7"}' ;;
+  "api graphql "*" -f owner=o -f name=r -F n=7 --jq .data")
+    echo '{"viewer":{"login":"me"},"repository":{"pullRequest":{"state":"MERGED","headRefName":"fix","headRefOid":"$SHA"}}}' ;;
   *) echo "gh: Not Found (HTTP 404)" >&2; exit 1 ;;
 esac
 EOF
@@ -117,6 +122,16 @@ printf '<<<<<<< HEAD\n' | cat - "$repo/package.json" > "$W/p" && mv "$W/p" "$rep
 (cd "$repo" && bash "$S/house.sh" > "$W/out" 2> "$W/err")
 same "house: an unparseable package.json reads unknown" "$(grep -c -F -e "$unknown" "$W/out") $(grep -c -F 'npm script' "$W/out")" "2 0"
 same "house: and says so on stderr" "$(cat "$W/err")" "house.sh: package.json doesn't parse as JSON; its scripts, packageManager, and engines are left out"
+
+# --- merge.sh --------------------------------------------------------------------------
+# The stub's PR 7 is merged, so a run that parsed its number and url stops at "not open".
+mrg() { bash "$S/merge.sh" 7 -R o/r > "$W/out" 2> "$W/err"; echo "rc=$?"; }
+got=$(mrg)
+same "merge: a PR's number and url are read" "$got $(cat "$W/out" "$W/err")" "rc=2 merge.sh: https://github.com/o/r/pull/7 is merged, not open"
+got=$(GH_HINT=1 mrg)
+same "merge: gh's hint on stderr stays out of the JSON" "$got $(cat "$W/out" "$W/err")" "rc=2 merge.sh: https://github.com/o/r/pull/7 is merged, not open"
+got=$(GH_FAIL='^pr view' mrg)
+same "merge: a failed pr view prints gh's error" "$got $(cat "$W/out" "$W/err")" "rc=2 merge.sh: gh: API rate limit exceeded (HTTP 403)"
 
 echo "$cases cases, $failed failed"
 [ "$failed" -eq 0 ]

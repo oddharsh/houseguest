@@ -43,7 +43,10 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-pv=$(gh pr view ${sel:+"$sel"} ${repo:+-R "$repo"} --json number,url 2>&1) || { echo "merge.sh: $pv" >&2; exit 2; }
+# gh 2.105.0 and later can print a hint for agents on stderr when this succeeds, so stderr stays out of the JSON.
+err=$(mktemp)
+pv=$(gh pr view ${sel:+"$sel"} ${repo:+-R "$repo"} --json number,url 2>"$err") || { echo "merge.sh: $(cat "$err")" >&2; rm -f "$err"; exit 2; }
+rm -f "$err"
 n=$(jq -r .number <<< "$pv")
 url=$(jq -r .url <<< "$pv")
 repo=$(printf '%s' "$url" | sed -E 's#^https://github.com/([^/]+/[^/]+)/pull/.*#\1#')
