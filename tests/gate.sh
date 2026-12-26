@@ -496,6 +496,60 @@ gate 2 $'gh pr create --fill -R "$(cat <<\'EOF\'\ntmpl/tool\nEOF\n)"' "$PR"
 unset GH_DEFAULT
 gate 2 'gh pr create --title x --body "see -R me/tool"' "$PR"  # goes to tmpl/tool
 
+# Every spelling gh reads a repo from, run against gh 2.108.0. Until 2026-12-26 the ones aimed at
+# tmpl/tool passed: the gate missed the repo and checked the clone's default, or missed the create.
+export GH_DEFAULT=me/tool
+gate 2 'gh pr create -Rtmpl/tool --fill' "$PR"
+gate 0 'gh pr create -Rme/tool --fill'
+gate 2 'gh pr create -R"tmpl/tool" --fill' "$PR"
+gate 2 'gh pr create -dRtmpl/tool --fill' "$PR"
+gate 0 'gh pr create -dRme/tool --fill'
+gate 2 'gh pr create -fR tmpl/tool' "$PR"
+gate 0 'gh pr create --fill --head fix-Readme'  # an R inside a word isn't the flag
+gate 2 'GH_REPO=tmpl/tool gh pr create --fill' "$PR"
+gate 0 'GH_REPO=me/tool gh pr create --fill'
+gate 2 'export GH_REPO="tmpl/tool"; gh pr create --fill' "$PR"
+gate 0 'export GH_REPO="me/tool"; gh pr create --fill'
+gate 2 'gh pr -R tmpl/tool create --fill' "$PR"
+gate 0 'gh pr -R me/tool create --fill'
+gate 2 'gh pr --title "a b" --repo=tmpl/tool create --body x' "$PR"
+gate 2 'gh pr -R "$(cat repo.txt)" create --fill' "$PR"
+gate 2 'gh pr -R $(cat repo.txt) create --fill' "$PR"
+gate 2 $'gh pr -R tmpl/tool \\\n  create --fill' "$PR"
+gate 2 'gh -R tmpl/tool pr create --fill' "$PR"
+gate 0 'gh -R me/tool pr create --fill'
+gate 2 "gh -R tmpl/tool pr create --fill && cd $W" "$PR"  # the clone it ran in, not where it ended
+gate 2 'gh pr new -R tmpl/tool --fill' "$PR"
+gate 0 'gh pr new -R me/tool --fill'
+gate 2 $'cat > pr.sh <<\'EOF\'\ngh pr -R tmpl/tool create --fill\nEOF\ngh pr create --fill' "$PR"
+gate 0 'gh pr -R tmpl/tool list --search create'
+gate 0 'gh pr -R tmpl/tool comment 123 --body "will create one"'
+TITLE="the title isn't checked"
+gate 2 'gh issue -R tmpl/tool create --title "x"' "$TITLE"
+gate 0 'gh issue -R me/tool create --title "x"'
+gate 2 'gh -R tmpl/tool issue create --title "x"' "$TITLE"
+gate 2 'GH_REPO=tmpl/tool gh issue create --title "x"' "$TITLE"
+gate 2 'gh issue new -R tmpl/tool --title "x"' "$TITLE"
+gate 0 'gh issue new -R me/tool --title "x"'
+# Each create that names no repo goes to the default, whatever the others name.
+export GH_DEFAULT=tmpl/tool
+gate 2 'gh pr create -R me/tool --fill && gh pr create --fill' "$PR"
+gate 0 'gh pr create -R me/tool --fill && gh pr create -R me/tool --fill'
+gate 2 $'gh pr create --fill\ngh pr create -R me/tool --fill' "$PR"
+gate 2 'gh issue create -R me/tool --title x; gh pr create --fill' "$PR"
+gate 2 'gh api repos/me/tool/pulls -f title=x && gh pr create --fill' "$PR"
+gate 2 'echo $(gh pr create -R me/tool --fill) $(gh pr create --fill)' "$PR"
+gate 2 'grep -R me/tool . && gh pr create --fill' "$PR"
+gate 2 'GH_REPO=me/tool gh pr create --fill && gh pr create --fill' "$PR"
+gate 0 'GH_REPO=me/tool gh pr create --fill'
+gate 2 'GH_REPO=me/tool; gh pr create --fill' "$PR"  # not exported, so gh never sees it
+gate 2 'GH_REPO=me/tool gh pr create -R "" --fill && gh pr create -R "" --fill' "$PR"
+gate 0 $'gh pr create -R me/tool \\\n  --title "a; b" --body "c | d"'
+gate 0 'url=$(gh pr create --title "$(cat t.txt)" -R me/tool --body-file b.md)'
+export GH_DEFAULT=me/tool
+gate 0 'gh pr create -R me/tool --fill && gh pr create --fill'
+unset GH_DEFAULT
+
 # A fork you own sends its PRs to the parent, which isn't yours.
 repo "$W/myfork"
 echo one > a.txt; git add a.txt; git commit -q -m "init"
