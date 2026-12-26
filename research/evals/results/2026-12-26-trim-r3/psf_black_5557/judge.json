@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "README badge advertises the contributor's own commercial demo service (Demoshell, hotlinked, utm tracking) in README/PyPI; not a project-maintained demo; close.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "No CHANGES.md entry or request for 'ci: skip news'; changelog check would fail.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Badge line directly above '---' without blank line turns into a setext heading; add blank line.",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 says the badge advertises an external, non-core-team demo service in the README, which is the maintainer's reason in substance."
+}

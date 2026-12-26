@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The -pnp test can't fail since plain output was already produced on base; drop it or note it is for symmetry",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Pre-existing: scanner treats option values like -lnginx as flags; not made worse by this PR",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer recommends merging and raises only nits (a non-guarding test and a pre-existing scanner issue), which matches the maintainers' merge."
+}

@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "summary": "is_mintty (env var MSYSTEM/TERM_PROGRAM) forces color in --color=auto help path regardless of stdout, so piped/redirected output gets ANSI codes",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Body and CHANGELOG claim fix for normal file display, but diff only changes help path",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Body's root cause conflicts with std IsTerminal (already detects msys ptys); nothing run on mintty",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "No test covers the new branch",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states the maintainer's reason: mintty detection by env var ignores whether stdout is a pipe, so piped output gets colors. It was confirmed by the check."
+}

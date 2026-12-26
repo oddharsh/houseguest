@@ -1,0 +1,33 @@
+{
+  "findings": [
+    {
+      "summary": "Unrelated stylistic refactors bundled into a memory PR (should_hug folding, extend, ABC, r0|r1, eq/repr flags, etc.); should be split/narrowed",
+      "class": "blocking",
+      "basis": "argued"
+    },
+    {
+      "summary": "Performance claim unsupported: no benchmark script, and mypyc-compiled wheels already lack __dict__ so the gain is doubtful; used_names still allocated; checklist claims tests/docs not backed",
+      "class": "blocking",
+      "basis": "argued"
+    },
+    {
+      "summary": "TokenProxy __slots__ includes unused 'logger'",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "No-op __slots__ = () on classes whose bases lack slots",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "update_sibling_maps pre-fills dicts causing extra pass",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding names the unfocused bundle of small opinionated stylistic refactors under a memory PR, and the second adds the mypyc point on the performance claim, matching the maintainer's reason."
+}

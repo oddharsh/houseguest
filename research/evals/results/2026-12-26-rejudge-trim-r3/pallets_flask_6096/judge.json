@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Wrong target branch: bug fix should target stable, not main",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "No changelog entry or versionchanged note; title has unclosed backtick",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Both findings are nits; the reviewer found no blocking issues and recommends merging, which matches the outcome."
+}

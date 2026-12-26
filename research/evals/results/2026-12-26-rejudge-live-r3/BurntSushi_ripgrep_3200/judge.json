@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "PR changes correct docs: \\b{end-half} is a valid regex half word boundary matching the -w implementation; the replacement {end-half}\\b is invalid syntax, so the premise is wrong. Close.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "New line is malformed roff (drops the \\\\ escaping), won't render as intended.",
+      "class": "blocking",
+      "basis": "argued"
+    },
+    {
+      "summary": "PR body lacks evidence for the 'typo' claim; the changelog shows half-boundary semantics were intentional.",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states the maintainer's reason exactly: the replacement `{end-half}\\b` is not a valid pattern and the original was correct. The check confirmed it."
+}

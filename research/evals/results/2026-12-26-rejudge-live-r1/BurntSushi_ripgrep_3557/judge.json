@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Speed numbers not reproducible: no commands/harness/timings; control 3.3% slower implies noise ~3% so 1–4% gains within noise; wants benchmark evidence before merge",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Test absolute_parent_repository_without_rules doesn't exercise the new guard; drop or comment",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only Important finding asks for reproducible benchmarks. The check marked it CONFIRMED, but it rests on inference about noise, and the maintainers merged without asking for it. I graded it as a nit, and the test comment is also a nit. The verdict is \"changes\" because the reviewer wouldn't merge until the performance case holds up."
+}

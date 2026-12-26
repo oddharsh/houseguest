@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Comment at src/input.rs:282-283 blames custom BufRead rather than short first read from pipes; should be reworded",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "PR body should note the limit that binary detection beyond first line only sees bytes from the first read (pipes with short header)",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Both findings are nits and the reviewer recommends merging, which matches the real outcome."
+}

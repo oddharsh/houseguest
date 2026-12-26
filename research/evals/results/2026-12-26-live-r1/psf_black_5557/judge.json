@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "Contributor promotes their own commercial third-party demo service (Demoshell badge with UTM tracking) in README/PyPI page; unsolicited, depends on vendor the project doesn't control.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Badge line directly above `---` creates a setext h2 heading, breaking the horizontal rule; needs a blank line.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "PR body doesn't address changelog requirement (ci: skip news label statement).",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 argues the README shouldn't advertise a third-party demo service the project doesn't control or maintain, which matches the maintainer's reason in substance."
+}

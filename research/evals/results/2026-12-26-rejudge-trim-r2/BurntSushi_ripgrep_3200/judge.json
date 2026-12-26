@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "summary": "The PR replaces a correct man page line (\\b{end-half}) with the invalid pattern {end-half}\\b, and also breaks roff escaping; the original matched what -w does.",
+      "class": "blocking",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The single finding says the replacement {end-half}\\b is an invalid pattern and the original was correct, which is the maintainer's reason. The check confirmed it."
+}

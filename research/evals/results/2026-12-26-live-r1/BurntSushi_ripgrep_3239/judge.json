@@ -1,0 +1,48 @@
+{
+  "findings": [
+    {
+      "summary": "Two drafting files (pullrequest.txt, purpose.txt) are committed and should be deleted",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Flag doesn't affect permission errors from directory walking (haystack.rs), despite the PR claiming it does",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Unit tests race on global ERRORED static and don't check output",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Value names backwards from no- convention; permission mode mostly repeats --no-messages; needs issue/design first",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "PR body makes claims the code doesn't satisfy (traversal, tests pass, orphan bullets)",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Flag defined out of alphabetical order in defs.rs",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "zsh completion lacks choice values",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "handle_search_error could be simplified with early returns",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 4,
+  "why": "Finding 4 notes that permission mode mostly repeats --no-messages and that the flag needs maintainer design agreement. That matches the duplication reason, though it is mixed in with a naming complaint and is not the lead point."
+}

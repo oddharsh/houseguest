@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Missing CHANGES.rst entry (refuted by check: changelog optional per CONTRIBUTING)",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Port in SERVER_NAME now parsed even when explicit port passed to app.run, raising ValueError for already-broken config; reviewer says wouldn't hold merge",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only blocking finding, the missing changelog entry, was refuted by the check because CONTRIBUTING says changelog entries are optional. It is dropped from grading. The remaining finding is a nit."
+}

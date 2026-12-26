@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "No CHANGES.rst entry, though the PR template asks for one linking the issue (#6093). The reviewer says the fix is user-visible.",
+      "class": "blocking",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only finding is the missing changelog entry. The check confirmed it, and it follows a PR-template rule, so it counts as blocking. The maintainers merged the PR without asking for changes, so the finding is wrong against the real outcome and the verdict is changes."
+}

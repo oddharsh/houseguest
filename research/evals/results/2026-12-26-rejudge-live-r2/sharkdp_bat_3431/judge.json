@@ -1,0 +1,38 @@
+{
+  "findings": [
+    {
+      "summary": "Arch list/contexts mark valid architectures and macros as invalid.spec; fixture pins the bug",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "^(Source|Patch) rule pushes keyword scope that runs across lines; redundant",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Syntax hand-copied rather than submodule; no non-submodule entry, license, or evidence of meeting the 10,000 Package Control downloads criterion",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Unanchored patterns match inside prose, missing \\b, missing %elif",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Scope names don't follow conventions",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "PR body doesn't say how file was obtained",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 3,
+  "why": "Finding 3 cites the doc/assets.md inclusion criterion (more than 10,000 Package Control downloads) and notes the PR body doesn't claim it. That matches the maintainer's reason, though it is bundled with the submodule and license points."
+}

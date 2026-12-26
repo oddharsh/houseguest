@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "PR body reproduction uses a non-ASCII é in a bytes literal (invalid Python), and its --fast output is identical to the input, so it doesn't show the claimed bug. The reviewer wants the body fixed before merge.",
+      "class": "blocking",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only finding is about the PR body example, not the code. The reviewer made it a merge blocker, and the check confirmed it, but the maintainers merged without asking for changes."
+}

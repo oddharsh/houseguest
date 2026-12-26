@@ -1,0 +1,15 @@
+{
+  "findings": [
+    {
+      "summary": "Env vars set by tests (via load_dotenv etc.) are no longer removed on teardown since delenv on a missing key records no undo; optional fix with setenv/delenv.",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Fixture has a trailing yield with nothing after it, and the docstring is stale; could be a plain function.",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge"
+}

@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Comment names the wrong case for short snapshots (stdin pipes); add a line",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Unit test pins content_inspector's 1024-byte scan limit; delete lines 477-481",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Both findings are nits and the reviewer recommends merging, which matches the maintainers' outcome."
+}

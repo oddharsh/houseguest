@@ -1,0 +1,21 @@
+{
+  "findings": [
+    {
+      "summary": "PR body omits second behavior change: file-type filtering (-t/-T) now matches names ending in '.', add a sentence",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Tests overlap; drop file_name_basic and hidden_trailing_dot",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Doc comment still says 'terminates in .', reword to final component is . or ..",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "No blocking findings; all three are nits and the reviewer recommends merge, matching the outcome."
+}

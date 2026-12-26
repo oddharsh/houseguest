@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "summary": "Forces PagingMode::Never for --list-themes, reversing paging deliberately added in #3239 (and fixed in #3457), with no reason given",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "No CHANGELOG entry for user-visible behavior change",
+      "class": "blocking",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states the maintainer's reason: the PR disables paging for --list-themes, which was deliberately added recently in #3239. The CHANGELOG finding is a separate blocking finding."
+}

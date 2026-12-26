@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "PR description's lead reproduction uses a literal é inside a bytes literal (invalid Python), so the example doesn't reproduce; reviewer would hold merge until fixed.",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The only finding concerns the PR description's example, not the code. Maintainers merged without changes, so a busy maintainer wouldn't hold the merge for it. It is a nit even though the check confirmed it. The reviewer also says it would merge once the example is fixed."
+}

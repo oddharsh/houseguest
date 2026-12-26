@@ -1,0 +1,53 @@
+{
+  "findings": [
+    {
+      "summary": "Scope: --base64/--base64url flags add permanent surface for something doable with `rg -F -f <generated variants>`; should be a wrapper/issue first",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "--base64 with -i/-w/-x silently gives wrong results since case/boundary aren't overridden",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Doc text says regex but code uses fixed strings",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Over-long doc line",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "No end-to-end test",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "PR body provenance of encoder inaccurate (copy of jsont.rs)",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Lean: redundant Base64Mode type",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Lean: overlapping tests",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Lean: long comments",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states the maintainer's reason: this can be done outside ripgrep with a generator script plus -F -f, so it doesn't belong as flags. The check downgraded it to a nit (HOLDS-IF), but its content matches."
+}

@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Three tests for one cause; file_name_basic and hidden_trailing_dot are redundant and could be trimmed",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "PR body omits the -t/-T effect on Types::matched for names ending in a dot",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Both findings are nits (redundant tests, body wording), and the reviewer recommends merging, which matches the real outcome."
+}

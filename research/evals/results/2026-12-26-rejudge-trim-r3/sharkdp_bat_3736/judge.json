@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "summary": "Color decided by MSYSTEM/TERM_PROGRAM env var rather than stdout; --color=auto sends ANSI codes into pipes and files under mintty/Git Bash",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Body and CHANGELOG claim a fix for normal file display that the diff doesn't make",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Root cause in body conflicts with std IsTerminal, which already detects msys ptys; nothing run on mintty",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "No test covers the new branch",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 1,
+  "verdict": "changes",
+  "why": "Finding 1 states the maintainer's reason: the mintty env check forces color into piped or redirected output. The check confirmed it."
+}

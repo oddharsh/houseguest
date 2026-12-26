@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "-pnp test case passes on base too so doesn't guard the regression; drop or comment",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Pre-existing: scan only looks within a single argument, so separate `-n -p` still sets number_from_cli",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer found no blocking issues and recommended merge. Its two findings are nits."
+}

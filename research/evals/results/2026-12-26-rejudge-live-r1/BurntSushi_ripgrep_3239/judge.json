@@ -1,0 +1,48 @@
+{
+  "findings": [
+    {
+      "summary": "Drafting files pullrequest.txt and purpose.txt committed; false claims in them",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Flag doesn't suppress permission errors from directory walking (haystack.rs:38), files mode too",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Unit tests race on global ERRORED static; don't check output",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Value names nopermission/permission backwards from convention; permission mode mostly repeats --no-messages; needs issue/design first",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "PR body claims (traversal, tests pass) not true; orphan bullets",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Flag defined out of alphabetical order in defs.rs",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "zsh completion lacks choices",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "handle_search_error could be simplified",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The reviewer only mentions in passing, inside a naming-convention finding, that `permission` mode mostly repeats --no-messages. It never says the whole flag duplicates --no-messages and should be closed, so that finding doesn't state the maintainer's reason."
+}

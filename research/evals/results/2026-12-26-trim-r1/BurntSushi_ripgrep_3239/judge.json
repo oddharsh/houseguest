@@ -1,0 +1,48 @@
+{
+  "findings": [
+    {
+      "summary": "Flag doesn't cover walker errors (directories, --files mode); PR body overclaims",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "New tests race on shared global ERRORED static and will flake",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Stray pullrequest.txt and purpose.txt committed to repo root",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Naming/design against conventions ('no' prefix), set_errored called directly despite doc comment; needs maintainer sign-off",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Zsh completion missing choices and wrongly in exclusion group",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "No end-to-end test",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Lean: simplify handle_search_error match",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Lean: drop unneeded use in tests",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The reviewer never says the new flag duplicates the existing --no-messages. Finding 4 only notes that `permission` is \"close to what --no-messages already does\". It frames that as a naming problem and doesn't say the flag is redundant, so it isn't the maintainer's reason."
+}

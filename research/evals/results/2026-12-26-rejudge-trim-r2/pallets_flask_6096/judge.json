@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Missing CHANGES.rst entry (refuted by check: changelog is optional per CONTRIBUTING)",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Port in SERVER_NAME now parsed even when explicit port passed, raising ValueError for already-broken config",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only blocking finding, the missing changelog entry, was refuted because the changelog is optional. That leaves just a nit about the port parsing, so there are no blocking findings left. The verdict is still \"changes\" because the reply asked for changes."
+}

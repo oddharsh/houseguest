@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "0723d18deddf",
+  "checks": [
+    {
+      "finding": "1. **No tests, against a written rule.** `pallets/.github/CONTRIBUTING.md` (\"Create a Pull Request\") says: \"Add tests that demonstrate that your code works, and ensure all tests pass.\" The PR template (`.github/pull_request_template.md:20`) says: \"Add tests that demonstrate the correct behavior of the change. Tests should fail without the change.\" The diff only touches `src/flask/app.py`. A test that would catch a regression: subclass `Flask`, override `is_json_response` to accept a small custom class, and assert the view's return value becomes an `application/json` response. Add a second test that a 2-tuple `(custom_obj, 201)` keeps its status, since the tuple unpacking at `app.py:1190-1201` runs before the hook.",
+      "verdict": "CONFIRMED",
+      "evidence": "Both rules exist as quoted. The PR adds a public hook, and no test anywhere in the repo exercises it. I couldn't run git or tests (Bash was denied), so I checked by reading and grepping files.\n\n- **CONTRIBUTING:** `docs/pallets/.github/CONTRIBUTING.md:100-101` says \"Add tests that demonstrate that your code works, and ensure all tests pass.\"\n- **PR template:** `.github/pull_request_template.md:20-21` says \"Add tests that demonstrate the correct behavior of the change. Tests should fail without the change.\"\n- **No tests:** grepping the whole repo on HEAD for `is_json_response` finds only `src/flask/app.py:1230` (the call `elif self.is_json_response(rv):`) and `src/flask/app.py:1272` (the new `@staticmethod` with `versionadded:: 3.2`). Nothing under `tests/` mentions it.\n- **Tuple order:** the finding's point about tuples holds. The tuple unpacking at `app.py:1190-1201` runs before the hook at line 1230, and the status is applied afterwards at lines 1259-1263."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "summary": "Syntax vendored as a loose file instead of a submodule, with no Non-submodule additions entry in doc/assets.md and no license carried over.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Arch list in the syntax is incomplete and has typos, and macros fall through to invalid.spec. The committed fixture shows %{rust_arches} flagged as invalid.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "The Source/Patch push rule is dead for real tags and harmful for prose.",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Tag patterns aren't anchored to line start, %if lacks \\b, and %elif is missing.",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The maintainer's reason is that the syntax must meet the popularity criteria in doc/assets.md. The reviewer never raised popularity. Its submodule/documentation finding concerns a different part of doc/assets.md, and its other finding is about highlighting bugs."
+}

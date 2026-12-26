@@ -1,0 +1,21 @@
+{
+  "findings": [
+    {
+      "summary": "Stable-style behavior change with no evidence it's limited to crashing/unstable input (stability policy)",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Duplicate is_fmt_skip/WHITESPACE check; hoist above the STANDALONE_COMMENT early return",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Headline EOF crash case isn't covered by a test",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only Important finding was marked UNSURE by the check, so it counts as a nit. The other two findings are nits. The PR was merged as is."
+}

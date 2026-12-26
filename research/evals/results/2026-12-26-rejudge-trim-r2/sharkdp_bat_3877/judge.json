@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "Comment/PR body wording: comment says only custom BufRead can expose fewer than 1024 bytes, but pipes can too; add a sentence noting the limit.",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer found no blocking issues and recommended merge, which matches the real outcome. Its only finding is a wording nit."
+}

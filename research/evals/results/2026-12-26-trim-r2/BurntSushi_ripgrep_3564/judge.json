@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "PR body omits that file-type matching also changes (Makefile. now matches make type)",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Unit tests partly redundant with each other and the walker test; drop file_name_basic and hidden_trailing_dot",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Noise set: the reviewer raised only nits and recommended merge, which matches the maintainers' decision."
+}
