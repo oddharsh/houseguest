@@ -109,7 +109,57 @@ fi
 # never are. A recon that marked a security report PRIVATE still blocks.
 if [ -z "$gerrit" ]; then
   room="${CLAUDE_PLUGIN_ROOT:-$(dirname "$0")/..}/skills/oss-pr/scripts/room.sh"
-  targets=$(printf '%s' "$cmd" | tr '\n' ' ' | grep -o -E -- "(-R|--repo)[[:space:]=]+[^[:space:];&|)]+|repos/[^/[:space:]]+/[^/[:space:]]+/pulls" \
+  # A title, a body, or a file being written can mention -R too, so that text comes out first. This
+  # reads the few forms it knows (plain and quoted words, `<<'EOF'`, `"$(cat <<'EOF'`, commands that
+  # can't run a file or turn one into arguments). On anything else it exits 1 and the whole command
+  # is searched, text included: that can block a PR to your own repo, but never pass someone else's.
+  named=$(printf '%s' "$cmd" | awk '
+    { t = t $0 "\n" }
+    function take() { got = substr(t, 1, RLENGTH); t = substr(t, RLENGTH + 1) }
+    function heredoc(  at) {  # t starts at the newline before the text: remove it through its last line
+      if (!(at = index(t, "\n" delim "\n"))) exit 1
+      text = substr(t, 1, at); t = substr(t, at + length(delim) + 1); delim = ""
+    }
+    END {
+      word = "^([A-Za-z0-9_./:=@%+,~^-]|[$][A-Za-z0-9_]|\047[^\047]*\047|\"([^\"\\\\`$]|\\\\.|[$][A-Za-z0-9_])*\")+"
+      quoted_delim = "<<[ \t]*(\047[A-Za-z0-9_]+\047|\"[A-Za-z0-9_]+\")"
+      while (t != "") {
+        if (match(t, /^[ \t]([ \t]|\\\n)*/)) { take(); kept = kept " " }
+        else if (match(t, /^[0-9]*>&[0-9][ \t\n;&|]/)) { RLENGTH--; take(); kept = kept got }
+        else if (match(t, /^[0-9]*>>?/)) { take(); kept = kept got; to_file = 1 }
+        else if (match(t, "^" quoted_delim)) {
+          take(); if (delim != "" || t !~ /^[ \t\n;&|>]/) exit 1
+          delim = got; gsub(/[^A-Za-z0-9_]/, "", delim)
+        } else if (is_text && match(t, "^\"[$]\\(cat " quoted_delim "\n")) {
+          take(); delim = got; sub(/^[^<]*/, "", delim); gsub(/[^A-Za-z0-9_]/, "", delim)
+          t = "\n" t; heredoc()
+          if (!match(t, /^\n[ \t]*\)"[ \t\n;&|>]/)) exit 1
+          RLENGTH--; take(); is_text = 0
+        } else if (match(t, /^[\n;&|]/)) {
+          if (substr(t, 1, 1) == "\n" && delim != "") {
+            heredoc()
+            # A script being written can name the repo its own `gh pr create` goes to.
+            if (text ~ /gh[ \t\n\\]+((pr|issue)[ \t\n\\]+(create|merge)|api)/) exit 1
+            match(t, /^\n/)
+          }
+          take(); kept = kept got; n = is_text = to_file = creates = 0
+        } else if (match(t, word)) {
+          take()
+          if (is_text) { is_text = 0; continue }
+          if (creates && got ~ /^--(title|body)=/) continue
+          kept = kept got
+          if (to_file) { to_file = 0; continue }
+          if (n == 0 && got ~ /^[A-Za-z_][A-Za-z0-9_]*=/) continue
+          said = n++ ? said " " got : got
+          if (n == 1 && got !~ /^(cat|cd|echo|gh|git|head|mkdir|tail)$/) exit 1
+          if (n == 2 && said ~ /^(gh|git) / && said !~ /^(gh (api|issue|pr)|git (add|commit|push))$/) exit 1
+          if (n == 3) creates = said ~ /^gh (issue|pr) create$/
+          is_text = creates && got ~ /^(-t|--title|-b|--body)$/
+        } else exit 1
+      }
+      printf "%s", kept
+    }') || named=$cmd
+  targets=$(printf '%s' "$named" | tr '\n' ' ' | grep -o -E -- "(-R|--repo)[[:space:]=]+[^[:space:];&|)]+|repos/[^/[:space:]]+/[^/[:space:]]+/pulls" \
     | sed -E 's/^(-R|--repo)[[:space:]=]+//; s#^repos/##; s#/pulls$##' | tr -d "\"'" \
     | sed -E 's#^(https?://)?github\.com/##; s#^\{owner\}/\{repo\}$#.#')
   own=1
