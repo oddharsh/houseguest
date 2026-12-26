@@ -1,0 +1,11 @@
+[
+  { "name": "actions/checkout", "repo": "actions/checkout", "tag": "v", "read": "7.0.1" },
+  { "name": "astral-sh/setup-uv", "repo": "astral-sh/setup-uv", "tag": "v", "read": "10.4.2" },
+  { "name": "ruff", "repo": "astral-sh/ruff", "tag": "", "read": "0.17.8" },
+  { "name": "shellcheck-py", "repo": "koalaman/shellcheck", "tag": "v", "read": "0.12.0" },
+  { "name": "oxlint", "repo": "oxc-project/oxc", "tag": "oxlint_v", "read": "1.99.0" },
+  { "name": "claude-code", "repo": "anthropics/claude-code", "tag": "v", "read": "2.1.358" },
+  { "name": "gh", "repo": "cli/cli", "tag": "v", "read": "2.108.0" },
+  { "name": "jq", "repo": "jqlang/jq", "tag": "jq-", "read": "1.8.2" },
+  { "name": "uv", "repo": "astral-sh/uv", "tag": "", "read": "0.14.0" }
+]
