@@ -278,19 +278,20 @@ for f in $changed; do
   # Removed guards. A condition that reappears anywhere in the diff moved (into another function or
   # file) and stays; an `if` whose condition changed in place is the change itself, noted with both
   # versions. Only a condition that's gone everywhere is flagged.
+  # Each pair is two lines, old then new: a newline is the one separator no source line contains.
   changed_ifs=$(git diff -U0 "$mb" HEAD -- "$f" | awk '
     function isg(s) { return s ~ /^[ \t]*(\}[ \t]*)?(else[ \t]+)?(if|elif|guard|unless)([ \t(]|$)/ }
     function ind(s) { match(s, /^[ \t]*/); return RLENGTH }
-    function flush(  i, j) { for (i = 1; i <= nr; i++) if (isg(rm[i])) for (j = 1; j <= na; j++) if (isg(ad[j]) && !used[j] && ind(rm[i]) == ind(ad[j])) { print rm[i] "\t" ad[j]; used[j] = 1; break }
+    function flush(  i, j) { for (i = 1; i <= nr; i++) if (isg(rm[i])) for (j = 1; j <= na; j++) if (isg(ad[j]) && !used[j] && ind(rm[i]) == ind(ad[j])) { print rm[i]; print ad[j]; used[j] = 1; break }
                              nr = 0; na = 0; split("", rm); split("", ad); split("", used) }
     /^@@/ { flush(); next } /^---|^\+\+\+/ { next }
     /^-/ { rm[++nr] = substr($0, 2) } /^\+/ { ad[++na] = substr($0, 2) }
     END { flush() }')
-  [ -n "$changed_ifs" ] && echo "$changed_ifs" | head -3 | while IFS=$'\t' read -r o n; do
+  [ -n "$changed_ifs" ] && echo "$changed_ifs" | head -6 | while IFS= read -r o && IFS= read -r n; do
     emit OK S3 "$f" "\`$f\` condition changed: \`$(echo "$o" | sed 's/^[[:space:]]*//' | cut -c1-80)\` became \`$(echo "$n" | sed 's/^[[:space:]]*//' | cut -c1-80)\`; say why in the PR if it isn't the point of the change"
   done
   guards=$(echo "$r" | grep -E '^[[:space:]]*(if|guard|unless|elif|else if|} else if)\b|^[[:space:]]*if[[:space:]]*\(' | grep -v -F -x -f <(echo "$a" | cut -f2-) | while IFS= read -r g; do
-    [ -n "$changed_ifs" ] && grep -q -x -F -- "$g" < <(echo "$changed_ifs" | cut -f1) && continue
+    [ -n "$changed_ifs" ] && grep -q -x -F -- "$g" < <(echo "$changed_ifs" | awk 'NR % 2') && continue
     cond=$(echo "$g" | sed -E 's/^[[:space:]]*(\}[[:space:]]*)?(else[[:space:]]+)?(if|elif|guard|unless)[[:space:]]*\(?//; s/\)?[[:space:]]*(\{|:|then|return.*)?[[:space:]]*$//' | cut -c1-60)
     [ -n "$cond" ] && grep -q -F -- "$cond" <<< "$alladded" && continue
     echo "$g"
@@ -419,9 +420,10 @@ for f in $changed; do added "$f" | sed "s#^#$f	#"; done | awk -F'\t' '
   }' | while IFS=$'\t' read -r kind loc nm lst; do
     printf '%s\t%s\t%s\t%s\n' "$kind" "$loc" "$nm" "$(printf '%s' "$lst" | tr '\034' '\n' | sed '/^$/d' | sort -u | tr '\n' '|')"
   done > "$tmp/lists"
-awk -F'\t' '$1=="N"{n[$4]=$3" in "$2} $1=="I"{i[NR]=$0} END{for (k in i){split(i[k],p,"\t"); if (p[4] in n) print p[2] "\t" n[p[4]]}}' "$tmp/lists" | while IFS=$'\t' read -r loc named; do
+awk -F'\t' '$1=="N"{n[$4]=$3" in "$2} $1=="I"{i[NR]=$0} END{for (k in i){split(i[k],p,"\t"); if (p[4] in n) print p[2] "\t" n[p[4]]}}' "$tmp/lists" > "$tmp/s2b"
+while IFS=$'\t' read -r loc named; do
   emit FLAG S2 "$loc" "inline list repeats the one named $named; import and reuse it"
-done
+done < "$tmp/s2b"
 
 # --- K: changelog and commits ---------------------------------------------------------
 if git ls-tree -d "$mb" .changeset >/dev/null 2>&1 && [ -n "$(git ls-tree "$mb" .changeset/)" ]; then

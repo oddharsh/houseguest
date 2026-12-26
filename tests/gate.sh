@@ -507,6 +507,34 @@ grep -q -F '**FLAG** C1 `g.c++:1`' .git/houseguest/feat/house.md && grep -q -F '
   && ! grep -q -F 'W4' .git/houseguest/feat/house.md || miss "house.md for .c++ files lacks the C1 or L1 flag, or has a W4 flag: $(grep -E 'FLAG|T:' .git/houseguest/feat/house.md)"
 rm "$W/bin/clang-format"
 
+# --- housecheck.sh: every FLAG it prints counts toward the status -------------------------
+# S2 emitted its flag in a loop fed by a pipe, so the count died with the subshell and the
+# report read STATUS: PASS over a printed FLAG.
+repo "$W/named-list"
+printf 'x = 1\n' > a.py
+git add .; git commit -q -m "init"
+git switch -q -c feat
+printf 'x = 1\nKINDS = ["alpha", "beta", "gamma"]\nfor k in ["alpha", "beta", "gamma"]:\n    print(k)\n' > a.py
+git commit -q -am "Print each kind"
+hc 'REVIEW (1 flag(s) to fix or acknowledge)' 'an inline list that repeats a named one' \
+  '**FLAG** S2 `a.py:3`: inline list repeats the one named KINDS in a.py'
+
+# --- housecheck.sh: a tab-indented condition edited in place isn't a removed one ----------
+# The old and new conditions were joined by a tab, so a line that starts with one read as empty.
+# A stub gofmt stands in where Go isn't installed.
+printf '#!/bin/bash\nexit 0\n' > "$W/bin/gofmt"; chmod +x "$W/bin/gofmt"
+repo "$W/go-tabs"
+printf 'package calc\n\nfunc check() {\n\tif got := Total(1, 2); got != 3 {\n\t\tpanic(got)\n\t}\n}\n' > calc.go
+git add .; git commit -q -m "init"
+git switch -q -c feat
+sed -i.bak 's/got != 3/got == 0/' calc.go; rm calc.go.bak; git commit -q -am "Panic on zero"
+hc 'PASS' 'a tab-indented if whose condition changed in place' \
+  'condition changed: `if got := Total(1, 2); got != 3 {` became `if got := Total(1, 2); got == 0 {`'
+printf 'package calc\n\nfunc check() {\n\tpanic(Total(1, 2))\n}\n' > calc.go; git commit -q -am "Always panic"
+hc 'REVIEW (1 flag(s) to fix or acknowledge)' 'that if removed' \
+  '**FLAG** S3 `calc.go`: removed condition(s): if got := Total(1, 2); got != 3 {'
+rm "$W/bin/gofmt"
+
 # --- housecheck.sh: the files it checked have to be the files at HEAD --------------------
 if command -v ruff >/dev/null 2>&1; then
   repo "$W/py"
@@ -561,16 +589,15 @@ def test_total():
 def test_other():
     assert total([5]) is not None
 EOT
-# Indented with spaces, because S3 takes a tab-indented condition that changed for a removed one.
-# The stub gofmt accepts that, and stands in where Go isn't installed.
+# A stub gofmt stands in where Go isn't installed.
 printf '#!/bin/bash\nexit 0\n' > "$W/bin/gofmt"; chmod +x "$W/bin/gofmt"
 cat > total_test.go <<'EOT'
 package calc
 
 func TestTotal(t *testing.T) {
-  if got := Total(1, 2); got != 3 {
-    t.Errorf("got %d", got)
-  }
+	if got := Total(1, 2); got != 3 {
+		t.Errorf("got %d", got)
+	}
 }
 EOT
 cat > total.test.ts <<'EOT'
