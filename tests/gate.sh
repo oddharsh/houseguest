@@ -537,6 +537,100 @@ else
   echo "SKIP housecheck.sh cases: ruff isn't installed"
 fi
 
+# --- housecheck.sh: an existing test that loses or changes an assertion gets a flag ---------
+# Until 2026-12-26 a branch that loosened one assertion and deleted another read PASS.
+repo "$W/asserts"
+printf 'def total(xs):\n    return sum(xs)\n' > calc.py
+cat > test_calc.py <<'EOT'
+from calc import total
+
+
+def test_total():
+    assert total([1, 2]) == 3
+    assert total([]) == 0
+
+
+def test_other():
+    assert total([5]) is not None
+EOT
+# Indented with spaces, because S3 takes a tab-indented condition that changed for a removed one.
+# The stub gofmt accepts that, and stands in where Go isn't installed.
+printf '#!/bin/bash\nexit 0\n' > "$W/bin/gofmt"; chmod +x "$W/bin/gofmt"
+cat > total_test.go <<'EOT'
+package calc
+
+func TestTotal(t *testing.T) {
+  if got := Total(1, 2); got != 3 {
+    t.Errorf("got %d", got)
+  }
+}
+EOT
+cat > total.test.ts <<'EOT'
+test("total", () => {
+  const text = Buffer.from("3").toString("utf8");
+  expect(total([1, 2], { start: 0 })).toEqual({
+    sum: 3,
+  });
+  expect(() => {
+    total(text);
+  }).toThrow(TypeError);
+  expectTypeOf(total).returns.toEqualTypeOf<number>();
+});
+EOT
+git add .; git commit -q -m "init"
+weaken() {  # weaken <STATUS> <what changed> [<words house.md must contain>]: check the edits, then drop them
+  git add -A; git commit -q -m "Change it"
+  rm -f .git/houseguest/feat/house.md
+  hc "$@"
+  git switch -q -C feat main
+}
+nl='
+'
+swap() { sed -i.bak "$2" "$1" && rm "$1.bak"; }  # swap <file> <sed script>
+git switch -q -c feat
+swap calc.py 's/sum(xs)/sum(xs) + 1/'
+swap test_calc.py 's/assert total(\[1, 2\]) == 3/assert total([1, 2]) is not None/; /total(\[\]) == 0/d'
+weaken 'REVIEW (1 flag(s) to fix or acknowledge)' 'one assertion loosened, the next one deleted' \
+  'S6 `test_calc.py`: 2 assertion(s) the base makes are gone: `assert total([1, 2]) == 3` replaced by `assert total([1, 2]) is not None`; `assert total([]) == 0` deleted.'
+swap test_calc.py 's/    assert total(\[\]) == 0/    # assert total([]) == 0/'
+weaken 'REVIEW (1 flag(s) to fix or acknowledge)' 'an assertion commented out' '1 assertion(s) the base makes are gone: `assert total([]) == 0` deleted'
+swap test_calc.py '/total(\[\]) == 0/d; s/^    assert total(\[1, 2\]) == 3/    if True:'"\\$nl"'        assert total([1, 2]) == 3/'
+printf 'from calc import total\n\n\ndef test_empty():\n    assert (\n        total([]) == 0\n    )\n' > test_empty.py
+weaken 'PASS' 'one assertion re-indented under a loop, one moved to a new file and wrapped the way Black does'
+printf '\n\ndef test_three():\n    assert total([3]) == 3\n' >> test_calc.py
+weaken 'PASS' 'an assertion added'
+swap total.test.ts 's/sum: 3,/sum: expect.any(Number),/'
+weaken 'REVIEW (1 flag(s) to fix or acknowledge)' 'an expected value loosened on a line with no assertion call on it' \
+  'S6 `total.test.ts`: 1 assertion(s) the base makes are gone: `expect(total([1, 2], { start: 0 })).toEqual({ sum: 3, });` replaced by'
+swap total.test.ts 's/toThrow(TypeError)/toThrow()/'
+weaken 'REVIEW (1 flag(s) to fix or acknowledge)' 'toThrow loosened after a callback' '`}).toThrow(TypeError);` replaced by `}).toThrow();`'
+swap total.test.ts 's/toEqualTypeOf<number>/toEqualTypeOf<any>/'
+weaken 'REVIEW (1 flag(s) to fix or acknowledge)' 'a type assertion loosened' '`expectTypeOf(total).returns.toEqualTypeOf<number>();` replaced by'
+swap total.test.ts 's/Buffer.from("3").toString("utf8")/"3"/'
+weaken 'PASS' 'a .toString( call removed, which only looks like a matcher'
+swap total_test.go 's/got %d"/Total(1, 2) = %d, want 3"/'
+weaken 'PASS' 'a t.Errorf message reworded under the same condition'
+swap total_test.go 's/got != 3/got == 0/'
+weaken 'REVIEW (1 flag(s) to fix or acknowledge)' 'the condition above t.Errorf loosened' \
+  '`if got := Total(1, 2); got != 3 {` replaced by `if got := Total(1, 2); got == 0 {`'
+# A renamed test is compared with its old path, and a deleted one loses every assertion it made.
+git mv test_calc.py test_total.py; swap calc.py 's/sum(xs)/sum(xs, 0)/'
+weaken 'PASS' 'a test file renamed with its assertions intact'
+git mv test_calc.py test_total.py; swap test_total.py 's/total(\[\]) == 0/total([]) >= 0/'
+weaken 'REVIEW (1 flag(s) to fix or acknowledge)' 'a test file renamed with one assertion loosened' '`assert total([]) == 0` replaced by `assert total([]) >= 0`'
+git rm -q test_calc.py
+weaken 'REVIEW (1 flag(s) to fix or acknowledge)' 'a diff that only deletes a test file' 'S6 `test_calc.py`: 3 assertion(s) the base makes are gone'
+git rm -q test_calc.py; git commit -q -m "Drop the test"
+bash "$SC/housecheck.sh" --base main >/dev/null 2>&1
+echo "$(grep -o 'S6:test_calc.py:[0-9]*' .git/houseguest/feat/house.md): total() is covered by total_test.go" > .git/houseguest/feat/house-ack.md
+hc 'PASS' 'that flag answered in house-ack.md' 'acked S6 `test_calc.py`'
+rm .git/houseguest/feat/house-ack.md; git switch -q -C feat main
+if command -v ruff >/dev/null 2>&1; then
+  printf 'from calc import total\n\n\ndef test_total():\n    assert (\n        total([1, 2]) == 3, "sum"\n    )\n    assert total([]) == 0\n\n\ndef test_other():\n    assert total([5]) is not None\n' > test_calc.py
+  weaken 'REVIEW (2 flag(s) to fix or acknowledge)' 'an assertion turned into a tuple, which always passes (ruff flags it too)' '`assert total([1, 2]) == 3` replaced by `assert ( total([1, 2]) == 3, "sum" )`'
+fi
+rm "$W/bin/gofmt"
+
 # --- housecheck.sh: no JS linter config, so oxlint's correctness rules run as advisory FLAGs -----
 if command -v oxlint >/dev/null 2>&1; then
   repo "$W/js-bare"
