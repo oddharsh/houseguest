@@ -553,16 +553,15 @@ def test_total():
 def test_other():
     assert total([5]) is not None
 EOT
-# Indented with spaces, because S3 takes a tab-indented condition that changed for a removed one.
-# The stub gofmt accepts that, and stands in where Go isn't installed.
+# A stub gofmt stands in where Go isn't installed.
 printf '#!/bin/bash\nexit 0\n' > "$W/bin/gofmt"; chmod +x "$W/bin/gofmt"
 cat > total_test.go <<'EOT'
 package calc
 
 func TestTotal(t *testing.T) {
-  if got := Total(1, 2); got != 3 {
-    t.Errorf("got %d", got)
-  }
+	if got := Total(1, 2); got != 3 {
+		t.Errorf("got %d", got)
+	}
 }
 EOT
 cat > total.test.ts <<'EOT'
