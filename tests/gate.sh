@@ -226,6 +226,15 @@ gate 0 'gh pr merge 456 --squash'
 cases=$((cases + 1))
 grep -q -x -F 'gh pr view 123 -R o/r --json headRefName -q .headRefName' "$GH_LOG" \
   || miss "gate.sh never looked up PR 123 in o/r for \`gh pr merge -R o/r 123 -s\`"
+# Flags before merge, or before pr. These passed until 2026-12-26.
+gate 2 'gh pr -R o/before merge 123 --squash' "$MERGE"
+cases=$((cases + 1))
+grep -q -x -F 'gh pr view 123 -R o/before --json headRefName -q .headRefName' "$GH_LOG" \
+  || miss "gate.sh never looked up PR 123 in o/before for \`gh pr -R o/before merge 123 --squash\`"
+gate 2 'gh -R o/r pr merge 123 --auto' "$AUTO"
+gate 2 $'gh pr -R o/r \\\n  merge 123 --auto' "$AUTO"
+gate 0 'gh pr -R o/r merge 456 --auto'
+gate 0 'gh pr -R o/r comment 123 --body "will merge"'
 
 # --- HOUSEGUEST_SKIP=1 skips only as an assignment at the start of the command -----------
 gate 0 'HOUSEGUEST_SKIP=1 gh pr create --fill'
@@ -546,6 +555,26 @@ gate 2 'GH_REPO=me/tool; gh pr create --fill' "$PR"  # not exported, so gh never
 gate 2 'GH_REPO=me/tool gh pr create -R "" --fill && gh pr create -R "" --fill' "$PR"
 gate 0 $'gh pr create -R me/tool \\\n  --title "a; b" --body "c | d"'
 gate 0 'url=$(gh pr create --title "$(cat t.txt)" -R me/tool --body-file b.md)'
+# A -R inside quoted text, a comment, or another command isn't the create's own, even where the reader
+# gives up and the whole command is searched. These passed until 2026-12-26.
+gate 2 'url=$(gh pr create --body "see -R me/tool")' "$PR"
+gate 0 'url=$(gh pr create -R me/tool --body "see -R me/tool")'
+gate 2 'url=$(gh pr create --title "$(cat t.txt)" --body "see -R me/tool")' "$PR"
+gate 0 'url=$(gh pr create --title "$(cat "$T/t.txt")" --base main -R "me/tool" --body-file b.md)'
+gate 2 'url=$(gh pr create --body "say \"hi\"" --title "see -R me/tool")' "$PR"
+gate 0 'url=$(gh pr create --body "say \"hi\"" --title "x" -R me/tool)'
+gate 2 'url=$(gh pr create --body "$(echo "a -R me/tool b")")' "$PR"
+gate 2 'url=$(gh pr create --fill 2>/dev/null)  # not -R me/tool' "$PR"
+gate 0 'url=$(gh pr create --fill 2>/dev/null -R me/tool)'
+gate 2 'gh pr create --label "see -R me/tool" --fill' "$PR"
+gate 2 'gh pr create --fill # not -R me/tool' "$PR"
+gate 2 'echo $(gh pr create --fill) -R me/tool' "$PR"
+gate 2 'url=$(gh issue create --title "x" --body "see -R me/tool")' "$TITLE"
+gate 0 'url=$(gh issue create -R me/tool --title "x" --body "see -R me/tool")'
+gate 2 'gh pr -R tmpl/tool merge 123 --auto' "$AUTO"
+gate 0 'gh pr -R me/tool merge 123 --auto'
+gate 2 'gh pr merge 123 --auto --body "see -R me/tool"' "$AUTO"
+gate 0 'gh pr merge 123 --auto --body "see -R me/tool" -R me/tool'
 export GH_DEFAULT=me/tool
 gate 0 'gh pr create -R me/tool --fill && gh pr create --fill'
 unset GH_DEFAULT
