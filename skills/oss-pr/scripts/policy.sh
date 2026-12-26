@@ -133,13 +133,13 @@ links=$( { grep -rhoE 'https?://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/(blo
 follow_link() {  # follow_link url -> source records for what it fetched, on stdout
   local url="$1" sources lrepo lpath lref safe dest
   sources=$(mktemp)
-  if echo "$url" | grep -qE '^https?://github\.com/[^/]+/[^/]+/(blob|tree)/'; then
+  if grep -qE '^https?://github\.com/[^/]+/[^/]+/(blob|tree)/' <<< "$url"; then
     lrepo=$(echo "$url" | sed -E 's#^https?://github\.com/([^/]+/[^/]+)/(blob|tree)/[^/]+/.*#\1#')
     lpath=$(echo "$url" | sed -E 's#^https?://github\.com/[^/]+/[^/]+/(blob|tree)/[^/]+/##')
-    if echo "$lpath" | grep -qiE "$NAME_RE|polic|guideline|\.md$" && echo "$lpath" | grep -qiE '\.(md|rst|txt|adoc)$'; then
+    if grep -qiE "$NAME_RE|polic|guideline|\.md$" <<< "$lpath" && grep -qiE '\.(md|rst|txt|adoc)$' <<< "$lpath"; then
       lref=$(ref_of "$lrepo"); [ -n "$lref" ] && fetch "$lrepo" "$lref" "$lpath" "linked from $repo"
     fi
-  elif ! echo "$url" | grep -qiE '^https?://([a-z0-9-]+\.)*(github\.com|shields\.io|badge|crates\.io|docs\.rs|npmjs\.com|opensource\.guide|contributor-covenant\.org|choosealicense\.com|creativecommons\.org|semver\.org|keepachangelog\.com|conventionalcommits\.org|opensource\.org|apache\.org/licenses|gnu\.org)'; then
+  elif ! grep -qiE '^https?://([a-z0-9-]+\.)*(github\.com|shields\.io|badge|crates\.io|docs\.rs|npmjs\.com|opensource\.guide|contributor-covenant\.org|choosealicense\.com|creativecommons\.org|semver\.org|keepachangelog\.com|conventionalcommits\.org|opensource\.org|apache\.org/licenses|gnu\.org)' <<< "$url"; then
     safe=$(echo "$url" | sed -E 's#^https?://##; s#[^A-Za-z0-9._/-]#_#g')
     dest="$dir/live/$safe.txt"; mkdir -p "$(dirname "$dest")"
     # A dead link (404, 410) is absent; a timeout or any other status is a page nobody read.
@@ -150,7 +150,7 @@ follow_link() {  # follow_link url -> source records for what it fetched, on std
       # Product pages talk about AI in words that look like rules ("required", "issues"), so a
       # live page joins the verdict only when its URL or <title> says it's contribution guidance.
       title=$(tr '\n' ' ' < "$dest.html" | grep -oiE '<title[^>]*>[^<]*' | head -1 | sed 's/<[^>]*>//')
-      printf '%s\n%s\n' "$url" "$title" | grep -qiE "$GUIDE_RE" && echo "$url" >> "$dir/.guides"
+      grep -qiE "$GUIDE_RE" < <(printf '%s\n%s\n' "$url" "$title") && echo "$url" >> "$dir/.guides"
     else rm -f "$dest"; fi
     rm -f "$dest.html"
   fi
@@ -186,7 +186,7 @@ while IFS=$'\t' read -r src at why; do
   block=""
   for n in $lines; do
     ctx=$(sed -n "$(( n > 1 ? n - 1 : 1 )),$(( n + 2 ))p" "$f" | tr '\n' ' ' | tr -s ' ')
-    if echo "$ctx" | grep -q -i -E "$POLICY_RE" && echo "$ctx" | grep -q -i -E "$CTX_RE"; then block="$block
+    if grep -q -i -E "$POLICY_RE" <<< "$ctx" && grep -q -i -E "$CTX_RE" <<< "$ctx"; then block="$block
 $n: $(echo "$ctx" | cut -c1-320)"; fi
   done
   if [ -n "$block" ]; then

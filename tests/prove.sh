@@ -81,6 +81,18 @@ same "a pre-existing failure doesn't cover a hunk" "$(status_of noop --suite 'ba
 
 same "no suite" "$(status_of fix)" "PASS"
 
+# --- --expect on a red log past the 64 KB pipe buffer, with the match on its first line ---
+git checkout -q -b loud main
+printf 'add() { echo $(( $1 + $2 )); }\n# math\n\nmul() { echo $(( $1 * $2 )); }\n' > lib.sh
+echo '. ./lib.sh; [ "$(add 2 3)" = 5 ] || { echo "add is wrong"; seq 1 40000; exit 1; }' > tests/add_test.sh
+commit "loud"
+same "--expect finds a match on line 1 of a long log" "$(status_of loud --expect 'add is wrong')" "PASS"
+cases=$((cases + 1))
+log_bytes=$(wc -c < .git/houseguest/loud/logs/red-1.log)
+[ "$log_bytes" -gt 200000 ] || miss "the loud red log is only $log_bytes bytes, too short to fill a pipe"
+same "--expect still rejects a long log without the match" "$(status_of loud --expect 'mul is wrong')" \
+  "FAIL (red failed for the wrong reason (0/1 matched --expect))"
+
 # --- Planted faults: small swaps on the fix's added lines, scored but never failing the proof ---
 # lt's test checks 1 < 2 and 3 < 2 but never 2 < 2, so swapping < for <= slips past it.
 lt_branch() {  # lt_branch <name> <test body>

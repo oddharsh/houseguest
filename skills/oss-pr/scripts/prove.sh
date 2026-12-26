@@ -162,7 +162,7 @@ for i in $(seq 1 "$runs"); do
   run red "$i"
   if [ "$rc" -ne 0 ]; then
     red_fail=$((red_fail + 1))
-    if [ -z "$expect" ] || sed $'s/\x1b\\[[0-9;]*[A-Za-z]//g' "$log" | grep -q -E "$expect"; then red_expect_ok=$((red_expect_ok + 1)); fi
+    if [ -z "$expect" ] || grep -q -E "$expect" < <(sed $'s/\x1b\\[[0-9;]*[A-Za-z]//g' "$log"); then red_expect_ok=$((red_expect_ok + 1)); fi
   fi
 done
 trap - EXIT INT TERM
@@ -236,7 +236,7 @@ for p in "$cov_dir"/*.patch; do
   file=$(sed -n 's|^+++ b/||p' "$p" | head -1); [ -n "$file" ] || file=$(sed -n 's|^--- a/||p' "$p" | head -1)
   line=$(grep -m1 '^@@ ' "$p" | sed -E 's/^@@ -[0-9,]+ \+([0-9]+).*/\1/')
   changed=$(sed -n '/^@@ /,$p' "$p" | grep -E '^[-+]' | sed -E 's/^[-+]//')
-  if ! echo "$changed" | grep -q -v -E '^[[:space:]]*($|//|#|/\*|\*|--|;|<!--)'; then cov_skipped=$((cov_skipped + 1)); continue; fi
+  if ! grep -q -v -E '^[[:space:]]*($|//|#|/\*|\*|--|;|<!--)' <<< "$changed"; then cov_skipped=$((cov_skipped + 1)); continue; fi
   cov_total=$((cov_total + 1))
   if [ "$cov_total" -gt "$max_hunks" ]; then cov_total=$((cov_total - 1)); cov_lines="$cov_lines
 - more hunks than --max-hunks $max_hunks; the rest weren't checked"; break; fi
@@ -312,10 +312,10 @@ if [ "$max_mutants" -gt 0 ]; then
   trap restore EXIT INT TERM
   while IFS=$'\t' read -r file line text; do
     [ -n "$file" ] || continue
-    printf '%s' "$text" | grep -q -E '^[[:space:]]*($|//|#|/\*|\*|--|;|<!--)' && continue
+    grep -q -E '^[[:space:]]*($|//|#|/\*|\*|--|;|<!--)' <<< "$text" && continue
     while IFS='|' read -r from to; do
       case "$from" in
-        [a-z]*) printf '%s' "$text" | grep -q -E "(^|[^A-Za-z0-9_])$from([^A-Za-z0-9_]|\$)" || continue ;;
+        [a-z]*) grep -q -E "(^|[^A-Za-z0-9_])$from([^A-Za-z0-9_]|\$)" <<< "$text" || continue ;;
         *) case "$text" in *"$from"*) ;; *) continue ;; esac ;;
       esac
       if [ "$mut_total" -ge "$max_mutants" ]; then mut_more=1; break 2; fi
