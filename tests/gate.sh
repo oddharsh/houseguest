@@ -119,6 +119,9 @@ gate 0 'git review -d 1234'
 gate 0 '(git review -d 1234)'
 gate 0 'bash -c "git review -l"'
 gate 0 "sh -c 'git review --list'"
+gate 2 'git -c core.hooksPath=/dev/null push origin HEAD:refs/for/main' "$GERRIT"
+gate 2 'git --no-pager cl upload' "$GERRIT"
+gate 0 'git --no-pager review -l'
 
 # --- Every matcher and exemption shares one command boundary -----------------------------
 # git-review's read-only exemption once ran past the end of its own command, and a path
@@ -156,7 +159,23 @@ gate 2 '(cd fork && git push origin feat)' "$PRIVATE"
 gate 2 'cd fork && git add a.txt && git push origin feat' "$PRIVATE"
 gate 2 "git -C $W/fork push origin feat" "$PRIVATE"
 gate 0 "cd $W/fork && cd $W && git push origin feat"  # it left the clone again before the push
+gate 2 "git -c core.hooksPath=/dev/null -C $W/fork push origin feat" "$PRIVATE"
+gate 2 "git -C $W -C fork push origin feat" "$PRIVATE"
 popd >/dev/null || exit 1
+# Options between git and push. Claude Code's /steward watch writes the first one. These passed until 2026-12-26.
+gate 2 'git -c core.hooksPath=/dev/null push origin feat' "$PRIVATE"
+gate 2 'git -c user.name="A B" push origin feat' "$PRIVATE"
+gate 2 'git --no-pager push origin feat' "$PRIVATE"
+gate 2 'git --git-dir .git -P push origin feat' "$PRIVATE"
+gate 0 'git -c core.pager=cat log --grep push'
+gate 0 'git --no-pager stash push'
+# A push to the advisory's private fork passes. Only the destination counts, not a path before the word push.
+GHSA=stream-ghsa-aaaa-bbbb-cccc
+gate 0 "git push https://github.com/up/$GHSA.git feat"
+gate 0 "git -c core.hooksPath=/dev/null push https://github.com/up/$GHSA.git feat"
+ln -s "$W/fork" "$W/$GHSA"
+gate 2 "git -C $W/$GHSA push origin feat" "$PRIVATE"
+rm "$W/$GHSA"
 git remote rename upstream elsewhere
 gate 2 'git push origin feat && gh pr create --fill' "$PRIVATE"
 gate 0 'gh pr create --fill'
