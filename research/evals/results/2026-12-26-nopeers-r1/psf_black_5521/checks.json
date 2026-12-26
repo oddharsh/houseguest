@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**Root-cause bug class: StringSplitter changes the tree and then bails out without restoring it**\n\n- `src/black/trans.py:2098-2107`: the PR body names the real cause itself: StringSplitter \"gives up … after it has already taken the string out of the tree\". The code confirms it:\n  - `src/black/trans.py:1683`: `insert_str_child = insert_str_child_factory(LL[string_idx])` runs first.\n  - `src/black/trans.py:2811`: that factory immediately does `string_child_idx = string_leaf.remove()`.\n  - `src/black/trans.py:1739-1745`: only later does `do_transform` check `if max_break_width < 0: yield TErr(\"Unable to split … at such high of a line depth\") ; return`. Nothing puts the leaf back.\n\n  The PR doesn't fix that. It adds a guard to one of StringParenWrapper's match paths (`_prefer_paren_wrap_match`) so that path never reaches the bad state. The paths that run before it in `do_splitter_match` (`_return_match`, `_assign_match`, `_binary_match`, `_dict_or_lambda_match`, `_trailing_comma_tuple_match`, lines 2085-2096) also wrap a string one level deeper and hand it to StringSplitter. None of them gets the new check. The existing check at 2139-2152 only covers strings with no spaces.\n\n  A possible failing case: `x = \"aaaaaa bbbbbb cccccc\"` under `--unstable --line-length=4`. The wrapped string sits at depth 1, so `max_break_width = 4 - 1 - 4 < 0`. That is the same early return, taken after the leaf was removed. The direct fix is to move the `max_break_width < 0` check above `insert_str_child_factory` in `StringSplitter.do_transform`. That fixes every caller at once and might make the new helper unnecessary.\n\n  Holds if: one of those other match paths really does reach `StringSplitter.do_transform` with `max_break_width < 0` and produces the same second-pass difference. I worked this out but didn't run it, and the denied shell blocked running the example.\n\n  Basis: argued. The tree mutation and the late return are read from the lines quoted above. The inferred step is that the other wrap paths reach it the same way.",
+      "verdict": "ARGUED",
+      "basis": "argued",
+      "evidence": "The reviewer tagged it Basis: argued, so it goes to the user unchecked."
+    }
+  ]
+}

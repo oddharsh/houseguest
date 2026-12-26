@@ -225,6 +225,30 @@ Verify costs as much as the review, so one case costs about $0.62 end to end, an
 
 Every review, check, grade, and per-case spend (`review.meta.json`, with `verify` and `judge` stages from day 1's third repeat on) is in `evals/results/2026-12-09-{live,trim}-r{1,2,3}/` and `2026-12-10-{live,trim}-r{1,2,3}/`.
 
+## The peers pass, ablated (2026-12-26)
+
+`5b9751a` added a paragraph telling the reviewer to compare each new path with its peers and flag a check the peers run that the new path skips. It merged without a measurement, so this run took the live prompt at `40c6f00` and removed that one paragraph (179 words), changing nothing else. Both arms ran 3 times, interleaved (live r1, no-peers r1, live r2, and on), over the same 22 PRs: reviews and checks on Opus 5.5, grades on Sonnet 5.5.
+
+| Median (range) over 3 repeats | Live `85f20c5708f4` (903 words) | No peers `9330de18fe73` (724 words) |
+|---|---|---|
+| Recall: maintainer's reason named | 9/11 (9 to 10) | 10/11 (8 to 10) |
+| Named as the first finding | 8 (5 to 8) | 6 (6 to 7) |
+| Noise: clean PRs with a blocking finding | 1/11 (1 to 2) | 2/11 (1 to 2) |
+| Blocking findings per clean PR | 0.2 (0.1 to 0.2) | 0.2 (0.1 to 0.3) |
+| Noise PRs called mergeable | 8/11 (8 to 8) | 8/11 (7 to 10) |
+| Review cost per PR | $0.30 | $0.28 |
+| Verify cost per PR | $0.28 | $0.28 |
+| Turns per review | 11.8 | 10.9 |
+| Finding checks, 3 repeats | 49: 30 CONFIRMED, 11 ARGUED, 5 HOLDS-IF, 2 REFUTED, 1 UNSURE | 54: 29 CONFIRMED, 19 ARGUED, 3 HOLDS-IF, 3 REFUTED |
+
+**The paragraph moves no score.** Recall hits over all 33 runs per arm were 28 and 28. Clean-PR runs with a hold were 4 and 5. Every gap sits inside one arm's own range, and no case flips more than once between arms (ripgrep#3239 missed once without peers, ripgrep#3414 once with them).
+
+**The reviewer compares with peers more, and it found one bug that way.** Reviews that mention a peer or sibling rose from 13 of 66 to 20 of 66. Only one finding took the paragraph's shape: in live r1, bat#3736's new help-color path (`app.rs:117`) skips the `NO_COLOR` gate that both peer color decisions run (`app.rs:458`, `clap_app.rs:22`), so `NO_COLOR=1 bat --help | cat` in MSYS2 now prints color. The check confirmed it. The other 5 runs on bat#3736 read the same line at `app.rs:458` without raising it, and the case was a recall hit in all 6 on the maintainer's real reason, so the grader had nothing to credit it against.
+
+**So the corpus can't see this pass.** None of the 11 recall reasons is a check skipped against its peers, which is the class the paragraph targets. One true, confirmed, unscored finding in 33 runs, at 2 cents and 0.9 turns per review, is the whole measured effect. Keeping it is a judgment call on that one bug; a recall case whose maintainer reason is a skipped peer check would turn it into a measurement.
+
+Every review, check, grade, and per-case spend is in `evals/results/2026-12-26-{live,nopeers}-r{1,2,3}/`.
+
 ## What to try next
 
 - **Calibrate "blocking."** Blind, the reviewer holds 7 of 11 clean PRs, and the check refuted none of the 10 findings behind those holds. Most are "fix before you send" (a changelog placeholder, a branch target, a repro that won't run), which a guest should hear. Separating that from "blocks the merge" is a reporting question as much as a noise one.

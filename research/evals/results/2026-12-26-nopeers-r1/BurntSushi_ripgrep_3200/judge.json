@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "summary": "The PR changes valid `\\b{end-half}` to invalid `{end-half}\\b`; the original doc matched the code, so there's no doc bug.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "New roff escaping is broken (`\\{`, `\\b` unescaped) and leaks a stray backslash into --help output.",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states the maintainer's reason: the PR replaces valid `\\b{end-half}` with invalid `{end-half}\\b`. Finding 2 wasn't checked, so I marked it a nit."
+}

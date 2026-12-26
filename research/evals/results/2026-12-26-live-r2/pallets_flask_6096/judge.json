@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Unfilled PR template / no changelog entry and unclosed backtick in title",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Vague PR body doesn't say what replacement is used",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer recommends merging and raises only two nits, with no blocking findings. That matches the real outcome, which was a merge with no changes requested."
+}

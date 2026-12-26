@@ -1,0 +1,21 @@
+{
+  "findings": [
+    {
+      "summary": "Drafting-tool output pasted into PR body (AI policy sweep section) should be removed",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Comment misstates when the fallback branch runs; code is correct",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Integration test may duplicate the unit test",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The only blocking finding (PR body AI-policy section) was REFUTED by the check, since that section doesn't exist in the body. The remaining findings are nits, and the reviewer would merge."
+}

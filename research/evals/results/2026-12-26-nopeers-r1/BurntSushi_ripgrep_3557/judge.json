@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "Benchmarks in PR body aren't reproducible and may be within noise; asks for commands before merge",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The only finding is a benchmark-reproducibility nit, which a maintainer would merge without. The reviewer says it would merge."
+}

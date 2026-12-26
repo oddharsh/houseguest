@@ -1,0 +1,33 @@
+{
+  "findings": [
+    {
+      "summary": "Headline memory number unreproducible; __slots__ likely does nothing under mypyc-compiled builds; compiled build untested",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "PR bundles many unrelated stylistic/behavior-neutral rewrites (should_hug, startswith, sorted, ABC conversion, etc.) under a memory claim; should be cut down to the memory change",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "used_names still collected in Parser despite claim it was removed",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Changelog wording references implementation details",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "PR body overstates: ticks tests but no tests; allocation claim unmeasured",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 2,
+  "why": "Finding 2 states the maintainer's reason: unfocused bundle of small stylistic changes under a memory claim. Finding 1 also covers the mypyc point, but the check downgraded both to nits. The hit still counts, since the finding states the reason."
+}

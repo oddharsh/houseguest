@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "summary": "The edit changes the valid pattern \\b{end-half} into the invalid {end-half}\\b. The original doc was correct, not a typo.",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "The new roff escaping (\\{ and \\b) is malformed and would garble the man page.",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 says `{end-half}\\b` is not a valid assertion and that the original `\\b{end-half}` was correct. That is the maintainer's reason. The check marked it ARGUED, so I graded it a nit."
+}

@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**1. Stray working files are committed to the repo root.**\n- `pullrequest.txt` (210 lines) is a second copy of the PR description.\n- `purpose.txt` (15 lines) is the author's prompt notes. It says \"Add a new CLI flag called --suppress-error…\" and lists files to modify that this PR never touches (`crates/cli/src/args.rs`, `crates/searcher/src/searcher/glue.rs`).\n\nNeither belongs in ripgrep's tree. `purpose.txt` also shows the change was generated from an AI prompt, which the body doesn't say. The maintainer has commented publicly on AI use (see #3052 in `policy.md`), so the generated origin should be stated.\nBasis: read (`diff.patch:325`, `diff.patch:541-562`)",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "diff.patch:325-330 adds new file pullrequest.txt (@@ -0,0 +1,210 @@, '+Title: Add --suppress-error flag ...'); diff.patch:541-546 adds new file purpose.txt (@@ -0,0 +1,15 @@), whose lines 11-13 list crates/cli/src/args.rs and crates/searcher/src/searcher/glue.rs. Neither of those two files appears among the diff's file headers. Both .txt files are at the repo root on HEAD. Caveat: policy.md says there is no written AI rule, and the #3052 comment it quotes is about grep compatibility, so the 'should disclose AI origin' sub-point has no written rule behind it. The core point about the stray committed files holds. Findings 2-5 came attached after the quoted block and were not checked."
+    }
+  ]
+}

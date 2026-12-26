@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**Changelog rule: the entry has a placeholder instead of a PR number**\n\n- `CHANGELOG.md:29` (the new Bugfixes entry) ends with `see #XXXX (@cindykrafft)`. `CONTRIBUTING.md:39-44` says entries must follow `- Short description of what has been changed, see #123 (@user)` and adds: \"Please replace `#123` with the number of your pull request (not issue)\". `CONTRIBUTING.md:27-28` says a CI workflow checks for a suitable changelog entry. The number isn't known until the PR opens, so amend the entry right after opening. A maintainer won't merge a literal `#XXXX` into the changelog.\n  Basis: read",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "The PR adds this line under ## Bugfixes in CHANGELOG.md (line 29): \"- Fix the first line of UTF-16BE input swallowing the second line, which broke line numbers, `--line-range` and highlighting, see #XXXX (@cindykrafft)\". CONTRIBUTING.md, \"Changelog entry format\", says: \"Entries must follow this format: `- Short description of what has been changed, see #123 (@user)` Please replace `#123` with the number of your pull request (not issue) and `@user` by your GitHub username.\" The literal #XXXX placeholder breaks that rule, and the diff doesn't exempt the entry."
+    }
+  ]
+}

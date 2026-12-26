@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**1. It's a new public API with no linked issue.** `.github/pull_request_template.md:2-4` says: \"Before opening a PR, open a ticket describing the issue or feature the PR will address. An issue is not required for fixing typos in documentation, or other simple non-code changes.\" This PR adds a public, overridable method, `Flask.is_json_response` (`src/flask/app.py:1271-1279`, `versionadded:: 3.2`). Neither the body nor the diff links a ticket. Without one, nobody has asked the maintainers whether they want a new extension point here. Subclasses can already override `Flask.make_response` (`src/flask/app.py`, the method around lines 1186-1269), or a view can convert its own model before returning. The body doesn't explain why neither of those is enough.\nBasis: read",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": ".github/pull_request_template.md:2-4: \"Before opening a PR, open a ticket describing the issue or feature the PR will address. An issue is not required for fixing typos in documentation, or other simple non-code changes.\" HEAD adds public overridable `Flask.is_json_response` at src/flask/app.py:1271-1279 (versionadded 3.2, called at :1230). This is a code change, so the exemption doesn't apply. pr-body.md has only Summary and Usage Example sections and links no issue. Two more findings (#2 tests, #3 typing) came after the finding block in the prompt; I didn't evaluate them."
+    }
+  ]
+}

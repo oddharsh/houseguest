@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "summary": "The change replaces the valid `\\b{end-half}` with `\\{end-half}\\b`, which isn't a valid pattern (escaped literal brace followed by a word boundary). The original doc matched the implementation.",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "The new text drops the roff escaping used on the peer line, so the man page would render garbled.",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states the maintainer's reason: the new `{end-half}\\b` is an invalid pattern replacing a valid one. Under the check rules, an argued-basis finding is graded as a nit, but the hit still counts."
+}

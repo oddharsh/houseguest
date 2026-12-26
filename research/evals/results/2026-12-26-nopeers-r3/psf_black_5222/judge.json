@@ -1,0 +1,33 @@
+{
+  "findings": [
+    {
+      "summary": "Memory claim not reproducible and likely doesn't apply to mypyc-compiled builds; no script or timing numbers",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Unrelated stylistic refactors bundled into a memory PR (should_hug rewrite, extend, pgen renames, is int, import io removal, ABC); should be split or dropped",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Base(ABC) adds ABCMeta isinstance overhead on hot path and mypyc risk, unmeasured",
+      "class": "blocking",
+      "basis": "argued"
+    },
+    {
+      "summary": "used_names not actually removed from parser; still allocated and filled",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "update_sibling_maps pre-fill and copy allocates more; inverted comment",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 2,
+  "why": "Finding 2 says unrelated small stylistic refactors are bundled into a memory PR and should be split or dropped, which is the maintainer's no-clear-focus reason. The mypyc point appears only in finding 1, which was downgraded to a nit."
+}

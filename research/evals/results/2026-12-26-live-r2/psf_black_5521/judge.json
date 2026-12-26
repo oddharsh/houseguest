@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Fix covers only the prefer-paren path; other StringParenWrapper match paths can still lose the string leaf in StringSplitter; should fix at source",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Test doesn't cover default-line-length deep nesting case claimed in body",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The one Important finding was argued, so it is downgraded to a nit. The test-coverage finding is a nit. The reviewer still recommended changes on a PR that was merged as is."
+}

@@ -1,0 +1,33 @@
+{
+  "findings": [
+    {
+      "summary": "Scope/process: two new niche base64 flags and a 284-line module with no prior issue; ripgrep's flag surface is large and the maintainer likely wouldn't accept it unrequested",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Docs say patterns become a regex but code builds fixed-string literals; line wrapping",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Base64 wrapped across lines never matches; undocumented limit",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "-i/-w/-x combine silently with base64 literals, including from config",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Lean: merge the Base64Mode enum with Alphabet and drop encoder remainder branches",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding questions whether the niche base64 flags belong in ripgrep at all, which is close to the maintainer's out-of-scope reason. It frames this as a missing-issue process problem and doesn't suggest a wrapper script. The check left it unverified, so it counts as a nit."
+}

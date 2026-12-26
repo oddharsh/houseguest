@@ -1,0 +1,26 @@
+{
+  "findings": [
+    {
+      "summary": "Depth added redundantly inside existing outer WithDepth wrapper in from_entry/from_entry_os; harmless extra layer, depth() already correct",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Windows metadata_internal not updated to add depth, so err.depth() differs between Unix and Windows",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Use Error::from_walkdir for walkdir metadata error instead of hand-rolled conversion",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "No test or motivation in PR body for changed Error::depth() behavior",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "why": "Noise set: the PR was merged as is. The only blocking finding is the Windows depth gap, which the check didn't cover; the redundant-wrapper finding was confirmed but is harmless, so I graded it a nit."
+}

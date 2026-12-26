@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "Test doesn't include the headline crash repro (import a / # foo # fmt: skip); suggests adding it to lock in the fix",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer found no blocking issues and recommended merge; its only finding is a test-coverage nit, which matches the maintainers merging without changes."
+}

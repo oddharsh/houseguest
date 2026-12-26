@@ -1,0 +1,43 @@
+{
+  "findings": [
+    {
+      "summary": "Scratch files pullrequest.txt and purpose.txt committed to repo root",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Flag misses walker permission errors (build_from_result) and --files, so it doesn't deliver what the body promises",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Unit tests race on global ERRORED flag",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Flag design unclear: nopermission naming, overlap with --no-messages, no prior issue",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Direct set_errored() call against doc",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "zsh completion in wrong group, lacks choices",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Unnecessary handled flag",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The reviewer only mentions in passing that =permission is \"--no-messages limited to one error kind\", inside a design-concerns finding that is argued and graded a nit. No blocking finding says the flag duplicates --no-messages, so this is a miss."
+}

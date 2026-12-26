@@ -1,0 +1,26 @@
+{
+  "findings": [
+    {
+      "summary": "Double WithDepth wrapping at walk.rs:331/344 (from_entry/from_entry_os); redundant extra layer, public Error shape differs from from_walkdir",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Windows metadata_internal arm still drops depth while Unix arm was changed; platform divergence",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "is_same_file_system also has depth known but not attached; same pattern as path_equals",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Use Error::from_walkdir at walk.rs:181-185 instead of hand-built chain",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The maintainers merged without changes. The double-wrap finding was confirmed by the check, so it stays blocking. The Windows-arm finding wasn't covered by the check, so it also counts as blocking. The reviewer asked for changes, which conflicts with the merge."
+}

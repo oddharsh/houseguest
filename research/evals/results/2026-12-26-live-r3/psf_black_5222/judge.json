@@ -1,0 +1,43 @@
+{
+  "findings": [
+    {
+      "summary": "Memory claim (75→20 MB) is unverifiable and likely doesn't hold for mypyc-compiled wheels, where __slots__ saves nothing",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Many unrelated stylistic refactors bundled into a memory PR (should_hug, extend, sorted, is int, ABC on BasePattern, update_sibling_maps rewrite), with no tests despite checklist",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Leaf.__init__ prefix handling changed (prefix or self._prefix)",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Base/BasePattern as ABCs may slow isinstance checks in uncompiled runs",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Leaf.bracket_depth now defaults to 0",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Changelog wording vague",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Lean: remove write-only used_names, unused logger slot, ineffective __slots__ = (), redundant sibling map prefill, ABC on BasePattern",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 2,
+  "why": "Finding 2 states the maintainer's reason: many unrelated small stylistic refactors bundled into a memory PR with no clear focus. Finding 1 covers the mypyc doubt about the performance claim. The checks downgraded both to nits, but finding 2 still matches the reason."
+}

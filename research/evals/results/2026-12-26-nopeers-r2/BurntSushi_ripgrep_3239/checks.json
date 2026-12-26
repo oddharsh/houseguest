@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "### 1. Scratch files are committed with the PR\n- `pullrequest.txt` (210 lines) and `purpose.txt` (15 lines) are added at the repo root. One is a longer copy of the PR description. The other is the contributor's prompt (\"I want to: Add a new CLI flag… Files to modify: crates/cli/src/args.rs… Add tests\"). Neither belongs in ripgrep's tree. `purpose.txt` also shows that an AI wrote this change, and the body never says so. `policy.md` says the repo has no written AI rule, but maintainers have commented on AI use, so the safe reading is the strict one. These two files alone would get the PR closed until they're removed.\n- Basis: read (`git diff base...HEAD`, the `pullrequest.txt` and `purpose.txt` hunks)",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "`git diff --stat base...HEAD` shows the PR adds `pullrequest.txt` (+210) and `purpose.txt` (+15) at the repo root. `git show HEAD:purpose.txt` reads like a task prompt (\"I want to: Add a new CLI flag called --suppress-error ... Files to modify: crates/cli/src/args.rs ... Add tests\"). `pullrequest.txt` starts with the PR title and summary. Grepping pr-body.md for AI/LLM/generated finds nothing. `policy.md:7` says there is no written AI rule but maintainers have commented on AI use. That `purpose.txt` shows an AI wrote the change is the reviewer's inference; the files themselves are plainly in the diff. Findings #2–#4 were pasted after this one and I did not check them."
+    }
+  ]
+}

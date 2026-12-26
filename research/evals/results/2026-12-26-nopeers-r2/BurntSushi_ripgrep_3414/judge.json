@@ -1,0 +1,38 @@
+{
+  "findings": [
+    {
+      "summary": "Scope: new base64 flags for narrow use case that can be handled by a wrapper/pattern generator with -F -f; not a good fit for ripgrep",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Docs say regex but code generates fixed strings",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "-w/-x/-i silently find nothing or false positives with base64",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Line-wrapped base64 missed, docs overpromise",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Disclosure note on false positives is inaccurate wording",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Lean: remove Base64Mode enum, inline expand_patterns",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The scope finding matches the maintainer's reason (wrapper script should do this). Per the check rules it was argued, so it is downgraded to a nit, but it still states the reason in substance."
+}

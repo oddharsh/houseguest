@@ -1,0 +1,21 @@
+{
+  "findings": [
+    {
+      "summary": "Root cause is StringSplitter removing the leaf then bailing; fix should be there, other wrap paths not guarded",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Guard duplicates can_be_split/has_custom_splits check already in _prefer_paren_wrap_match; fold into existing block",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Test only covers line-length=8, not the deep-nesting default-length case",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only blocking-style finding was argued and unchecked, so it counts as a nit. The other two are nits as well. The PR was merged as is, and the reviewer's \"changes\" verdict doesn't match that."
+}

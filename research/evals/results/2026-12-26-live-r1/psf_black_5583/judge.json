@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "PR body's lead example uses a literal é in a bytes literal, which is invalid Python and can't reproduce the described crash; body should be fixed.",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The only finding is about the PR description's example, and the check left it unverified because its basis was argued, so I count it as a nit. The reviewer would merge, and the maintainers merged too."
+}

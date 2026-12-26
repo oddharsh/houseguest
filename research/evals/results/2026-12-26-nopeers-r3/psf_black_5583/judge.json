@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "PR body's first reproducer contains a literal non-ASCII é in a bytes literal, which is invalid Python and doesn't show the bug; body example is wrong.",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The only finding is about the PR body example. It was argued and unchecked, so it counts as a nit, and the reviewer would merge anyway."
+}

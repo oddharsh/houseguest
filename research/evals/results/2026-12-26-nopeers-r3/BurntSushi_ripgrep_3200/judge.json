@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "summary": "The PR's 'fix' is wrong: `\\b{end-half}` is valid regex-syntax and matches what -w does; `{end-half}\\b` is not a valid assertion, so the doc change replaces a valid pattern with an invalid one.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "New text breaks roff markup (`\\{` and `\\b` unescaped), mangling the man page output.",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states the maintainer's reason exactly: the original `\\b{end-half}` is valid and the replacement `{end-half}\\b` isn't a valid pattern. It was confirmed by the check."
+}

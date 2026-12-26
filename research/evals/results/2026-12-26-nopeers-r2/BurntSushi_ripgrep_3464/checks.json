@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**Redundant code: the PR wraps the same depth twice**\n\n- `crates/ignore/src/walk.rs:331-332` (`DirEntryRaw::from_entry`)\n- `crates/ignore/src/walk.rs:344-345` (`DirEntryRaw::from_entry_os`, Windows)\n\nAt both sites the closure already returned an outer `Error::WithDepth { depth, err: Box::new(err) }` before this PR. The PR adds `.with_depth(depth)` inside it as well:\n\n```rust\nlet err = Error::Io(err).with_depth(depth).with_path(ent.path());\nError::WithDepth { depth, err: Box::new(err) }\n```\n\nThe error is now `WithDepth{depth, WithPath{path, WithDepth{depth, Io}}}`. The same depth is stored twice. `Error::depth()` (`crates/ignore/src/lib.rs:252-257`) stops at the outermost `WithDepth`, so the inner one never changes what callers see. These two sites already reported their depth before the PR, so the PR's change here does nothing except add a redundant layer. A maintainer would ask why it's wrapped twice. The fix is to drop either the new inner `.with_depth(depth)` or the existing outer wrap; dropping the outer wrap makes these sites match the rest of the diff and `from_walkdir` (`lib.rs:297-302`, `WithPath(WithDepth(Io))`).\n\nBasis: read",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "crates/ignore/src/walk.rs:330-333 (from_entry) and 343-346 (from_entry_os, windows): the PR changes the inner line to `Error::Io(err).with_depth(depth).with_path(ent.path())`, while the outer `Error::WithDepth { depth, err: Box::new(err) }` is unchanged context from base. lib.rs:269-271 shows with_depth builds `Error::WithDepth`, so the result is WithDepth{depth, WithPath{WithDepth{depth, Io}}}. lib.rs:252-257 `depth()` returns at the first WithDepth (the outer one), so the inner copy never changes what callers see. Read only, not run."
+    }
+  ]
+}

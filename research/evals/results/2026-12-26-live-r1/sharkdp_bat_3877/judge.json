@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "PR body contains pasted tooling output (AI policy sweep) that should be removed",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Comment at input.rs:282-283 understates when fallback runs; should mention pipe short reads",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer found no blocking issues and recommended merge. Both findings are nits, which fits the maintainers merging without changes."
+}

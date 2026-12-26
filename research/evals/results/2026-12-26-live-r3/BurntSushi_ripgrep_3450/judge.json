@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "PR body's claim of fixing nondeterminism/redundant sort is wrong, since base already sorted. Swapping to BTreeMap has no linked issue or symptom, so there is no demonstrated reason for it. The only real change is which def is reported under select(\"all\").",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "test_deterministic_order passes on base because definitions() was already sorted, so it doesn't show any nondeterminism or guard the change.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Unneeded build() call in the test.",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 1,
+  "verdict": "changes",
+  "why": "Finding 1 says the change has no real motivation: the claimed nondeterminism was already handled and no symptom is shown. That matches the maintainer's \"no demonstrated need\". The check downgraded it to a nit because its basis was argued. Finding 2, that the test doesn't show any problem, supports the same point."
+}

@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**1. The main example in the PR body isn't valid Python, and the output shown for it can't happen** (`pr-body.md`, lines 8 and 16)\n\nThe body's main reproduction is:\n```python\nx = b'{\"name\": \"é\"}'   # JSON stored as bytes\n```\n- A bytes literal can't contain a non-ASCII character like `é`. CPython rejects this line with `SyntaxError: bytes can only contain ASCII literal characters`. So Black can't produce the \"not equivalent to the source\" error shown; it can't even parse the file as Python.\n- The `--fast` output on line 16 is the same text as the input, `x = b'{\"name\": \"é\"}'`. That contradicts the body's own words, \"silently changes the values\".\n\nThe author probably wrote something like `b'{\"name\": \"\\u00E9\"}'` and the escape was rendered into `é` along the way. Either way, the repro was clearly never checked against its own output.\n\nThis matters because of how this maintainer handles AI-written PRs. cobaltt7 has commented on #5407, #5372, #5370 and #5151: \"we do expect you to look over what the AI did\". The body discloses Claude Code and says \"the verification above is what was run\". A repro that can't run is exactly what gets such a PR sent back or closed.\n\n**Fix:** replace the example with real escapes, such as `b'{\"name\": \"\\u00E9\"}'`. Show the actual `--fast` output (`\\u00e9`) and the real error from running it.\n\nBasis: argued. Every line I cite is in the file. The one step I couldn't check here is that CPython raises that `SyntaxError`, because I wasn't allowed to run Python in this review. It's standard documented language behaviour.",
+      "verdict": "ARGUED",
+      "basis": "argued",
+      "evidence": "The reviewer tagged it Basis: argued, so it goes to the user unchecked."
+    }
+  ]
+}

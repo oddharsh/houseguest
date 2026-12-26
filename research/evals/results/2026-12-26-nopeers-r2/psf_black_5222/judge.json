@@ -1,0 +1,43 @@
+{
+  "findings": [
+    {
+      "summary": "Bundles unrelated stylistic rewrites (should_hug, sorted(), ends_with_comma, ABC bases, etc.) under a memory claim; some changes allocate more; no clear focus, should be only the __slots__ change",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "75MB→20MB claim likely doesn't apply to mypyc-compiled wheels; new constructs unshown to compile under mypyc",
+      "class": "blocking",
+      "basis": "argued"
+    },
+    {
+      "summary": "ABC base adds ABCMeta slowing isinstance checks; saves no memory",
+      "class": "blocking",
+      "basis": "argued"
+    },
+    {
+      "summary": "Prefix handling semantic change `prefix or self._prefix`",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Node no longer copies children list",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "used_names half removed; unused logger slot",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "BasePattern lost instantiation guard",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states the maintainer's reason: many unrelated stylistic rewrites bundled under a memory claim, with no clear focus. Its basis is read, and the check confirmed it."
+}

@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "CHANGELOG entry has placeholder `see #XXXX` instead of PR number",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Pre-existing: later UTF-16 lines are split by read_utf16_line ignoring character boundaries; not touched by diff",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer found no blocking issues, and the maintainers merged without changes. Both findings are nits: a changelog placeholder and a pre-existing issue the diff doesn't touch."
+}

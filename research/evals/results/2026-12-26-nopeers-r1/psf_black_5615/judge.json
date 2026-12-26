@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "New condition duplicates existing fmt: skip check lower down; suggest consolidating",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Test lacks the exact import-followed-by-comment crash case from the body",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Both findings are nits, and the reviewer recommends merging, which matches the maintainers' outcome."
+}

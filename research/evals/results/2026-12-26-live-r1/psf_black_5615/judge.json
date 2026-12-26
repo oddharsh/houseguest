@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Test doesn't include the headline crash input (import followed by own-line fmt: skip comment and blank line)",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Simplify fix by reusing existing condition instead of duplicating it",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Both findings are nits and the reviewer recommends merge, which matches the maintainers merging without changes."
+}

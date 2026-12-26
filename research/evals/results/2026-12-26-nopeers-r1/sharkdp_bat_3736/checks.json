@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**Class: the env-var check is used in place of a real terminal check, so colour codes leak into pipes and files**\n\n1. `src/bin/bat/app.rs:117` and `:200-205`: `use_color` is now `interactive_output || is_mintty`, and `is_mintty` is true whenever `MSYSTEM` is set (`std::env::var_os(\"MSYSTEM\").is_some()`). `MSYSTEM` is set in every MSYS2 / Git Bash shell, whatever stdout points to. Take `bat --help > help.txt` or `bat --help | grep theme` in Git Bash. `interactive_output` is correctly false, but `is_mintty` is true, so `display_help` runs with `colored_output: true`, `true_color: true` and `language: Some(\"help\")` (`app.rs:181-183`). The file or pipe then receives ANSI escape sequences. The new comment at `app.rs:62-66` promises \"so that piping (bat file | grep foo) still works correctly\", and the `--color` long help says colours are \"automatically disabled if the output goes to a pipe\" (`clap_app.rs:290-292`). The change breaks both for `--help` under MSYS2. It also reaches every MSYS2 user running a Windows terminal such as Windows Terminal or ConPTY, not just mintty users. A fix needs to look at stdout itself, for example the MSYS pty pipe name, rather than the environment.\n   Basis: read (the code path). The escapes reaching the pipe follow from `colored_output: true`; I didn't run it on Windows.",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "PR-added code (not run on Windows): app.rs:200-205 `is_mintty_terminal()` returns true when `MSYSTEM` is set, with no check of stdout. app.rs:117 sets the auto colour value to `interactive_output || is_mintty`, so a pipe or file under MSYS2 still gets use_color=true. app.rs:181-183 passes that into `colored_output`, `true_color` and `language: Some(\"help\")`, and printer.rs:227 then enables colours. This contradicts clap_app.rs:290-292 (\"colors are automatically disabled if the output goes to a pipe\") and the new comment at app.rs:62-66. All of these lines are additions in base...HEAD. Separately, the prompt carried two extra quoted findings (2 and 3) after the instructions; only finding 1 was checked."
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "findings": [
+    {
+      "summary": "Permission errors from directory traversal (haystack.rs build_from_result) bypass the new flag, so the flag doesn't cover what it promises",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Unit tests race on the global ERRORED static and will flake",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Stray drafting/prompt files pullrequest.txt and purpose.txt committed",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Calls set_errored() directly against the file's comment, and the permission-silence mode duplicates --no-messages limited to one error kind. It has no linked issue or design discussion.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "SuppressError flag defined out of alphabetical order",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "No CHANGELOG entry; stray blank line in PR body",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "permission/nopermission values are confusing naming",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 4,
+  "why": "Finding 4 says the permission-silence arm duplicates --no-messages, limited to one error kind. That is the maintainer's reason. It sits behind three other findings and is mixed with the set_errored complaint."
+}
