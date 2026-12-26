@@ -107,12 +107,16 @@ exit=3"
 cd "$ROOT" || exit 1
 pinned=$( { sed -nE 's/.*uses: ([^@ ]+)@.*/\1/p' .github/workflows/*.yml
             sed -nE 's/^([A-Za-z0-9._-]+)==.*/\1/p' .github/tools/requirements.txt
-            jq -r '.devDependencies | keys[]' .github/tools/package.json; } | sort -u)
+            jq -r '.devDependencies | keys[]' tests/package.json; } | sort -u)
 same "the pins this test finds" "$(tr '\n' ' ' <<< "$pinned")" \
   "actions/checkout astral-sh/setup-uv oxlint ruff shellcheck-py uv "
 same "pins with no row in .github/upstreams.json" \
   "$(comm -23 <(echo "$pinned") <(jq -r '.[].name' .github/upstreams.json | sort -u))" ""
-# Dependabot reads a workflow's uses: lines and .github/tools, and nothing else in this repo.
+# GitHub rejects Dependabot's npm PRs for files under .github (dependabot/dependabot-core#15721).
+npm_dir=$(awk '/package-ecosystem: npm/ { npm = 1 } npm && /directory:/ { print $2; exit }' .github/dependabot.yml)
+same "Dependabot watches oxlint's manifest, outside .github" \
+  "$npm_dir $(jq -r '.devDependencies | has("oxlint")' ".$npm_dir/package.json" 2>&1)" "/tests true"
+# Dependabot reads a workflow's uses: lines and the manifests it's pointed at, and nothing else here.
 same "versions pinned in a workflow's run: line, where Dependabot can't see them" \
   "$(grep -nE 'run:.*[A-Za-z](@|==)[0-9]' .github/workflows/*.yml)" ""
 

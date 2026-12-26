@@ -24,7 +24,7 @@ bash "<skill-dir>/scripts/bumps.sh"
 
 It reads `.github/upstreams.json`, one row per dependency, and counts the releases since each row's `read`. `read` is the last version somebody briefed, so it can trail the pin (Dependabot merged first) or lead it (you read ahead). Tools nobody pins, like the `gh` on a laptop, get a row too: they change under the repo without a PR.
 
-A repo without that file needs one first. List every dependency a manifest or workflow names, plus the command-line tools its scripts call, with the version in use as `read`. For a tool that updates itself, start `read` 2 or 3 releases back: a change that already landed on the machine can still be news to the scripts. While you're there, look for versions Dependabot can't see: it reads manifests and `uses:` lines, never a `run:` line or a `curl`. Offer to move those into a manifest.
+A repo without that file needs one first. List every dependency a manifest or workflow names, plus the command-line tools its scripts call, with the version in use as `read`. For a tool that updates itself, start `read` 2 or 3 releases back: a change that already landed on the machine can still be news to the scripts. While you're there, look for versions Dependabot can't see: it reads manifests and `uses:` lines, never a `run:` line or a `curl`. Offer to move those into a manifest, outside `.github/`: GitHub accepts Dependabot PRs there from only a few ecosystems, and npm isn't one.
 
 With more than about 5 dependencies unread, show the table and suggest an order: majors and changed defaults first, then the tools the repo leans on hardest. For a Dependabot PR, brief only that PR's range.
 
