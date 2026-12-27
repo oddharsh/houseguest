@@ -95,11 +95,36 @@ def human: ((.author.is_bot // false) | not)
   and (((.title // "") | test("^(Version Packages|chore\\(release\\)|Release v?[0-9])"; "i")) | not);
 def median: if length == 0 then null else sort | .[length/2|floor] end;
 def maint: (.authorAssociation // "") | IN("OWNER","MEMBER","COLLABORATOR");
+# LANDED is a PR the maintainers closed after committing it by hand, so GitHub calls it CLOSED. A
+# comment says so: a sentence opening "Landed in <sha>" or "This landed on main as <sha>", from
+# anyone with a commit here (an active maintainer can show as CONTRIBUTOR). "#12 landed in <sha>" is
+# about another PR. outcomes.sh goes by a commit that cites the PR; here that would hide a rejection,
+# since driceroland/Search#2723 has one for a side fix and was turned down (2026-12-26).
+def says_landed: (.body // "") | gsub("(^|\n)[ \t]*>[^\n]*"; "\n")
+  | test("(^|[.!?\n])[ \t*_]*(this (pr |change |patch )?((has|was|is|just|now|been) )*)?landed( (on|in|to) `?[\\w./-]+`?)? (in|as) [`\\[(*]{0,3}(https://github\\.com/[\\w.-]+/[\\w.-]+/commit/|[\\w.-]+/[\\w.-]+@)?(?=[a-f]*[0-9])[0-9a-f]{7,40}\\b"; "i");
+def pr_state($t): state_asof($t) as $s
+  | if $s == "CLOSED" and any((.comments | if type == "object" then .nodes else . // [] end)[];
+      .createdAt < $t and (maint or .authorAssociation == "CONTRIBUTOR") and says_landed) then "LANDED" else $s end;
+def got_in($t): pr_state($t) | IN("MERGED","LANDED");
+def in_at: .mergedAt // .closedAt;
 '
 jqa() {  # jqa [jq args...] <program>: jq -r with $t, $me, and the helpers above
   local n=$# prog; prog="${!n}"
   local extra=("${@:1:$((n-1))}")
   jq -r --arg t "$asof_ts" --arg me "$me" --argjson ex "$exclude" ${extra[@]+"${extra[@]}"} "$JQLIB $prog"
+}
+pr_comments() {
+  ghf "PR #$1 comments" gh pr view "$1" -R "$repo" --json number,comments || echo "{\"number\": $1, \"comments\": null}"
+}
+# Reads a PR list and sets .asof on each. Closed ones get .comments too (null when the lookup
+# failed), read one PR at a time because `gh pr list` stops at 100 comments.
+with_states() {
+  local prs
+  prs=$(jq --arg t "$asof_ts" "$JQLIB"'map(.asof = state_asof($t))')
+  jq -n --arg t "$asof_ts" --slurpfile prs <(echo "$prs") \
+    --slurpfile read <(echo "$prs" | jq -r '.[] | select(.asof == "CLOSED") | .number' | pmap 6 pr_comments) "$JQLIB"'
+    ($read | map({key: (.number | tostring), value: .comments}) | from_entries) as $c
+    | $prs[0] | map(.comments = $c[.number | tostring] | .asof = pr_state($t))'
 }
 drop_ex() { jq --argjson ex "$exclude" 'if type == "array" then map(select((.number // 0) != $ex)) else . end'; }
 
@@ -232,8 +257,8 @@ s_mentions() {
   local j
   j=$(ghf "PRs mentioning #$issue" gh pr list -R "$repo" --state all --search "\"#$issue\"$before" --limit 15 \
     --json number,title,state,mergedAt,closedAt,isCrossRepository,author,url) || { failed "PR search for #$issue"; return; }
-  echo "$j" | drop_ex \
-    | jqa 'if length == 0 then "- (none)" else .[] | "- #\(.number) [\(state_asof($t))] \(.title) (by \(.author.login)\(if .isCrossRepository then ", from fork" else "" end)) \(.url)" end'
+  echo "$j" | drop_ex | with_states \
+    | jq -r 'if length == 0 then "- (none)" else .[] | "- #\(.number) [\(.asof)] \(.title) (by \(.author.login)\(if .isCrossRepository then ", from fork" else "" end)) \(.url)" end'
   capped "$(echo "$j" | jq length)" 15
 }
 
@@ -241,7 +266,8 @@ s_mentions() {
 # follow-up often cites the fix PR rather than the issue it closed.
 LINKED='__typename
   ... on Issue{number title url state stateReason createdAt closedAt repository{nameWithOwner}}
-  ... on PullRequest{number title url state createdAt closedAt mergedAt author{login} repository{nameWithOwner}}'
+  ... on PullRequest{number title url state createdAt closedAt mergedAt author{login} repository{nameWithOwner}
+    comments(last:20){nodes{authorAssociation createdAt body}}}'
 s_linked() {
   section "Work linked to #$issue (fixes, regressions, follow-ups)"
   local j prs q seen
@@ -264,27 +290,27 @@ query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){issue(number:$
     | [$ev[] | {at: .createdAt, how: (if .__typename == "MarkedAsDuplicateEvent" then "dup" else "link" end), s: (.source // .subject // .canonical)}
        | select(.s.number != null and .s.createdAt < $t and (.s.number != $ex or .s.repository.nameWithOwner != $r))]
     | group_by(.s.repository.nameWithOwner + "#" + (.s.number | tostring)) | map(min_by(.at)) | sort_by(.at) as $rows
-    | ([$rows[].s | select(.__typename == "PullRequest" and .repository.nameWithOwner == $r and state_asof($t) == "MERGED") | .mergedAt] | min) as $fix
+    | ([$rows[].s | select(.__typename == "PullRequest" and .repository.nameWithOwner == $r and got_in($t)) | in_at] | min) as $fix
     | if ($rows | length) == 0 then "- none linked before then"
       else $rows[] | .s as $s
-        | "- \($s | kind) \($s | ref($r)) [\($s | state_asof($t))\($s | reason_asof($t))] \($s.title)\($s | revert)"
+        | "- \($s | kind) \($s | ref($r)) [\($s | pr_state($t))\($s | reason_asof($t))] \($s.title)\($s | revert)"
           + (if $s.author then " (by \($s.author.login))" else "" end)
           + (if .how == "dup" then ", and this issue was marked a duplicate of it"
              elif $s.__typename == "PullRequest" and ($s.number | IN($closers[])) and $s.repository.nameWithOwner == $r then ", closed this issue"
-             elif $fix != null and .at > $fix and $s.mergedAt != $fix then ", linked \(.at[:10]), after the fix merged"
+             elif $fix != null and .at > $fix and ($s | in_at) != $fix then ", linked \(.at[:10]), after the fix merged"
              else ", linked \(.at[:10])" end)
           + " \($s.url)"
       end,
     (if $issue.timelineItems.pageInfo.hasNextPage then "- (stopped at 100 linked events; links past that were not read)" else empty end)'
   prs=$(echo "$j" | jq -r --arg t "$asof_ts" --arg r "$repo" "$JQLIB"'
     [.timelineItems.nodes[] | select((.createdAt // "") < $t) | (.source // .subject // .canonical // empty)
-     | select(.__typename == "PullRequest" and .repository.nameWithOwner == $r and state_asof($t) == "MERGED") | .number] | unique | .[]')
+     | select(.__typename == "PullRequest" and .repository.nameWithOwner == $r and got_in($t)) | .number] | unique | .[]')
   [ -z "$prs" ] && return
   echo
   echo "Linking to the merged PRs above (depth 2):"
   q='query($o:String!,$r:String!){repository(owner:$o,name:$r){'
   for p in $(echo "$prs" | head -6); do
-    q="$q p$p: pullRequest(number:$p){number mergedAt timelineItems(first:50,itemTypes:[CROSS_REFERENCED_EVENT]){pageInfo{hasNextPage} nodes{... on CrossReferencedEvent{createdAt source{$LINKED}}}}}"
+    q="$q p$p: pullRequest(number:$p){number mergedAt closedAt timelineItems(first:50,itemTypes:[CROSS_REFERENCED_EVENT]){pageInfo{hasNextPage} nodes{... on CrossReferencedEvent{createdAt source{$LINKED}}}}}"
   done
   q="$q }}"
   seen=$(echo "$j" | jq -c --arg r "$repo" --arg n "$issue" '[$r + "#" + $n] + [.timelineItems.nodes[] | (.source // .subject // .canonical // empty) | select(.number != null) | .repository.nameWithOwner + "#" + (.number | tostring)]')
@@ -292,11 +318,11 @@ query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){issue(number:$
     | jq -r --arg t "$asof_ts" --arg r "$repo" --argjson seen "$seen" "$JQLIB$LJQ"'
       . as $prs
       | [to_entries[] | .value as $p | $p.timelineItems.nodes[] | select(.source.number != null and .createdAt < $t and .source.createdAt < $t)
-       | {pr: $p.number, merged: $p.mergedAt, at: .createdAt, s: .source}
+       | {pr: $p.number, merged: ($p | in_at), at: .createdAt, s: .source}
        | select((.s.repository.nameWithOwner + "#" + (.s.number | tostring)) | IN($seen[]) | not)]
       | group_by(.s.repository.nameWithOwner + "#" + (.s.number | tostring)) | map(min_by(.at)) | sort_by(.at) as $rows
       | (if ($rows | length) == 0 then "- nothing else links to them" else empty end),
-        ($rows[] | .s as $s | "- #\(.pr) <- \($s | kind) \($s | ref($r)) [\($s | state_asof($t))\($s | reason_asof($t))] \($s.title)\($s | revert)"
+        ($rows[] | .s as $s | "- #\(.pr) <- \($s | kind) \($s | ref($r)) [\($s | pr_state($t))\($s | reason_asof($t))] \($s.title)\($s | revert)"
           + (if $s.createdAt > .merged then ", opened \($s.createdAt[:10]), after #\(.pr) merged" else ", linked \(.at[:10])" end) + " \($s.url)"),
         ([$prs | to_entries[] | select(.value.timelineItems.pageInfo.hasNextPage) | .value.number] | if length > 0 then "- (stopped at 50 links on \(map("#\(.)") | join(", ")); later links were not read)" else empty end)' \
     || failed "couldn't read what links to the fix PRs"
@@ -372,20 +398,15 @@ open_detail() {
       ([.comments[] | select(.createdAt < $t) | select(maint) | select((.author.login // "") | test("bot"; "i") | not)][-2:][] | "    - maintainer **\(.author.login)** (\(.createdAt[:10])): \(.body | gsub("\\s+"; " ") | .[:300])")' \
     || echo "- #$1: LOOKUP FAILED"
 }
-closed_reason() {
-  ghf "PR #$1 comments" gh pr view "$1" -R "$repo" --json comments \
-    | jqa --arg n "$1" '[.comments[] | select(.createdAt < $t)]
-      | if length > 0 then .[-1] | "- #\($n) **\(.author.login)** (\(.authorAssociation)): \(.body | gsub("\\s+"; " ") | .[:500])" else "- #\($n) (closed with no comment)" end' \
-    || echo "- #$1: LOOKUP FAILED"
-}
 s_qprs() {
   section "PRs matching: $1"
-  local j prs open closed
+  local j prs open
   j=$(ghf "PR search: $1" gh pr list -R "$repo" --state all --search "$1$before" --limit 20 \
     --json number,title,state,mergedAt,closedAt,isCrossRepository,author,url) || { failed "PR search for \"$1\""; return; }
-  prs=$(echo "$j" | drop_ex | jq --arg t "$asof_ts" "$JQLIB"'map(.asof = state_asof($t))')
+  prs=$(echo "$j" | drop_ex | with_states)
   echo "$prs" | jq -r 'if length == 0 then "- (none)" else .[] | "- #\(.number) [\(.asof)] \(.title) (by \(.author.login)\(if .isCrossRepository then ", from fork" else "" end)) \(.url)" end'
   capped "$(echo "$j" | jq length)" 20
+  echo "$prs" | jq -r 'if any(.[]; .asof == "LANDED") then "\nLANDED: closed by hand after its commits went in, so it counts as merged." else empty end'
 
   # Open matches may already be doing your change. Show what they touch and how review stands.
   open=$(echo "$prs" | jq -r '.[] | select(.asof == "OPEN") | .number')
@@ -400,11 +421,11 @@ s_qprs() {
   # then is usually the maintainer's reason: the most valuable line in recon.
   echo
   echo "Last comment on each closed, unmerged match (likely the rejection reason):"
-  closed=$(echo "$prs" | jq -r '.[] | select(.asof == "CLOSED") | .number')
-  [ -z "$closed" ] && echo "- (none)"
-  echo "$closed" | head -6 | pmap 6 closed_reason
-  [ "$(echo "$closed" | sed '/^$/d' | wc -l)" -gt 6 ] && echo "- (6 of $(echo "$closed" | wc -l | tr -d ' ') closed matches shown)"
-  return 0
+  echo "$prs" | jqa 'map(select(.asof == "CLOSED"))
+    | if length == 0 then "- (none)" else
+        (.[:6][] | "- #\(.number)" + (if .comments == null then ": LOOKUP FAILED"
+          else ([.comments[] | select(.createdAt < $t)] | if length > 0 then .[-1] | " **\(.author.login)** (\(.authorAssociation)): \(.body | gsub("\\s+"; " ") | .[:500])" else " (closed with no comment)" end) end)),
+        (if length > 6 then "- (6 of \(length) closed matches shown)" else empty end) end'
 }
 
 # Proposals and design questions often get settled in Discussions, never in an issue.
@@ -434,18 +455,17 @@ query($o:String!,$r:String!,$q:String!){
 }
 
 # --- Your history here ---------------------------------------------------------
-my_closed() {
-  ghf "PR #$1 comments" gh pr view "$1" -R "$repo" --json comments | jqa --arg n "$1" '[.comments[] | select(.createdAt < $t) | select(.author.login != $me)] | if length > 0 then .[-1] | "  - why #\($n) closed, last word from **\(.author.login)**: \(.body | gsub("\\s+"; " ") | .[:300])" else "  - #\($n) closed with no comment from others" end' \
-    || echo "  - #$1: LOOKUP FAILED"
-}
 s_mine() {
   section "Your PRs in this repo before then"
   local j mine
   j=$(ghf "your PRs" gh pr list -R "$repo" --author "@me" --state all --search "sort:created-desc$before" --limit 10 \
     --json number,title,state,mergedAt,closedAt,url) || { failed "couldn't list your PRs here"; return; }
-  mine=$(echo "$j" | drop_ex | jq --arg t "$asof_ts" "$JQLIB"'map(.asof = state_asof($t))')
+  mine=$(echo "$j" | drop_ex | with_states)
   echo "$mine" | jq -r 'if length == 0 then "- none (first contribution)" else .[] | "- #\(.number) [\(.asof)] \(.title) \(.url)" end'
-  echo "$mine" | jq -r '.[] | select(.asof == "CLOSED") | .number' | head -4 | pmap 4 my_closed
+  echo "$mine" | jqa '[.[] | select(.asof == "CLOSED")][:4][] | .number as $n
+    | if .comments == null then "  - #\($n): LOOKUP FAILED"
+      else [.comments[] | select(.createdAt < $t) | select(.author.login != $me)]
+        | if length > 0 then .[-1] | "  - why #\($n) closed, last word from **\(.author.login)**: \(.body | gsub("\\s+"; " ") | .[:300])" else "  - #\($n) closed with no comment from others" end end'
 }
 
 # --- What this team accepts ----------------------------------------------------
