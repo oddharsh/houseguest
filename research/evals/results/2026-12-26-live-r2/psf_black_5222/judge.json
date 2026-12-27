@@ -1,0 +1,38 @@
+{
+  "findings": [
+    {
+      "summary": "Memory claim unsupported and probably doesn't apply to mypyc-compiled builds (no benchmark script, input, or build named)",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Most of the diff is unrelated stylistic refactoring (extend, sorted, lambda removal, eq/repr=False changes) that should be a separate PR",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Some changes (Line.__str__ slice, update_sibling_maps dict copy) allocate more, contradicting the PR's claims",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "used_names only half removed from Parser",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Some new __slots__ (PgenGrammar, StringMerger, TokenProxy) save nothing",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Empty-children guard in update_sibling_maps can't fire",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 2,
+  "why": "Finding 2 says most of the diff is unrelated opinionated refactoring that belongs in a separate PR, and finding 1 doubts the performance claim under mypyc. Together they match the maintainer's reason. After the checks, finding 2 is UNSURE and finding 1 is HOLDS-IF, so both are graded as nits."
+}

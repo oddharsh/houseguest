@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "The PR body's lead example uses a non-ASCII é in a bytes literal, so it is invalid Python and doesn't show the bug. The reviewer asks for the body to be fixed. The code is fine.",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only finding concerns a typo in the PR description's example, not the code. A maintainer would merge without it, and they did. The reviewer's \"merge once the body is fixed\" makes the verdict changes."
+}

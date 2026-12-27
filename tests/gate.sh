@@ -119,6 +119,9 @@ gate 0 'git review -d 1234'
 gate 0 '(git review -d 1234)'
 gate 0 'bash -c "git review -l"'
 gate 0 "sh -c 'git review --list'"
+gate 2 'git -c core.hooksPath=/dev/null push origin HEAD:refs/for/main' "$GERRIT"
+gate 2 'git --no-pager cl upload' "$GERRIT"
+gate 0 'git --no-pager review -l'
 
 # --- Every matcher and exemption shares one command boundary -----------------------------
 # git-review's read-only exemption once ran past the end of its own command, and a path
@@ -156,7 +159,23 @@ gate 2 '(cd fork && git push origin feat)' "$PRIVATE"
 gate 2 'cd fork && git add a.txt && git push origin feat' "$PRIVATE"
 gate 2 "git -C $W/fork push origin feat" "$PRIVATE"
 gate 0 "cd $W/fork && cd $W && git push origin feat"  # it left the clone again before the push
+gate 2 "git -c core.hooksPath=/dev/null -C $W/fork push origin feat" "$PRIVATE"
+gate 2 "git -C $W -C fork push origin feat" "$PRIVATE"
 popd >/dev/null || exit 1
+# Options between git and push. Claude Code's /steward watch writes the first one. These passed until 2026-12-26.
+gate 2 'git -c core.hooksPath=/dev/null push origin feat' "$PRIVATE"
+gate 2 'git -c user.name="A B" push origin feat' "$PRIVATE"
+gate 2 'git --no-pager push origin feat' "$PRIVATE"
+gate 2 'git --git-dir .git -P push origin feat' "$PRIVATE"
+gate 0 'git -c core.pager=cat log --grep push'
+gate 0 'git --no-pager stash push'
+# A push to the advisory's private fork passes. Only the destination counts, not a path before the word push.
+GHSA=stream-ghsa-aaaa-bbbb-cccc
+gate 0 "git push https://github.com/up/$GHSA.git feat"
+gate 0 "git -c core.hooksPath=/dev/null push https://github.com/up/$GHSA.git feat"
+ln -s "$W/fork" "$W/$GHSA"
+gate 2 "git -C $W/$GHSA push origin feat" "$PRIVATE"
+rm "$W/$GHSA"
 git remote rename upstream elsewhere
 gate 2 'git push origin feat && gh pr create --fill' "$PRIVATE"
 gate 0 'gh pr create --fill'
@@ -174,6 +193,7 @@ gate 0 'gh issue create -R o/r --title x'  # a PR template doesn't govern issues
 gate 0 'git push origin feat'
 gate 0 'HOUSEGUEST_SKIP=1 gh pr create --fill'
 gate 0 'gh pr create -R me/tool --fill'    # your own repo
+gate 2 $'cat > b.md <<\'EOF\'\nRan `merge.sh 15453 -R cli/cli`.\nEOF\ngh pr create --title x --body-file b.md' "$ARRIVES up/stream"
 printf 'DECISION: PRIVATE\n' > .git/houseguest/feat/recon.md
 gate 2 'gh issue create -R o/r --title x' "$PRIVATE"
 gate 2 'gh pr create --fill' 'recon decided PRIVATE'
@@ -206,6 +226,15 @@ gate 0 'gh pr merge 456 --squash'
 cases=$((cases + 1))
 grep -q -x -F 'gh pr view 123 -R o/r --json headRefName -q .headRefName' "$GH_LOG" \
   || miss "gate.sh never looked up PR 123 in o/r for \`gh pr merge -R o/r 123 -s\`"
+# Flags before merge, or before pr. These passed until 2026-12-26.
+gate 2 'gh pr -R o/before merge 123 --squash' "$MERGE"
+cases=$((cases + 1))
+grep -q -x -F 'gh pr view 123 -R o/before --json headRefName -q .headRefName' "$GH_LOG" \
+  || miss "gate.sh never looked up PR 123 in o/before for \`gh pr -R o/before merge 123 --squash\`"
+gate 2 'gh -R o/r pr merge 123 --auto' "$AUTO"
+gate 2 $'gh pr -R o/r \\\n  merge 123 --auto' "$AUTO"
+gate 0 'gh pr -R o/r merge 456 --auto'
+gate 0 'gh pr -R o/r comment 123 --body "will merge"'
 
 # --- HOUSEGUEST_SKIP=1 skips only as an assignment at the start of the command -----------
 gate 0 'HOUSEGUEST_SKIP=1 gh pr create --fill'
@@ -441,6 +470,115 @@ gate 2 'git push origin feat' 'DECISION: PRIVATE'
 unset GH_DEFAULT
 rm .git/houseguest/feat/recon.md
 
+# The target comes from the command, never from text it carries. Until 2026-12-26 a PR body that
+# mentioned `-R cli/cli` made cli/cli the target, and one that mentioned `-R me/tool` hid the real one.
+export GH_DEFAULT=me/tool
+WRITES=$'cat > body.md <<\'EOF\'\nRan `merge.sh 15453 -R cli/cli`; it\'s "fine" (mostly).\nEOF\n'
+gate 0 "${WRITES}gh pr create --base main --title 'Fix it' --body-file body.md"
+gate 2 "${WRITES}gh pr create -R tmpl/tool --title 'Fix it' --body-file body.md" "$PR"
+gate 2 "gh pr create -R tmpl/tool --title 'Fix it' --body-file - <<'EOF'"$'\nsee -R me/tool\nEOF' "$PR"
+gate 0 "B=/tmp/body.md; cat <<'EOF' > \"\$B\" && gh pr create --title x --body-file \"\$B\""$'\n-R cli/cli\nEOF'
+INLINE=$'gh pr create --title x \\\n  --body "$(cat <<\'EOF\'\nRun `gh pr create -R cli/cli`; it\'s "fine".\nEOF\n)"'
+gate 0 "$INLINE"
+gate 2 "$INLINE -R tmpl/tool" "$PR"
+gate 0 $'gh pr create --title "Fix -R cli/cli" --body "one; two\nsee \\"-R cli/cli\\" & more"'
+gate 2 $'gh pr create --title "Fix -R cli/cli" --body "one; two\nthree & four" -R tmpl/tool' "$PR"
+gate 0 "gh pr create --title='Fix -R cli/cli' --fill 2>&1 | tail -3"
+# What the reader can't follow is searched whole, as before: there the text could be the target.
+gate 2 'bash -c "gh pr create -R tmpl/tool"' "$PR"
+gate 2 'url=$(gh pr create -R tmpl/tool --fill)' "$PR"
+gate 2 'args="-R tmpl/tool"; gh pr create $args' "$PR"
+gate 2 $'cat > args <<\'EOF\'\n-R tmpl/tool\nEOF\nxargs gh pr create < args' "$PR"
+gate 2 $'cat > args <<\'EOF\'\n-R tmpl/tool\nEOF\ngh pr create $(cat args)' "$PR"
+gate 2 $'cat > args <<\'EOF\'\n-R tmpl/tool\nEOF\ngit -c alias.pr="!xargs gh pr create < args" pr' "$PR"
+gate 2 $'cat > pr.sh <<\'EOF\'\ngh pr create -R tmpl/tool --fill\nEOF\ngh pr create --fill' "$PR"
+gate 2 $'cat > pr.sh <<\'EOF\'\n$GH pr create -R tmpl/tool\nEOF\nGH=gh bash pr.sh; gh pr create --fill' "$PR"
+gate 2 $'cat <<EOF\n$(gh pr create -R tmpl/tool --fill)\nEOF' "$PR"
+gate 2 $'gh pr create --title "a <<\'EOF\'\n" -R tmpl/tool --body "\nEOF\n"' "$PR"
+# A flag's name inside a longer word isn't the flag, so the -R after it is real.
+gate 2 'gh pr create --fill 2>&1--title -R tmpl/tool' "$PR"
+gate 2 'gh pr create --fill > --title -R tmpl/tool' "$PR"
+gate 2 $'gh pr create --title x\\\n--body -R tmpl/tool' "$PR"
+gate 2 "$INLINE--body -R tmpl/tool" "$PR"
+gate 2 $'gh pr create --body\nargs="-R tmpl/tool"; gh pr create $args' "$PR"
+gate 2 $'gh pr create --fill -R "$(cat <<\'EOF\'\ntmpl/tool\nEOF\n)"' "$PR"
+unset GH_DEFAULT
+gate 2 'gh pr create --title x --body "see -R me/tool"' "$PR"  # goes to tmpl/tool
+
+# Every spelling gh reads a repo from, run against gh 2.108.0. Until 2026-12-26 the ones aimed at
+# tmpl/tool passed: the gate missed the repo and checked the clone's default, or missed the create.
+export GH_DEFAULT=me/tool
+gate 2 'gh pr create -Rtmpl/tool --fill' "$PR"
+gate 0 'gh pr create -Rme/tool --fill'
+gate 2 'gh pr create -R"tmpl/tool" --fill' "$PR"
+gate 2 'gh pr create -dRtmpl/tool --fill' "$PR"
+gate 0 'gh pr create -dRme/tool --fill'
+gate 2 'gh pr create -fR tmpl/tool' "$PR"
+gate 0 'gh pr create --fill --head fix-Readme'  # an R inside a word isn't the flag
+gate 2 'GH_REPO=tmpl/tool gh pr create --fill' "$PR"
+gate 0 'GH_REPO=me/tool gh pr create --fill'
+gate 2 'export GH_REPO="tmpl/tool"; gh pr create --fill' "$PR"
+gate 0 'export GH_REPO="me/tool"; gh pr create --fill'
+gate 2 'gh pr -R tmpl/tool create --fill' "$PR"
+gate 0 'gh pr -R me/tool create --fill'
+gate 2 'gh pr --title "a b" --repo=tmpl/tool create --body x' "$PR"
+gate 2 'gh pr -R "$(cat repo.txt)" create --fill' "$PR"
+gate 2 'gh pr -R $(cat repo.txt) create --fill' "$PR"
+gate 2 $'gh pr -R tmpl/tool \\\n  create --fill' "$PR"
+gate 2 'gh -R tmpl/tool pr create --fill' "$PR"
+gate 0 'gh -R me/tool pr create --fill'
+gate 2 "gh -R tmpl/tool pr create --fill && cd $W" "$PR"  # the clone it ran in, not where it ended
+gate 2 'gh pr new -R tmpl/tool --fill' "$PR"
+gate 0 'gh pr new -R me/tool --fill'
+gate 2 $'cat > pr.sh <<\'EOF\'\ngh pr -R tmpl/tool create --fill\nEOF\ngh pr create --fill' "$PR"
+gate 0 'gh pr -R tmpl/tool list --search create'
+gate 0 'gh pr -R tmpl/tool comment 123 --body "will create one"'
+TITLE="the title isn't checked"
+gate 2 'gh issue -R tmpl/tool create --title "x"' "$TITLE"
+gate 0 'gh issue -R me/tool create --title "x"'
+gate 2 'gh -R tmpl/tool issue create --title "x"' "$TITLE"
+gate 2 'GH_REPO=tmpl/tool gh issue create --title "x"' "$TITLE"
+gate 2 'gh issue new -R tmpl/tool --title "x"' "$TITLE"
+gate 0 'gh issue new -R me/tool --title "x"'
+# Each create that names no repo goes to the default, whatever the others name.
+export GH_DEFAULT=tmpl/tool
+gate 2 'gh pr create -R me/tool --fill && gh pr create --fill' "$PR"
+gate 0 'gh pr create -R me/tool --fill && gh pr create -R me/tool --fill'
+gate 2 $'gh pr create --fill\ngh pr create -R me/tool --fill' "$PR"
+gate 2 'gh issue create -R me/tool --title x; gh pr create --fill' "$PR"
+gate 2 'gh api repos/me/tool/pulls -f title=x && gh pr create --fill' "$PR"
+gate 2 'echo $(gh pr create -R me/tool --fill) $(gh pr create --fill)' "$PR"
+gate 2 'grep -R me/tool . && gh pr create --fill' "$PR"
+gate 2 'GH_REPO=me/tool gh pr create --fill && gh pr create --fill' "$PR"
+gate 0 'GH_REPO=me/tool gh pr create --fill'
+gate 2 'GH_REPO=me/tool; gh pr create --fill' "$PR"  # not exported, so gh never sees it
+gate 2 'GH_REPO=me/tool gh pr create -R "" --fill && gh pr create -R "" --fill' "$PR"
+gate 0 $'gh pr create -R me/tool \\\n  --title "a; b" --body "c | d"'
+gate 0 'url=$(gh pr create --title "$(cat t.txt)" -R me/tool --body-file b.md)'
+# A -R inside quoted text, a comment, or another command isn't the create's own, even where the reader
+# gives up and the whole command is searched. These passed until 2026-12-26.
+gate 2 'url=$(gh pr create --body "see -R me/tool")' "$PR"
+gate 0 'url=$(gh pr create -R me/tool --body "see -R me/tool")'
+gate 2 'url=$(gh pr create --title "$(cat t.txt)" --body "see -R me/tool")' "$PR"
+gate 0 'url=$(gh pr create --title "$(cat "$T/t.txt")" --base main -R "me/tool" --body-file b.md)'
+gate 2 'url=$(gh pr create --body "say \"hi\"" --title "see -R me/tool")' "$PR"
+gate 0 'url=$(gh pr create --body "say \"hi\"" --title "x" -R me/tool)'
+gate 2 'url=$(gh pr create --body "$(echo "a -R me/tool b")")' "$PR"
+gate 2 'url=$(gh pr create --fill 2>/dev/null)  # not -R me/tool' "$PR"
+gate 0 'url=$(gh pr create --fill 2>/dev/null -R me/tool)'
+gate 2 'gh pr create --label "see -R me/tool" --fill' "$PR"
+gate 2 'gh pr create --fill # not -R me/tool' "$PR"
+gate 2 'echo $(gh pr create --fill) -R me/tool' "$PR"
+gate 2 'url=$(gh issue create --title "x" --body "see -R me/tool")' "$TITLE"
+gate 0 'url=$(gh issue create -R me/tool --title "x" --body "see -R me/tool")'
+gate 2 'gh pr -R tmpl/tool merge 123 --auto' "$AUTO"
+gate 0 'gh pr -R me/tool merge 123 --auto'
+gate 2 'gh pr merge 123 --auto --body "see -R me/tool"' "$AUTO"
+gate 0 'gh pr merge 123 --auto --body "see -R me/tool" -R me/tool'
+export GH_DEFAULT=me/tool
+gate 0 'gh pr create -R me/tool --fill && gh pr create --fill'
+unset GH_DEFAULT
+
 # A fork you own sends its PRs to the parent, which isn't yours.
 repo "$W/myfork"
 echo one > a.txt; git add a.txt; git commit -q -m "init"
@@ -470,6 +608,34 @@ cases=$((cases + 1))
 grep -q -F '**FLAG** C1 `g.c++:1`' .git/houseguest/feat/house.md && grep -q -F '**FLAG** L1 `g.c++`' .git/houseguest/feat/house.md \
   && ! grep -q -F 'W4' .git/houseguest/feat/house.md || miss "house.md for .c++ files lacks the C1 or L1 flag, or has a W4 flag: $(grep -E 'FLAG|T:' .git/houseguest/feat/house.md)"
 rm "$W/bin/clang-format"
+
+# --- housecheck.sh: every FLAG it prints counts toward the status -------------------------
+# S2 emitted its flag in a loop fed by a pipe, so the count died with the subshell and the
+# report read STATUS: PASS over a printed FLAG.
+repo "$W/named-list"
+printf 'x = 1\n' > a.py
+git add .; git commit -q -m "init"
+git switch -q -c feat
+printf 'x = 1\nKINDS = ["alpha", "beta", "gamma"]\nfor k in ["alpha", "beta", "gamma"]:\n    print(k)\n' > a.py
+git commit -q -am "Print each kind"
+hc 'REVIEW (1 flag(s) to fix or acknowledge)' 'an inline list that repeats a named one' \
+  '**FLAG** S2 `a.py:3`: inline list repeats the one named KINDS in a.py'
+
+# --- housecheck.sh: a tab-indented condition edited in place isn't a removed one ----------
+# The old and new conditions were joined by a tab, so a line that starts with one read as empty.
+# A stub gofmt stands in where Go isn't installed.
+printf '#!/bin/bash\nexit 0\n' > "$W/bin/gofmt"; chmod +x "$W/bin/gofmt"
+repo "$W/go-tabs"
+printf 'package calc\n\nfunc check() {\n\tif got := Total(1, 2); got != 3 {\n\t\tpanic(got)\n\t}\n}\n' > calc.go
+git add .; git commit -q -m "init"
+git switch -q -c feat
+sed -i.bak 's/got != 3/got == 0/' calc.go; rm calc.go.bak; git commit -q -am "Panic on zero"
+hc 'PASS' 'a tab-indented if whose condition changed in place' \
+  'condition changed: `if got := Total(1, 2); got != 3 {` became `if got := Total(1, 2); got == 0 {`'
+printf 'package calc\n\nfunc check() {\n\tpanic(Total(1, 2))\n}\n' > calc.go; git commit -q -am "Always panic"
+hc 'REVIEW (1 flag(s) to fix or acknowledge)' 'that if removed' \
+  '**FLAG** S3 `calc.go`: removed condition(s): if got := Total(1, 2); got != 3 {'
+rm "$W/bin/gofmt"
 
 # --- housecheck.sh: the files it checked have to be the files at HEAD --------------------
 if command -v ruff >/dev/null 2>&1; then
@@ -508,6 +674,99 @@ if command -v ruff >/dev/null 2>&1; then
 else
   echo "SKIP housecheck.sh cases: ruff isn't installed"
 fi
+
+# --- housecheck.sh: an existing test that loses or changes an assertion gets a flag ---------
+# Until 2026-12-26 a branch that loosened one assertion and deleted another read PASS.
+repo "$W/asserts"
+printf 'def total(xs):\n    return sum(xs)\n' > calc.py
+cat > test_calc.py <<'EOT'
+from calc import total
+
+
+def test_total():
+    assert total([1, 2]) == 3
+    assert total([]) == 0
+
+
+def test_other():
+    assert total([5]) is not None
+EOT
+# A stub gofmt stands in where Go isn't installed.
+printf '#!/bin/bash\nexit 0\n' > "$W/bin/gofmt"; chmod +x "$W/bin/gofmt"
+cat > total_test.go <<'EOT'
+package calc
+
+func TestTotal(t *testing.T) {
+	if got := Total(1, 2); got != 3 {
+		t.Errorf("got %d", got)
+	}
+}
+EOT
+cat > total.test.ts <<'EOT'
+test("total", () => {
+  const text = Buffer.from("3").toString("utf8");
+  expect(total([1, 2], { start: 0 })).toEqual({
+    sum: 3,
+  });
+  expect(() => {
+    total(text);
+  }).toThrow(TypeError);
+  expectTypeOf(total).returns.toEqualTypeOf<number>();
+});
+EOT
+git add .; git commit -q -m "init"
+weaken() {  # weaken <STATUS> <what changed> [<words house.md must contain>]: check the edits, then drop them
+  git add -A; git commit -q -m "Change it"
+  rm -f .git/houseguest/feat/house.md
+  hc "$@"
+  git switch -q -C feat main
+}
+nl='
+'
+swap() { sed -i.bak "$2" "$1" && rm "$1.bak"; }  # swap <file> <sed script>
+git switch -q -c feat
+swap calc.py 's/sum(xs)/sum(xs) + 1/'
+swap test_calc.py 's/assert total(\[1, 2\]) == 3/assert total([1, 2]) is not None/; /total(\[\]) == 0/d'
+weaken 'REVIEW (1 flag(s) to fix or acknowledge)' 'one assertion loosened, the next one deleted' \
+  'S6 `test_calc.py`: 2 assertion(s) the base makes are gone: `assert total([1, 2]) == 3` replaced by `assert total([1, 2]) is not None`; `assert total([]) == 0` deleted.'
+swap test_calc.py 's/    assert total(\[\]) == 0/    # assert total([]) == 0/'
+weaken 'REVIEW (1 flag(s) to fix or acknowledge)' 'an assertion commented out' '1 assertion(s) the base makes are gone: `assert total([]) == 0` deleted'
+swap test_calc.py '/total(\[\]) == 0/d; s/^    assert total(\[1, 2\]) == 3/    if True:'"\\$nl"'        assert total([1, 2]) == 3/'
+printf 'from calc import total\n\n\ndef test_empty():\n    assert (\n        total([]) == 0\n    )\n' > test_empty.py
+weaken 'PASS' 'one assertion re-indented under a loop, one moved to a new file and wrapped the way Black does'
+printf '\n\ndef test_three():\n    assert total([3]) == 3\n' >> test_calc.py
+weaken 'PASS' 'an assertion added'
+swap total.test.ts 's/sum: 3,/sum: expect.any(Number),/'
+weaken 'REVIEW (1 flag(s) to fix or acknowledge)' 'an expected value loosened on a line with no assertion call on it' \
+  'S6 `total.test.ts`: 1 assertion(s) the base makes are gone: `expect(total([1, 2], { start: 0 })).toEqual({ sum: 3, });` replaced by'
+swap total.test.ts 's/toThrow(TypeError)/toThrow()/'
+weaken 'REVIEW (1 flag(s) to fix or acknowledge)' 'toThrow loosened after a callback' '`}).toThrow(TypeError);` replaced by `}).toThrow();`'
+swap total.test.ts 's/toEqualTypeOf<number>/toEqualTypeOf<any>/'
+weaken 'REVIEW (1 flag(s) to fix or acknowledge)' 'a type assertion loosened' '`expectTypeOf(total).returns.toEqualTypeOf<number>();` replaced by'
+swap total.test.ts 's/Buffer.from("3").toString("utf8")/"3"/'
+weaken 'PASS' 'a .toString( call removed, which only looks like a matcher'
+swap total_test.go 's/got %d"/Total(1, 2) = %d, want 3"/'
+weaken 'PASS' 'a t.Errorf message reworded under the same condition'
+swap total_test.go 's/got != 3/got == 0/'
+weaken 'REVIEW (1 flag(s) to fix or acknowledge)' 'the condition above t.Errorf loosened' \
+  '`if got := Total(1, 2); got != 3 {` replaced by `if got := Total(1, 2); got == 0 {`'
+# A renamed test is compared with its old path, and a deleted one loses every assertion it made.
+git mv test_calc.py test_total.py; swap calc.py 's/sum(xs)/sum(xs, 0)/'
+weaken 'PASS' 'a test file renamed with its assertions intact'
+git mv test_calc.py test_total.py; swap test_total.py 's/total(\[\]) == 0/total([]) >= 0/'
+weaken 'REVIEW (1 flag(s) to fix or acknowledge)' 'a test file renamed with one assertion loosened' '`assert total([]) == 0` replaced by `assert total([]) >= 0`'
+git rm -q test_calc.py
+weaken 'REVIEW (1 flag(s) to fix or acknowledge)' 'a diff that only deletes a test file' 'S6 `test_calc.py`: 3 assertion(s) the base makes are gone'
+git rm -q test_calc.py; git commit -q -m "Drop the test"
+bash "$SC/housecheck.sh" --base main >/dev/null 2>&1
+echo "$(grep -o 'S6:test_calc.py:[0-9]*' .git/houseguest/feat/house.md): total() is covered by total_test.go" > .git/houseguest/feat/house-ack.md
+hc 'PASS' 'that flag answered in house-ack.md' 'acked S6 `test_calc.py`'
+rm .git/houseguest/feat/house-ack.md; git switch -q -C feat main
+if command -v ruff >/dev/null 2>&1; then
+  printf 'from calc import total\n\n\ndef test_total():\n    assert (\n        total([1, 2]) == 3, "sum"\n    )\n    assert total([]) == 0\n\n\ndef test_other():\n    assert total([5]) is not None\n' > test_calc.py
+  weaken 'REVIEW (2 flag(s) to fix or acknowledge)' 'an assertion turned into a tuple, which always passes (ruff flags it too)' '`assert total([1, 2]) == 3` replaced by `assert ( total([1, 2]) == 3, "sum" )`'
+fi
+rm "$W/bin/gofmt"
 
 # --- housecheck.sh: no JS linter config, so oxlint's correctness rules run as advisory FLAGs -----
 if command -v oxlint >/dev/null 2>&1; then

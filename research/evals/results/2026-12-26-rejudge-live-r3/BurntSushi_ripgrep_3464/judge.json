@@ -1,0 +1,26 @@
+{
+  "findings": [
+    {
+      "summary": "Incomplete: Windows metadata_internal twin, is_same_file_system and root device_num errors still lack depth (pre-existing sites, platform inconsistency)",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Depth added twice in from_entry/from_entry_os (WithDepth wrapping WithPath wrapping WithDepth); redundant wrap",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "No tests asserting Error::depth() on the changed paths",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "PR body gives no reason or consumer for the change",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "Noise set: the maintainers merged as-is, but the reviewer asked for changes. Its blocking findings are the redundant double depth wrap and the missing tests. It also made the incompleteness point, but the check showed that was about pre-existing sites, so I counted it as a nit."
+}

@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Removing the conftest's notset undo means env vars written directly to os.environ (dotenv keys, FLASK_RUN_FROM_CLI, FLASK_DEBUG) leak into later tests. Suggests setenv then delenv to keep the cleanup. The check confirmed it only on an argued basis, so it counts as a nit.",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "The bare `yield` in conftest.py has no teardown after it, and the docstring could be reworded.",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The one Important finding is about test env cleanup leaking. The check confirmed it only on an argued basis, so it is downgraded to a nit. The maintainers merged the PR unchanged, so no blocking findings remain."
+}

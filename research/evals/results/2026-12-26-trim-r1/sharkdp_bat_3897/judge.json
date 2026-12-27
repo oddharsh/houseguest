@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The -pnp integration test can't catch regression (passes on base and HEAD); drop or change it",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Pre-existing: scan only looks at one argument at a time, so a later -p doesn't cancel earlier standalone -b; belongs in separate PR",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer recommends merging and raises only nits, which matches the maintainers merging without changes."
+}

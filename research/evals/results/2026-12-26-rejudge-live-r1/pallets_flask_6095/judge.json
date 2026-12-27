@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Replacing the monkeypatch._setitem notset append with delenv(item, False) means load_dotenv-written env vars (FOO, BAR, SPAM, HAM, EGGS) are no longer restored or removed after test_load_dotenv and test_dotenv_path. They leak into later tests. The reviewer also notes a lesser FLASK_DEBUG leak from the conftest fixture.",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "The bare yield in the conftest autouse fixture is unnecessary.",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The reviewer asks for a change over a test-environment leak. The maintainers merged the PR as is, and the check confirmed the leak by reading the code, so I kept it as blocking. The reply gave no Basis tag, so its basis is none."
+}

@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "README badge advertises the contributor's own commercial Demoshell demo (hotlinked, tracking link) in README/PyPI; project gains nothing, close the PR",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "No CHANGES.md entry and no request for ci: skip news; template unchecked",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Badge line directly above --- turns into a setext heading; needs blank line",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 says the badge advertises an outside demo service not tied to the project, which is the maintainer's reason (don't advertise demos the core team doesn't maintain). The reviewer recommends closing on that basis."
+}

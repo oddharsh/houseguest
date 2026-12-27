@@ -86,7 +86,7 @@ elif [ -z "$tags" ]; then echo "- couldn't list tags (shallow clone without tags
 else
   while IFS= read -r v; do
     b=${v#v}
-    if printf '%s\n' "$tags" | grep -q -E "(^|[^0-9.])v?$(printf '%s' "$b" | sed 's/\./\\./g')$"; then row FOUND "$v" "tagged"
+    if grep -q -E "(^|[^0-9.])v?$(printf '%s' "$b" | sed 's/\./\\./g')$" <<< "$tags"; then row FOUND "$v" "tagged"
     else row MISSING "$v" "no tag ends in $b; check the package registry before assuming it doesn't exist"; fi
   done <<< "$vers"
 fi

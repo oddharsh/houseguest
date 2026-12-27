@@ -1,0 +1,38 @@
+{
+  "findings": [
+    {
+      "summary": "-i/-w/-x silently accepted with --base64, giving false positives",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Docs describe mechanism wrongly (regex vs literals), long doc line, UTF-8 limitation",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Duplicate-free claim false across offsets",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "No integration test in tests/feature.rs",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Lean: redundant Base64Mode enum",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Lean: unneeded preallocation",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The only finding close to the maintainer's reason was the scope/process one. The check refuted it, so I dropped it. The remaining findings are nits about docs, tests and polish, and none says base64 flags don't belong in ripgrep."
+}

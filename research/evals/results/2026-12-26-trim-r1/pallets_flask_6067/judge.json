@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "summary": "No tests added for the new public is_json_response hook",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "No linked issue, and the body doesn't say why returning app.json.response or overriding make_response isn't enough. The check marked this HOLDS-IF.",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "The body's example (returning a msgspec Struct) fails mypy and pyright because ResponseReturnValue isn't widened",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "The make_response docstring and CHANGES.rst weren't updated",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 2,
+  "verdict": "changes",
+  "why": "Finding 2 says the same thing as the maintainer: the body never explains why returning app.json.response or overriding make_response falls short. The check downgraded it to a nit (HOLDS-IF), but its substance matches. The blocking finding, missing tests, is a different reason."
+}

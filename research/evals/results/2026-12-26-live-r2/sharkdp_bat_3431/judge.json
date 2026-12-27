@@ -1,0 +1,38 @@
+{
+  "findings": [
+    {
+      "summary": "Arch list marks valid architectures (x86_64, aarch64, etc.) as invalid, has typos; fixture pins the bug",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "^(Source|Patch) rule pushes keyword scope that only pops on ':' and runs across lines; redundant",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Syntax hand-copied instead of submodule; no Non-submodule entry, license, and the Package Control >10,000 downloads criterion from doc/assets.md isn't shown",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Unanchored patterns match inside prose, missing \\b, %elif missing",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Scope names don't follow conventions",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Body doesn't say how the file was obtained",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 3,
+  "why": "Finding 3 names the doc/assets.md criterion (>10,000 Package Control downloads) and says the PR doesn't show it, which is the maintainer's reason. The check said the basis was read and confirmed it, but I downgraded it to a nit because the check's caveat calls the submodule point only \"preferably\" and the criterion point is one part of a mixed finding. I still count it as a hit."
+}

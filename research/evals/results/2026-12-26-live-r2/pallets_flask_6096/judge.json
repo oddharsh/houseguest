@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "No CHANGES.rst entry added, as the PR template requests",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Broken backtick in PR title",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Both findings are nits (changelog entry, title backtick), and the reviewer recommends merging, which matches the real outcome. It raised no blocking findings."
+}

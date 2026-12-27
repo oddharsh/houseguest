@@ -22,16 +22,34 @@ cwd=$(printf '%s' "$input" | jq -r '.cwd // empty')
 # /opt/homebrew/bin/gh. A command ends at ; & | or a newline (a backslash-newline continues it),
 # so each line of $commands is one.
 B=$'(^|[;&|(`"\'/[:space:]])' E=$'([;&|)`"\'[:space:]]|$)'
+# git with any options before its subcommand: `git -C dir push`, `git -c name=value push`. Every git
+# matcher below starts with $GIT. Until 2026-12-26 each spelled its own and knew at most one -C, so the
+# `git -c core.hooksPath=/dev/null push` that Claude Code's /steward watch writes passed a PRIVATE recon.
+WORD=$'([^[:space:]"\']|"[^"]*"|\'[^\']*\')+'
+GIT="git([[:space:]]+((-[Cc]|--(git-dir|work-tree|namespace|config-env))[[:space:]]+$WORD|-[^Cc[:space:]]$WORD|-[^Cc[:space:]]))*"
 commands=$(c=${cmd//$'\\\n'/ }; printf '%s' "$c" | tr ';&|' '\n\n\n')
 
 # Gerrit's equivalents of `gh pr create`: Chromium's `git cl upload`, Go's `git codereview mail`,
 # git-review (Wikimedia, Qt, OpenStack), Android's `repo upload`, and a plain push to refs/for/<branch>.
-GERRIT_RE='git[[:space:]]+cl[[:space:]]+upload|git[[:space:]]+codereview[[:space:]]+mail|git[[:space:]]+review|repo[[:space:]]+upload|git[[:space:]]+push[[:space:]].*refs/for/[^[:space:]]*'
+GERRIT_RE="${GIT}[[:space:]]+(cl[[:space:]]+upload|codereview[[:space:]]+mail|review|push[[:space:]].*refs/for/[^[:space:]]*)|repo[[:space:]]+upload"
 # git-review also downloads, lists, and compares changes; only its upload publishes anything,
 # so each command is checked on its own: `git review -l; git review` still uploads.
-GERRIT_READ_RE="${B}git[[:space:]]+review[[:space:]](.*[[:space:]])?(-[dxXNmls]|--(download|cherrypick|cherrypick-indicate|cherrypick-only|compare|list|setup))$E"
+GERRIT_READ_RE="${B}${GIT}[[:space:]]+review[[:space:]](.*[[:space:]])?(-[dxXNmls]|--(download|cherrypick|cherrypick-indicate|cherrypick-only|compare|list|setup))$E"
 gerrit=""
 printf '%s\n' "$commands" | grep -E "$B($GERRIT_RE)$E" | grep -q -v -E "$GERRIT_READ_RE" && gerrit=1
+
+# gh pr create, gh issue create, and gh pr merge, as gh 2.108.0 reads them: flags can sit on either
+# side of pr (gh pr -R o/r create), and new is another name for create. Until 2026-12-26 a flag
+# there, or new, hid the command.
+ARG=$'([^[:space:]"\']|"[^"]*"|\'[^\']*\'|[$][(][^)]*[)]|`[^`]*`)+'
+FLAGS="([[:space:]]+-$ARG([[:space:]]+$ARG)?)*"
+CREATE_PR="gh${FLAGS}[[:space:]]+pr${FLAGS}[[:space:]]+(create|new)"
+CREATE_ISSUE="gh${FLAGS}[[:space:]]+issue${FLAGS}[[:space:]]+(create|new)"
+MERGE_PR="gh${FLAGS}[[:space:]]+pr${FLAGS}[[:space:]]+merge"
+runs() {  # runs <regex>: whether the command, its continued lines joined, runs something it matches
+  local c=${cmd//$'\\\n'/ }
+  printf '%s' "$c" | grep -q -E "$B($1)$E"
+}
 
 api_opens_pr() {  # a `gh api` POST to repos/<owner>/<repo>/pulls: gh POSTs for any field or --input unless -X GET
   case "$cmd" in *gh*api*pulls*) ;; *) return 1 ;; esac
@@ -44,11 +62,11 @@ api_opens_pr() {  # a `gh api` POST to repos/<owner>/<repo>/pulls: gh POSTs for 
 # A security report recon marked PRIVATE also blocks public issues and pushes. A command that
 # opens a PR always reaches the PR's checks, whatever is chained around it: `git push && gh pr create`.
 private_only="" merge="" pr=""
-{ printf '%s' "$cmd" | grep -q -E "${B}gh[[:space:]]+pr[[:space:]]+create$E" || api_opens_pr; } && pr=1
+{ runs "$CREATE_PR" || api_opens_pr; } && pr=1
 if [ -n "$gerrit" ]; then :
-elif [ -z "$pr" ] && printf '%s' "$cmd" | grep -q -E "${B}gh[[:space:]]+pr[[:space:]]+merge$E"; then
+elif [ -z "$pr" ] && runs "$MERGE_PR"; then
   merge=1
-elif printf '%s' "$cmd" | grep -q -E "$B(gh[[:space:]]+issue[[:space:]]+create|git[[:space:]]+(-C[[:space:]]+[^[:space:]]+[[:space:]]+)?push)$E"; then
+elif runs "$CREATE_ISSUE|${GIT}[[:space:]]+push"; then
   private_only=1
 elif [ -z "$pr" ]; then
   exit 0
@@ -60,21 +78,24 @@ skip=""; [[ $cmd =~ $skip_re ]] && skip=1
 [ -n "$cwd" ] && { cd "$cwd" 2>/dev/null || true; }
 # The command can run somewhere else than the session's directory: `cd <clone> && git push` from a
 # session started outside the clone found no ledger and passed, until 2026-12-18. Follow each plain
-# `cd` or `pushd` up to the first command this gate acts on, then a `git -C <dir>` on that command.
+# `cd` or `pushd` up to the first command this gate acts on, then each `git -C <dir>` on that command.
 # A directory only a run could work out (`cd "$X"`) can't be followed, and leaves the gate where it was.
-acts_re="$B(gh[[:space:]]+(pr|issue|api)[[:space:]]|git[[:space:]]+(-C[[:space:]]+[^[:space:]]+[[:space:]]+)?push|$GERRIT_RE)"
+acts_re="$B(gh${FLAGS}[[:space:]]+(pr|issue|api)[[:space:]]|${GIT}[[:space:]]+push|$GERRIT_RE)"
 unquote() { local d=${1//\"/}; d=${d//\'/}; printf '%s' "${d/#\~/$HOME}"; }
 while IFS= read -r line; do
   if [[ $line =~ ^[[:space:]\(]*(cd|pushd)[[:space:]]+([^[:space:]\)]+)[[:space:]\)]*$ ]]; then
     cd "$(unquote "${BASH_REMATCH[2]}")" 2>/dev/null || true
   elif printf '%s' "$line" | grep -q -E "$acts_re"; then
-    [[ $line =~ git[[:space:]]+-C[[:space:]]+([^[:space:]]+) ]] && { cd "$(unquote "${BASH_REMATCH[1]}")" 2>/dev/null || true; }
+    # Each -C is relative to the one before it, as git reads them.
+    while IFS= read -r dir; do
+      cd "$(unquote "$dir")" 2>/dev/null || true
+    done < <(printf '%s' "$line" | grep -o -E "$GIT" | head -1 | grep -o -E -- "[[:space:]]-C[[:space:]]+$WORD" | sed -E 's/^[[:space:]]-C[[:space:]]+//')
     break
   fi
 done <<< "$commands"
 kind=""
 if [ -n "$pr" ]; then kind="pr"
-elif printf '%s' "$cmd" | grep -q -E "${B}gh[[:space:]]+issue[[:space:]]+create$E"; then kind="issue"; fi
+elif runs "$CREATE_ISSUE"; then kind="issue"; fi
 gitdir=$(git rev-parse --git-dir 2>/dev/null)
 [ -n "$gitdir$kind" ] || exit 0
 ledger=""; [ -n "$gitdir" ] && ledger="$gitdir/houseguest/$(git branch --show-current)"
@@ -96,14 +117,87 @@ if [ -n "$skip" ]; then
   exit 0
 fi
 
-# Your own repos need no skip flag. Every repo the command names (-R, --repo, or a gh api path)
-# has to be yours, or with none named, the repo gh would target from this clone. Gerrit hosts
-# never are. A recon that marked a security report PRIVATE still blocks.
+# Your own repos need no skip flag. Every repo the command names (-R, --repo, GH_REPO, or a gh api
+# path) has to be yours, and so does the repo gh would target from this clone when a create or merge
+# names none, or nothing does. Gerrit hosts never are. A recon that marked a security report PRIVATE
+# still blocks.
 if [ -z "$gerrit" ]; then
   room="${CLAUDE_PLUGIN_ROOT:-$(dirname "$0")/..}/skills/oss-pr/scripts/room.sh"
-  targets=$(printf '%s' "$cmd" | tr '\n' ' ' | grep -o -E -- "(-R|--repo)[[:space:]=]+[^[:space:];&|)]+|repos/[^/[:space:]]+/[^/[:space:]]+/pulls" \
-    | sed -E 's/^(-R|--repo)[[:space:]=]+//; s#^repos/##; s#/pulls$##' | tr -d "\"'" \
+  # A title, a body, or a file being written can mention -R too, so that text comes out first. This
+  # reads the few forms it knows (plain and quoted words, `<<'EOF'`, `"$(cat <<'EOF'`, commands that
+  # can't run a file or turn one into arguments). On anything else it exits 1 and the whole command
+  # is searched, text included. A repo found in the text only adds a check, which can block a PR to
+  # your own repo: $unnamed, below, decides on its own whether the clone's default needs one too.
+  named=$(printf '%s' "$cmd" | awk '
+    { t = t $0 "\n" }
+    function take() { got = substr(t, 1, RLENGTH); t = substr(t, RLENGTH + 1) }
+    function heredoc(  at) {  # t starts at the newline before the text: remove it through its last line
+      if (!(at = index(t, "\n" delim "\n"))) exit 1
+      text = substr(t, 1, at); t = substr(t, at + length(delim) + 1); delim = ""
+    }
+    END {
+      word = "^([A-Za-z0-9_./:=@%+,~^-]|[$][A-Za-z0-9_]|\047[^\047]*\047|\"([^\"\\\\`$]|\\\\.|[$][A-Za-z0-9_])*\")+"
+      quoted_delim = "<<[ \t]*(\047[A-Za-z0-9_]+\047|\"[A-Za-z0-9_]+\")"
+      while (t != "") {
+        if (match(t, /^[ \t]([ \t]|\\\n)*/)) { take(); kept = kept " " }
+        else if (match(t, /^[0-9]*>&[0-9][ \t\n;&|]/)) { RLENGTH--; take(); kept = kept got }
+        else if (match(t, /^[0-9]*>>?/)) { take(); kept = kept got; to_file = 1 }
+        else if (match(t, "^" quoted_delim)) {
+          take(); if (delim != "" || t !~ /^[ \t\n;&|>]/) exit 1
+          delim = got; gsub(/[^A-Za-z0-9_]/, "", delim)
+        } else if (is_text && match(t, "^\"[$]\\(cat " quoted_delim "\n")) {
+          take(); delim = got; sub(/^[^<]*/, "", delim); gsub(/[^A-Za-z0-9_]/, "", delim)
+          t = "\n" t; heredoc()
+          if (!match(t, /^\n[ \t]*\)"[ \t\n;&|>]/)) exit 1
+          RLENGTH--; take(); is_text = 0
+        } else if (match(t, /^[\n;&|]/)) {
+          if (substr(t, 1, 1) == "\n" && delim != "") {
+            heredoc()
+            # A script being written can name the repo its own `gh pr create` goes to.
+            if (text ~ /gh[ \t\n\\]+(-[^;&|]*[ \t\n\\])?((pr|issue)[ \t\n\\]+(-[^;&|]*[ \t\n\\])?(create|new|merge)|api)/) exit 1
+            match(t, /^\n/)
+          }
+          take(); kept = kept got; n = is_text = to_file = creates = 0
+        } else if (match(t, word)) {
+          take()
+          if (is_text) { is_text = 0; continue }
+          if (creates && got ~ /^--(title|body)=/) continue
+          kept = kept got
+          if (to_file) { to_file = 0; continue }
+          if (n == 0 && got ~ /^[A-Za-z_][A-Za-z0-9_]*=/) continue
+          said = n++ ? said " " got : got
+          if (n == 1 && got !~ /^(cat|cd|echo|gh|git|head|mkdir|tail)$/) exit 1
+          if (n == 2 && said ~ /^(gh|git) / && said !~ /^(gh (api|issue|pr)|git (add|commit|push))$/) exit 1
+          if (n == 3) creates = said ~ /^gh (issue|pr) create$/
+          is_text = creates && got ~ /^(-t|--title|-b|--body)$/
+        } else exit 1
+      }
+      printf "%s", kept
+    }') || named=$cmd
+  named=${named//$'\\\n'/ }
+  # The value can be glued on (-Ro/r), and -R can end a cluster of the flags that take no value (-dR o/r).
+  repo_re='[^-[:space:];&|)][^[:space:];&|)]*'
+  flag_re="(-R|--repo)[[:space:]=]+$repo_re|(^|[^A-Za-z0-9_-])-[defw]*R[[:space:]=]*$repo_re"
+  targets=$(printf '%s' "$named" | tr '\n' ' ' | grep -o -E -- "$flag_re|GH_REPO=$repo_re|repos/[^/[:space:]]+/[^/[:space:]]+/pulls" \
+    | sed -E 's/^[^A-Za-z0-9_-]?(-[defw]*R|--repo)[[:space:]=]*//; s/^GH_REPO=//; s#^repos/##; s#/pulls$##' | tr -d "\"'" \
     | sed -E 's#^(https?://)?github\.com/##; s#^\{owner\}/\{repo\}$#.#')
+  # One create or merge per line, with GH_REPO=o/r in front of it rewritten as its -R. A line that names
+  # no repo goes to the default, whatever the other lines name. Quoted text that wasn't taken out can
+  # split a command from its -R, which only checks the default as well.
+  acts="$CREATE_PR|$CREATE_ISSUE|$MERGE_PR"
+  # A -R counts only as a word of its own, never inside quoted text: each line loses its words and
+  # redirects from the left until a repo flag comes first. A word this can't read (nested quoting, a
+  # comment, the end of a $(...)) stops it there, and the default is checked. Still missed, since
+  # nobody writes them: another flag's value that is a -R (--label -Ro/r), and a later -R "".
+  simple=$'[^\\"\'`$()#]|[$][A-Za-z0-9_]|\'[^\']*\'|"([^\\"`$]|[$][A-Za-z0-9_])*"'
+  word=$'([A-Za-z0-9_./:=@%+,~^-]|[$][A-Za-z0-9_]|\'[^\']*\'|"([^\\"`$]|\\\\.|[$][A-Za-z0-9_]|[$][(]('"$simple"$')*[)])*")+'
+  unnamed=$(printf '%s' "$named" | tr ';&|' '\n\n\n' \
+    | sed -E -e "s/([R[:space:]=])(\"\"|'')/\\1-/g" -e "s#(^|[^A-Za-z0-9_])GH_REPO=($repo_re)[[:space:]]+gh[[:space:]]#\\1gh -R \\2 #g" \
+      -e "s#$B($acts)#\\1\\"$'\n'"\\2#g" \
+    | grep -E "^($acts)$E" \
+    | sed -E -e :a -e "/^gh[[:space:]]+(--repo[[:space:]=]+|-[defw]*R[[:space:]=]*)$repo_re/d" \
+      -e "s!^gh[[:space:]]+([0-9]*>>?[[:space:]]*)?$word!gh!" -e ta)
+  [ -z "$unnamed" ] || targets="$targets ."
   own=1
   for t in ${targets:-.}; do
     if [ "$t" = . ]; then out=$(bash "$room" --quick); else out=$(bash "$room" --quick --repo "$t"); fi
@@ -146,7 +240,9 @@ title_flags() {  # title_flags <stats file> <title>: what title.sh flags, joined
 
 if [ -n "$merge" ]; then
   # Only PRs houseguest made: the PR's head branch has a ledger in this clone.
-  args=$(printf '%s' "$cmd" | tr '\n' ' ' | sed -E 's/.*gh[[:space:]]+pr[[:space:]]+merge//; s/[;&|)`].*//')
+  # Flags from before merge go in front of the ones after it: \1 is gh's, \6 is pr's (FLAGS holds 4 groups).
+  args=${cmd//$'\\\n'/ }
+  args=$(printf '%s' "$args" | tr '\n' ' ' | sed -E -e "s/.*gh($FLAGS)[[:space:]]+pr($FLAGS)[[:space:]]+merge/\\1\\6/" -e 's/[;&|)`].*//')
   # The PR is the first word that's neither a flag nor a flag's value, wherever it sits.
   sel=$(printf '%s' "$args" | sed -E -e ':a' -e "s/^[[:space:]]+(-[RAbFt]|--(repo|author-email|body|body-file|subject|match-head-commit))([[:space:]]+|=)(\"[^\"]*\"|'[^']*'|[^[:space:]]+)//" -e ta \
     -e 's/^[[:space:]]+-[^[:space:]]*//' -e ta -e 's/^[[:space:]]+//; s/[[:space:]].*//' | tr -d "\"'")
@@ -181,7 +277,7 @@ if [ -n "$private_only" ]; then
   if ! grep -q -E '^DECISION:[[:space:]]*PRIVATE' "$ledger/recon.md" 2>/dev/null; then
     # An issue filed from a branch houseguest keeps a ledger for gets the same title check as a PR,
     # against the titles of issues this repo's maintainers closed as completed.
-    printf '%s' "$cmd" | grep -q -E "${B}gh[[:space:]]+issue[[:space:]]+create$E" && [ -d "$ledger" ] || exit 0
+    runs "$CREATE_ISSUE" && [ -d "$ledger" ] || exit 0
     ttl=$(cmd_title "$ledger/issue-title.txt") why=""
     [ -n "$ttl" ] || exit 0
     if [ ! -f "$ledger/issue-titles.json" ]; then
@@ -198,7 +294,7 @@ EOF
     exit 2
   fi
   # The advisory's temporary private fork (<repo>-ghsa-xxxx-xxxx-xxxx) is where the fix belongs.
-  for w in $(printf '%s' "$cmd" | sed -E 's/.*git[[:space:]]+push//'); do
+  for w in $(printf '%s' "$cmd" | sed -E "s/.*${GIT}[[:space:]]+push//"); do
     case "$w" in -*) continue ;; esac
     url=$(git remote get-url "$w" 2>/dev/null || printf '%s' "$w")
     printf '%s' "$url" | grep -q -E -- '-ghsa(-[a-z0-9]{4}){3}' && exit 0

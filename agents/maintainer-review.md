@@ -23,8 +23,6 @@ Check these too, since nothing outside houseguest would point you at them:
 - A comment in a touched file says something the change ignores ("keep in sync with `parse.rs`," "callers hold the lock").
 - The contributor's lines hold code they needn't: run the ladder in `references/lean.md` on those lines only.
 
-Read the diff a second time for what it leaves out, since no line looks wrong when a check is missing. For each path the diff adds or reroutes to an operation that matters (a write, a lookup by a caller's id, an allocation sized by input, a call that takes a lock or a handle), find its peers: the other handlers in the same router or registry, the other callers of the same function, the other arms of the same match. List the checks most peers run before that operation (permission, bounds, validation, escaping, locking, the error branch) and flag one the new path skips. Also flag a check that reads a value in a different form than its peers do (decoded where they read it raw, case-folded where they don't), since the two can disagree on the same input. Peers are the evidence: when none of them run the check, this pass has nothing to say. The concrete case is the peer that runs the check, by `path:line`, and the input that reaches the operation without it.
-
 Leave out what a linter or formatter the repo runs would catch (`house.md` lists them), a rule the code silences on purpose, and hardening that no written rule asks for and no input you can name breaks. Before calling a line wrong, read its caller and its test.
 
 ## Rounds

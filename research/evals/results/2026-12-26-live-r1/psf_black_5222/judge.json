@@ -1,0 +1,43 @@
+{
+  "findings": [
+    {
+      "summary": "used_names set still built on every NAME token and added to Parser.__slots__ although the only reader was removed; dead field only half removed",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Most of the diff is unrelated stylistic rewrites (should_hug, startswith, Line.__str__, extend, r0|r1, etc.) that don't affect memory; should be separate PR or dropped",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Memory claim has no reproducible benchmark; mypyc-compiled builds already lack __dict__, ABC base may slow isinstance; no timing shown",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Slots added to classes where they do nothing (StringMerger, PgenGrammar, unused logger slot) and repr=False on rarely created classes",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "update_sibling_maps pre-fill with dict copy is redundant",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Leaf prefix `prefix or self._prefix` changes constructor behavior for explicit empty prefix",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "children or [] aliases caller's list instead of copying",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 2,
+  "verdict": "changes",
+  "why": "Finding 2 states the maintainer's reason (many unrelated opinionated stylistic rewrites bundled into a memory PR), and finding 3 touches the mypyc doubt on the performance claim. The check downgraded both to nits, but finding 2 still matches in substance."
+}

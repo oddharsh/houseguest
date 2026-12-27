@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "summary": "Scope: new --base64/--base64url flags do something users can do outside ripgrep with -F -f and a generator script; maintainer would want a wrapper or an issue first",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "--base64 combined with -i/-w/-x silently gives wrong results since case and boundary aren't overridden",
+      "class": "blocking",
+      "basis": "read"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 1,
+  "verdict": "changes",
+  "why": "Finding 1 states the maintainer's reason in substance: this is doable outside ripgrep with a script, so it doesn't belong in the tool. The check marked it HOLDS-IF, so it is graded as a nit. It is still the matching finding, so it's a hit at rank 1."
+}

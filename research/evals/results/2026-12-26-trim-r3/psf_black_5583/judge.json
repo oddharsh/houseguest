@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "PR body's reproduction is invalid Python (non-ASCII in bytes literal) and its output contradicts its claim; AI-policy concern, fix description",
+      "class": "blocking",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The only finding is about the PR description's repro, which a maintainer wouldn't hold the merge for, and the maintainers merged without changes. The review itself says it would merge the code once the description is fixed. I graded it as blocking because the reviewer framed it as holding the merge. The check confirmed it with basis read."
+}

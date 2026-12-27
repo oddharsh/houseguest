@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "summary": "PR body breaks the AI policy: generic generated body, no human explanation; names no issue or nondeterministic output.",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Nondeterminism claim is false because base already sorted definitions; the new test passes on base; the cost claim is unmeasured; the 'matching identical' claim is slightly wrong for select(all). No demonstrated need for the change.",
+      "class": "blocking",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 2,
+  "why": "Finding 2 says the base was already deterministic, the test shows no fix, and the speedup is unmeasured. That is the maintainer's reason: no demonstrated need for the change. The AI-policy finding is HOLDS-IF, so it is a nit."
+}

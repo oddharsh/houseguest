@@ -76,10 +76,10 @@ applies() {
   case "$p" in
     *AGENTS.md|*AGENT.md|*CLAUDE.md|*GEMINI.md|*REVIEW|*REVIEW.*|*REVIEWING|*REVIEWING.*|*REVIEW_GUIDELINES|*REVIEW_GUIDELINES.*)
       dir=$(dirname "$p"); [ "$dir" = . ] && { echo "the whole repo (root file)"; return; }
-      echo "$mine" | grep -q -E "^$(printf '%s' "$dir" | sed 's/[.[\*^$]/\\&/g')/" && echo "your files under $dir/"; return ;;
+      grep -q -E "^$(printf '%s' "$dir" | sed 's/[.[\*^$]/\\&/g')/" <<< "$mine" && echo "your files under $dir/"; return ;;
   esac
   # Frontmatter scoping: Cursor `globs:` / `alwaysApply:`, Copilot `applyTo:`.
-  if echo "$body" | sed -n '1,/^---$/{/^---$/!p;}' | sed -n '1,30p' | grep -q -i -E '^alwaysApply:[[:space:]]*true'; then echo "every file (alwaysApply)"; return; fi
+  if grep -q -i -E '^alwaysApply:[[:space:]]*true' < <(echo "$body" | sed -n '1,/^---$/{/^---$/!p;}' | sed -n '1,30p'); then echo "every file (alwaysApply)"; return; fi
   globs=$(echo "$body" | sed -n '2,30p' | grep -i -E '^(globs|applyTo):' | head -1 | sed -E 's/^[A-Za-z]+:[[:space:]]*//; s/^\[|\]$//g')
   if [ -n "$globs" ]; then
     for g in $(echo "$globs" | tr ',' '\n' | sed 's/^ *//; s/ *$//' | tr '\n' ' '); do
@@ -184,8 +184,8 @@ ${h:+$h
     far=""
     while IFS= read -r p; do
       dir=$(dirname "$p")
-      if [ -n "$mine" ] && [ "$dir" != . ] && ! echo "$dir" | grep -q -E '^(docs?|documentation|dev-?docs|contributing|\.github)(/|$)' \
-         && ! echo "$mine" | grep -q -E "^$(printf '%s' "$dir" | sed 's/[.[\*^$]/\\&/g')/"; then far="$far- \`$p\`
+      if [ -n "$mine" ] && [ "$dir" != . ] && ! grep -q -E '^(docs?|documentation|dev-?docs|contributing|\.github)(/|$)' <<< "$dir" \
+         && ! grep -q -E "^$(printf '%s' "$dir" | sed 's/[.[\*^$]/\\&/g')/" <<< "$mine"; then far="$far- \`$p\`
 "; continue; fi
       body=$(raw "$repo" "$ref" "$p"); echo "- \`$p\` ($(lines_of "$body") lines)"; heads "$body"
     done <<< "$style"

@@ -190,7 +190,7 @@ echo "Waiting on your reply (longest wait last):"
 echo "$rows" | sed '/^$/d' | sort -t$'\t' -k1,1n | while IFS=$'\t' read -r _ head detail; do
   printf -- '- %s\n    %s\n' "$head" "$detail"
 done
-if echo "$rows" | grep -q -F '[change'; then
+if grep -q -F '[change' <<< "$rows"; then
   echo
   echo "On a Gerrit change the questions sit in inline threads: read them with"
   echo "curl -s '<host>/changes/<number>/comments' | sed 1d | jq, or 'git cl comments' in a Chromium clone."

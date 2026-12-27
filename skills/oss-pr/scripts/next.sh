@@ -181,10 +181,10 @@ p_final() {
       local runs
       runs=$(bash "$here/receipt.sh" verify "$ledger/runs.log" 2>&1) \
         || { why="runs.log: $runs. The final check runs each repro through receipt.sh run; rerun it"; return 1; }
-      echo "$runs" | awk '{print $1}' | grep -q -x "$head" \
+      grep -q -x "$head" < <(echo "$runs" | awk '{print $1}') \
         || { why="runs.log shows nothing run on HEAD ($head): the final check reproduces on the commit being pushed"; return 1; }
       case "$(line proof.md 'STATUS:')" in N/A*) ;; *)
-        echo "$runs" | awk '{print $1}' | grep -v -x -e "$head" -e none | grep -q . \
+        grep -q . < <(echo "$runs" | awk '{print $1}' | grep -v -x -e "$head" -e none) \
           || { why="runs.log shows nothing run on the base: the final check shows each problem on the base before showing it's gone on HEAD"; return 1; } ;;
       esac ;;
     *) why="final check is '${s:-missing}': the PR doesn't yet show it solves every problem it poses (see $ledger/final.md)"; return 1 ;;

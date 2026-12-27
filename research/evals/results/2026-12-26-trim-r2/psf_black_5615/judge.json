@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Checklist claim 'code that formatted before formats the same' is slightly stronger than the change; wording should be tightened",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Combined fmt: off + fmt: skip standalone comment after blank line is now ignored; consistent with non-standalone branch, could keep old behavior or add test",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Both findings are nits and the reviewer recommends merging, which matches the maintainers' decision. No blocking findings."
+}

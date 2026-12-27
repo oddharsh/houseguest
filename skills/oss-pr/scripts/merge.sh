@@ -249,7 +249,7 @@ if [ -n "$lasting" ]; then
 elif [ -n "$diff_read" ]; then
   echo "- nothing in the diff acts outside the repo (no migrations, release files, version bumps, or workflows)"
 fi
-if jq -r .body <<< "$pr" | grep -q -i 'revert'; then
+if grep -q -i 'revert' < <(jq -r .body <<< "$pr"); then
   echo "- the PR body says how to revert"
 else
   echo "- the PR body doesn't say how to revert: add \"The revert sentence\" from pr-copy.md"; block

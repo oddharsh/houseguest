@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "summary": "Body's reproducibility claim is wrong: output was already sorted; test passes on base; no-op churn PR with no demonstrated need",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "The one real behavior change (select/negate 'all' order) is unmentioned and untested; body says behavior identical",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Body violates AI_POLICY (not in own words, unsupported claims)",
+      "class": "blocking",
+      "basis": "argued"
+    },
+    {
+      "summary": "Test comment mentions HashMap quirks in module no longer using HashMap",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 says the output was already deterministic, the test passes on base, and nothing shows a need for the change. That matches the maintainer's \"no demonstrated need\" reason."
+}

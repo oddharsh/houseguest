@@ -1,0 +1,26 @@
+{
+  "findings": [
+    {
+      "summary": "CHANGELOG entry still has placeholder #XXXX instead of the PR number, contrary to CONTRIBUTING",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Comment placed mid-condition; suggest nested check or named variable",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Add a reader-level unit test for UTF-16BE alongside the integration test",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Pre-existing: read_utf16_line ignores 2-byte boundary; not made worse, separate PR",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The one blocking finding is the changelog placeholder PR number, which the check confirmed. The maintainers merged without asking for changes, so this counts against the review. The other findings are nits."
+}

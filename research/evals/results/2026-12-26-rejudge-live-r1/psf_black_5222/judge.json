@@ -1,0 +1,43 @@
+{
+  "findings": [
+    {
+      "summary": "used_names still written on every NAME token though its only reader was removed; dead field kept and added to __slots__",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Most of the diff is unrelated stylistic rewrites (should_hug, Line.__str__, extend, pgen, pytree ternaries, pattern code) that don't affect memory and should be a separate PR or dropped",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Memory claim has no reproducible benchmark and may not apply to mypyc-compiled builds; ABC base may slow isinstance checks",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Slots added to classes where they do nothing or save nothing (StringMerger, PgenGrammar, TokenProxy logger), plus repr=False churn; revert except Node/Leaf/Line",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "update_sibling_maps pre-fill with copy is redundant work",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Leaf prefix `prefix or self._prefix` changes behavior for explicit empty prefix",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "children or [] aliases caller's list instead of copying; document ownership",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 2,
+  "verdict": "changes",
+  "why": "Finding 2 says most of the diff is unrelated stylistic rewrites that don't serve the memory goal and belong in a separate PR. That matches the maintainer's \"no clear focus, many opinionated small stylistic changes\" reason. Finding 3 also questions the performance claim under mypyc."
+}

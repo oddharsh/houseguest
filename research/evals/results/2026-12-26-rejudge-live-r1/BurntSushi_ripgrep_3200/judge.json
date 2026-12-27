@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "class": "blocking",
+      "basis": "read",
+      "summary": "The PR replaces the valid `\\b{end-half}` with invalid `{end-half}\\b`, which isn't a real assertion, and breaks the roff escaping. The docs were already correct."
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The single finding says the original `\\b{end-half}` is valid and the PR's `{end-half}\\b` is not a valid pattern. That is the maintainer's reason, and the check confirmed it."
+}

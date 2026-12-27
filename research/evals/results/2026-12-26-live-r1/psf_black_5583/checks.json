@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**1. The body's first example can't be formatted at all, and it doesn't contain the bug the PR fixes** (`pr-body.md:8`, `:16`)\n\n```python\nx = b'{\"name\": \"é\"}'   # JSON stored as bytes\n```\n\n- **It isn't valid Python.** A bytes literal may only contain ASCII characters, so this line raises `SyntaxError: bytes can only contain ASCII literal characters`. Black would reject it as unparseable; it would never reach the \"not equivalent to the source\" error the body shows.\n- **It has no `\\u`, `\\U` or `\\N{...}` in it.** So it can't show the case change the PR fixes.\n- **The `--fast` output doesn't show the change it claims.** Line 16 prints this line unchanged, but the body says `--fast` \"silently changes the values\".\n\nThis looks like `\\u00E9` was turned into `é` somewhere while the body was being written. It's the first thing a reviewer reads, and it reads as text nobody ran. The maintainer comments listed in `policy.md` (cobaltt7 on #5407, #5372, #5370, #5151) say AI use is allowed but \"we do expect you to look over what the AI did\". A broken lead example is exactly what those comments flag.\n\nFix: use `x = b'{\"name\": \"\\u00E9\"}'` in both the input and the `--fast` output. The output should show `\\u00E9` left as is on the input side and lowercased to `\\u00e9` by the unfixed Black. The `\\N{bullet}` line is fine as written.",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "pr-body.md:8 is `x = b'{\"name\": \"é\"}'` with raw UTF-8 bytes 303 251 inside a bytes literal (od -c). Python rejects that as a SyntaxError (\"bytes can only contain ASCII literal characters\"), and the line has no \\u, \\U or \\N escapes. pr-body.md:16 (the --fast output) is byte-identical, so the example shows no change, despite line 15's claim that it \"silently changes the values\". Only the \\N{bullet} line (9 → 17) shows the bug. Not run: the check is read-only."
+    }
+  ]
+}

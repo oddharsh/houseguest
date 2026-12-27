@@ -1,0 +1,43 @@
+{
+  "findings": [
+    {
+      "summary": "Feature duplicates what existing flags can do (rg -F -f with externally generated literals); no maintainer approval",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "No end-to-end test of --base64 through HiArgs; regression in fixed_strings forcing would pass",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Help text overpromises: says regex, claims match regardless of line wrap, implies arbitrary bytes",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Base64Mode enum duplicates Alphabet; use Option<Alphabet>",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Unneeded uniqueness test and capacity tuning",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "-x boundary flag silently yields nothing; undocumented",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Misc: module doc, long line, missing CHANGELOG",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 1,
+  "verdict": "changes",
+  "why": "Finding 1 says the feature can be done outside ripgrep by generating literals and using -F -f, which matches the maintainer's \"use a wrapper script\" reason. The check marked it HOLDS-IF, so it counts as a nit, but it still matches the maintainer's reason."
+}

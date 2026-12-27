@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "PR body's performance claims don't follow benches/README.md reporting rules (named benchmarks, affinity, LTO, per-run results; unexplained 3.3% slowdown)",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "AI policy: can't tell how autonomous the PR was; needs human to answer in own words",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer recommends merging. Its performance-reporting finding is HOLDS-IF, so I graded it a nit, and the AI-policy remark is speculative and also a nit."
+}

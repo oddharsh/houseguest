@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "-pnp test case passes with or without the fix; body claims coverage for all four combinations",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Four cases in one test; file convention is one test per case, split into three",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer recommends merge and raises only two nits, so there are no blocking findings."
+}

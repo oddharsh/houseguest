@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "Adds a third-party commercial vendor demo badge (Demoshell, with utm tracking) to README/PyPI; project doesn't control it and other badges are project infrastructure",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Badge line directly followed by --- renders as setext h2 and removes the horizontal rule",
+      "class": "blocking",
+      "basis": "argued"
+    },
+    {
+      "summary": "No changelog entry or skip-news request; changelog check fails",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding objects to advertising an externally run commercial demo badge in the README, which the project doesn't control. That matches the maintainer's reason of not advertising demos the core team doesn't maintain."
+}

@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "summary": "PR body claims to fix nondeterministic output, but definitions() was already sorted. The BTreeMap swap gives the same order, so the change has no demonstrated need. The only real change is the select(\"all\") order, which the body doesn't mention.",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "The PR body appears machine-written and so violates the AI policy. The reviewer cites generic boilerplate and a test comment that mentions a HashMap the diff removes.",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "The test doesn't check what changed. It passes before and after the PR, and it has a dead `build()` call.",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "The new test has formatting issues: a missing blank line before #[test] and a trailing blank line.",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 says the claimed nondeterminism problem didn't exist because the output was already sorted, and that the test shows nothing new. That is the maintainer's \"no demonstrated need, keep the status quo\" reason in substance."
+}

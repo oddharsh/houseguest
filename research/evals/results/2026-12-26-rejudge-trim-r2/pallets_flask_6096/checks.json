@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "0723d18deddf",
+  "checks": [
+    {
+      "finding": "**Missing changelog entry**\n\n- **Where:** CHANGES.rst. The diff changes `src/flask/app.py`, `src/flask/testing.py` and two test files, but no changelog.\n- **The rule:** the PR template at `.github/pull_request_template.md:23` says \"Add an entry in CHANGES.rst summarizing the change and linking to the issue.\" The drafted body still has that checklist inside the HTML comment, so it was never filled in.\n- **Why it matters:** this is a user-visible bug fix. IPv6 `SERVER_NAME` values in `app.run()` and the cookie domain in `session_transaction()` both behave differently now. The \"Unreleased\" section of CHANGES.rst lists comparable fixes, such as `:pr:6012`.\n- **Fix:** add a line under Version 3.2.0 / Unreleased that links `:issue:6093`.",
+      "verdict": "REFUTED",
+      "evidence": "The entry is in fact missing: CHANGES.rst on HEAD has no match for 6093/6096/IPv6/partition. But the rule the finding relies on makes the entry optional, not required. The template line it quotes (.github/pull_request_template.md:23) sits under \"Ensure each step in CONTRIBUTING.rst is complete\" (line 17-18). The org CONTRIBUTING it defers to says at docs/pallets/.github/CONTRIBUTING.md:102-103: \"Adding a changelog entry is optional, a maintainer will write one if you're not sure how to.\" Bash was unavailable, so I read the files at HEAD directly and did not run git diff."
+    }
+  ]
+}

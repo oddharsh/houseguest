@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "summary": "The edit replaces the valid `\\b{end-half}` with invalid `{end-half}\\b` in the man page; the original matched the code (WordStartHalf/WordEndHalf) and the new text is wrong, and it also breaks roff escaping. Close.",
+      "class": "blocking",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The single finding says the PR swaps a valid pattern `\\b{end-half}` for the invalid `{end-half}\\b`, which is the maintainer's reason. The check confirmed it."
+}

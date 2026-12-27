@@ -54,10 +54,10 @@ for f in "$root"/.github/workflows/*.y*ml; do
   echo "- $rel: ${hits% } (on: ${trig% })"
   if grep -q -E 'head\.repo\.full_name *== *github\.repository|github\.repository *== *github\.event\.pull_request\.head\.repo\.full_name|head\.repo\.fork *== *false|!github\.event\.pull_request\.head\.repo\.fork' "$f"; then
     echo "  - skips fork PRs: $(grep -n -m1 -E 'head\.repo\.full_name|head\.repo\.fork' "$f" | sed 's/^\([0-9]*\):[[:space:]]*/line \1: /' | cut -c1-140)"
-  elif ! printf '%s' "$trig" | grep -q -E 'pull_request_target|workflow_run' && grep -q -E 'secrets\.' "$f"; then
+  elif ! grep -q -E 'pull_request_target|workflow_run' <<< "$trig" && grep -q -E 'secrets\.' "$f"; then
     echo "  - runs on pull_request and uses secrets, which fork PRs don't get: the deploy step likely fails or skips on yours"
   fi
-  printf '%s' "$hits" | grep -q 'upload-artifact' && echo "  - uploads build artifacts: reviewers can download them from the run's summary page"
+  grep -q 'upload-artifact' <<< "$hits" && echo "  - uploads build artifacts: reviewers can download them from the run's summary page"
 done
 for c in vercel.json netlify.toml .readthedocs.yaml .readthedocs.yml render.yaml app.json chromatic.config.json; do
   [ -f "$root/$c" ] && { found=1; echo "- $c (the host's GitHub app may build previews without a workflow)"; }

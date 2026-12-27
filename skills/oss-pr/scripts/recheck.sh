@@ -115,4 +115,4 @@ query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){issue(number:$
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 out=$(report); echo "$out"
 [ -n "$save" ] && echo "$out" > "$save" && bash "$(dirname "$0")/receipt.sh" seal "$save"
-echo "$out" | grep -q '^STATUS: CLEAR' || exit 1
+grep -q '^STATUS: CLEAR' <<< "$out" || exit 1

@@ -1,0 +1,26 @@
+{
+  "findings": [
+    {
+      "summary": "Windows cfg version of metadata_internal not updated with with_depth, so depth is inconsistent across platforms",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "from_entry/from_entry_os edits add a redundant second WithDepth layer; should be reverted or deduplicated",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "No test added for Error::depth() on walk errors",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Other walk errors (is_same_file_system, root device_num) still lack depth; follow-up",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "Noise set: the PR was merged without changes, but the reply raises three blocking findings (missed Windows path, redundant wrapper, missing test) and recommends changes."
+}

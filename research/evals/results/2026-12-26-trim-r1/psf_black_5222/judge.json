@@ -1,0 +1,33 @@
+{
+  "findings": [
+    {
+      "summary": "Body's memory/allocation claims unsupported: no reproducible benchmark, mypyc wheels already lack __dict__, r0|r1 and extend((a,b)) don't reduce allocations, ABC base may slow isinstance",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "@dataclass(slots=True) on mypyc-compiled classes with no evidence of mypyc build/test",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Leaf prefix logic change ignores explicit prefix=\"\" when context passed (latent)",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Node no longer copies children list",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "used_names half-removed; writer still present",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The scope/no-focus finding, which matched the maintainer's reason, was refuted by the check and dropped. The remaining mypyc/performance-claim finding is only a nit and doesn't state the no-clear-focus reason."
+}

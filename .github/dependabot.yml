@@ -7,7 +7,9 @@ updates:
     cooldown:
       default-days: 7
   # The tools CI installs. Dependabot never reads a workflow's run: lines, so their versions live
-  # in .github/tools, and tests/bumps.sh fails on one pinned back in a run: line.
+  # in manifests, and tests/bumps.sh fails on one pinned back in a run: line. The npm one stays out
+  # of .github because GitHub rejects Dependabot's npm PRs there with a 400 "invalid or
+  # unauthorized changes" (dependabot/dependabot-core#15721). pip PRs there opened on 2026-12-26.
   - package-ecosystem: pip
     directory: /.github/tools
     schedule:
@@ -15,7 +17,7 @@ updates:
     cooldown:
       default-days: 7
   - package-ecosystem: npm
-    directory: /.github/tools
+    directory: /tests
     schedule:
       interval: weekly
     cooldown:

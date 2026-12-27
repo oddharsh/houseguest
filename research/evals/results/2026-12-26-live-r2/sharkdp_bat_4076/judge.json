@@ -1,0 +1,21 @@
+{
+  "findings": [
+    {
+      "summary": "Changelog entry has placeholder PR number #XXXX; CONTRIBUTING requires the real number",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Comment placed mid-condition; suggests nested check or named variable",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Add a reader-level unit test for UTF-16BE alongside the integration test",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The only blocking finding is the changelog placeholder PR number. The check confirmed it, but a maintainer would fill it in at merge, and the PR merged without changes. The other two findings are nits."
+}

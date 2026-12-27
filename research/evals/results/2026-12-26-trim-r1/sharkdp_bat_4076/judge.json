@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "CHANGELOG entry has placeholder `see #XXXX`; needs real PR number",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Pre-existing: read_utf16_line doesn't check character boundary on later lines; not changed by PR",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer found no blocking issues and recommended merging, which matches the outcome. It raised only two nits: the changelog placeholder and a pre-existing issue."
+}

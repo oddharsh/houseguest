@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "No CHANGES.rst entry for the IPv6 SERVER_NAME / session_transaction fix",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only finding is the missing changelog entry. CONTRIBUTING makes it optional and a maintainer can write one, so it doesn't block a merge. The reviewer recommends holding the merge for it, so the verdict is changes."
+}

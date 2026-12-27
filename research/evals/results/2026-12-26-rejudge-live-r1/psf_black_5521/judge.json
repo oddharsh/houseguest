@@ -1,0 +1,26 @@
+{
+  "findings": [
+    {
+      "summary": "PR guards only the _prefer_paren_wrap_match path; the root bug (StringSplitter removes leaf before max_break_width bail) remains, other paths still open; suggests reordering in do_transform",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "New helper _wrapped_line_can_fit nearly duplicates existing depth check and copies StringSplitter arithmetic with no link",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Test doesn't cover the deeply nested default-line-length case claimed in body",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Body's evidence (1,486 files, etc.) can't be verified from the PR",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only Important finding was checked as PRE-EXISTING, so it counts as a nit. The other findings are nits too. The maintainers merged the PR without changes."
+}

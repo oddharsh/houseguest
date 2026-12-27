@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "0723d18deddf",
+  "checks": [
+    {
+      "finding": "**1. Two drafting files are committed: `pullrequest.txt` (210 lines) and `purpose.txt` (15 lines).**\n- `purpose.txt` is a prompt someone wrote for a tool: \"I want to: Add a new CLI flag… Files to modify: crates/cli/src/args.rs … crates/searcher/src/searcher/glue.rs … Add tests\". The diff never touches two of the files it lists.\n- `pullrequest.txt` is a second, much longer machine-written PR description. It walks through every function signature, and it claims \"Catches invalid values via an error\" for `test_suppress_error`, which never tests an invalid value (`defs.rs:204-214`).\n- Fix: delete both files from the branch.",
+      "verdict": "CONFIRMED",
+      "evidence": "The PR commits both drafting files, and each detail the finding gives checks out.\n\n- **Both files are in the diff.** `git diff --stat base...HEAD` shows `pullrequest.txt | 210 +++` and `purpose.txt | 15 +++`.\n- **`purpose.txt` is a tool prompt.** It begins \"I want to: Add a new CLI flag called --suppress-error…\" and lists the files to modify: `crates/cli/src/args.rs`, `crates/core/main.rs` and `crates/searcher/src/searcher/glue.rs`.\n- **Two of those files are untouched.** The diff never changes `args.rs` or `glue.rs`; its changes are under `crates/core/` (`flags/`, `main.rs`, `messages.rs`).\n- **The \"invalid values\" claim is false.** `pullrequest.txt:164-169` says `test_suppress_error()` \"Catches invalid values via an error.\" The test at `crates/core/flags/defs.rs:205-214` only parses `[\"--suppress-error\", \"permission\"]` and `[\"--suppress-error=nopermission\"]` and asserts `Some(PermissionSilence)` and `Some(PermissionSkip)`. It never tries an invalid value.\n\nThe finding text also included findings 2–5 as appended strings. I only checked finding 1."
+    }
+  ]
+}

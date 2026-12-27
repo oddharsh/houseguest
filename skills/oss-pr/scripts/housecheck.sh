@@ -8,7 +8,8 @@
 #   W  whitespace, final newlines, indentation style, line length
 #   C  comments: narration, placement unlike the file's, density above the file's
 #   S  structure: new public symbols, constants that already exist, removed guards,
-#      test assertions the file doesn't use, formatting-only changes
+#      test assertions the file doesn't use, formatting-only changes, assertions deleted from
+#      or changed in tests the base already had
 #   K  changelog and commits: missing or long changesets, commit subject format
 #   L  license headers that neighboring files carry
 #   Z  size and scope (references/lean.md): a diff larger than 75% of PRs merged here,
@@ -48,10 +49,12 @@ ack="$ledger/house-ack.md"; [ -f "$ack" ] || : > "$ack"
 tmp=$(mktemp -d); trap '[ -n "${HOUSE_DEBUG:-}" ] && cp -R "$tmp" "$HOUSE_DEBUG"; rm -rf "$tmp"' EXIT
 
 GEN_RE='(^|/)(__snapshots__|dist|build|vendor|third_party|node_modules|generated|gen)/|\.snap$|\.min\.[a-z]+$|(^|/)(pnpm-lock\.yaml|package-lock\.json|yarn\.lock|Cargo\.lock|go\.sum|poetry\.lock|uv\.lock|Gemfile\.lock|bun\.lockb?)$'
-changed=$(git diff --name-only --diff-filter=ACMR "$mb" HEAD | grep -v -E "$GEN_RE" | while IFS= read -r f; do [ -f "$f" ] && head -5 "$f" | grep -q -E '@generated|DO NOT EDIT|auto-?generated' && continue; echo "$f"; done)
+changed=$(git diff --name-only --diff-filter=ACMR "$mb" HEAD | grep -v -E "$GEN_RE" | while IFS= read -r f; do [ -f "$f" ] && grep -q -E '@generated|DO NOT EDIT|auto-?generated' < <(head -5 "$f") && continue; echo "$f"; done)
 added_files=$(git diff --name-only --diff-filter=A "$mb" HEAD)
 alladded=$(git diff -U0 "$mb" HEAD | grep -E '^\+[^+]' | sed 's/^+//')   # every added line, any file
-[ -n "$changed" ] || { echo "housecheck.sh: no changes against $base"; exit 0; }
+is_test() { grep -q -E '(^|/)(tests?|__tests__|spec|testdata)/|[._-](test|spec)\.[a-z]+$|_test\.(go|py|rs)$|(^|/)test_[^/]+\.py$' <<< "$1"; }
+gone_test=$(git diff -M --name-only --diff-filter=D "$mb" HEAD | while IFS= read -r f; do is_test "$f" && { echo "$f"; break; }; done)
+[ -n "$changed$gone_test" ] || { echo "housecheck.sh: no changes against $base"; exit 0; }
 
 : > "$tmp/out"; fails=0; flags=0; acked=0; notrun=0
 key() { printf '%s:%s:%s' "$1" "$2" "$(printf '%s' "$3" | cksum | cut -d' ' -f1)"; }
@@ -84,7 +87,6 @@ csyn() {  # comment syntax for a file: "//", "#", "--", or ""
     *) case "$(basename "$1")" in Makefile|Dockerfile|*.mk) echo "#" ;; *) echo "" ;; esac ;;
   esac
 }
-is_test() { echo "$1" | grep -q -E '(^|/)(tests?|__tests__|spec|testdata)/|[._-](test|spec)\.[a-z]+$|_test\.(go|py|rs)$|(^|/)test_[^/]+\.py$'; }
 # added lines of a file as "lineno<TAB>text"
 added() { git diff -U0 "$mb" HEAD -- "$1" | awk '/^@@/{split($3,a,","); n=substr(a[1],2)+0; next} /^\+\+\+/{next} /^\+/{print n "\t" substr($0,2); n++}'; }
 removed() { git diff -U0 "$mb" HEAD -- "$1" | awk '/^---/{next} /^-/{print substr($0,2)}'; }
@@ -101,8 +103,8 @@ toolfiles() {  # toolfiles <tool> [all]: changed files that tool understands and
     rubocop) re='rb' ;; ktlint) re='kt|kts' ;; markdownlint) re='md|mdx' ;; *) re='.*' ;;
   esac
   for f in $changed; do
-    [ -f "$f" ] && echo "$f" | grep -q -i -E "\.($re)$" || continue
-    if [ -n "$sc" ]; then echo "$f" | grep -q -i -E "\.(${sc%%	*})$" || continue; fi
+    [ -f "$f" ] && grep -q -i -E "\.($re)$" <<< "$f" || continue
+    if [ -n "$sc" ]; then grep -q -i -E "\.(${sc%%	*})$" <<< "$f" || continue; fi
     printf '%s ' "$f"
   done
 }
@@ -161,7 +163,7 @@ while IFS=$'\t' read -r name cmd; do
   hits=0
   while IFS=: read -r path ln _ msg; do
     [ -n "$path" ] || continue
-    added "$path" | cut -f1 | grep -q -x -F "$ln" || continue
+    grep -q -x -F "$ln" < <(added "$path" | cut -f1) || continue
     hits=$((hits + 1))
     case "$name" in
       ruff) text=$(echo "$msg" | sed -E "s/^ +//; s/ \[\*\]//; s/^([A-Z]+[0-9]+) /\1 at line $ln: /") ;;   # " F401 [*] message"
@@ -189,8 +191,8 @@ for f in $changed; do
   case " $owned " in *" $f "*) continue ;; esac
   if git show "$mb:$f" >/dev/null 2>&1; then
     tabs=$(git show "$mb:$f" | grep -c $'^\t'); spaces=$(git show "$mb:$f" | grep -c '^  ')
-    if [ "$spaces" -gt $((tabs * 4 + 5)) ] && echo "$a" | cut -f2- | grep -q $'^\t'; then emit FLAG W3 "$f" "tab-indented lines in a space-indented file"; fi
-    if [ "$tabs" -gt $((spaces * 4 + 5)) ] && echo "$a" | cut -f2- | grep -q '^  [^ *]'; then emit FLAG W3 "$f" "space-indented lines in a tab-indented file"; fi
+    if [ "$spaces" -gt $((tabs * 4 + 5)) ] && grep -q $'^\t' < <(echo "$a" | cut -f2-); then emit FLAG W3 "$f" "tab-indented lines in a space-indented file"; fi
+    if [ "$tabs" -gt $((spaces * 4 + 5)) ] && grep -q '^  [^ *]' < <(echo "$a" | cut -f2-); then emit FLAG W3 "$f" "space-indented lines in a tab-indented file"; fi
   fi
   lim="${cfg_width:-$maxlen}"
   if [ -z "$lim" ] && git show "$mb:$f" >/dev/null 2>&1; then
@@ -215,9 +217,9 @@ for f in $changed; do
   code_new=$(echo "$a" | cut -f2- | grep -v -E "^[[:space:]]*($s|$)" | wc -l | tr -d ' ')
   echo "$a" | while IFS=$'\t' read -r ln text; do
     body=$(printf '%s\n' "$text" | awk -v s="$s" '{ sub(/^[[:space:]]*/, ""); while (index($0, s) == 1) $0 = substr($0, length(s) + 1); sub(/^!?[[:space:]]*/, ""); print }')
-    echo "$text" | grep -q -E "^[[:space:]]*$s" || continue
-    echo "$body" | grep -q -i -E "$NARR" && echo "C1	$ln	narrating comment: \"$(echo "$body" | cut -c1-80)\""
-    echo "$body" | grep -q -i -E '(per|from) (the )?(review|issue|discussion|conversation|chat)|as (discussed|requested|suggested)|(claude|chatgpt|copilot|llm|the ai)\b' && echo "C1	$ln	comment refers to the conversation or tooling: \"$(echo "$body" | cut -c1-80)\""
+    grep -q -E "^[[:space:]]*$s" <<< "$text" || continue
+    grep -q -i -E "$NARR" <<< "$body" && echo "C1	$ln	narrating comment: \"$(echo "$body" | cut -c1-80)\""
+    grep -q -i -E '(per|from) (the )?(review|issue|discussion|conversation|chat)|as (discussed|requested|suggested)|(claude|chatgpt|copilot|llm|the ai)\b' <<< "$body" && echo "C1	$ln	comment refers to the conversation or tooling: \"$(echo "$body" | cut -c1-80)\""
   done > "$tmp/c1"
   while IFS=$'\t' read -r code ln msg; do [ -n "$code" ] && emit FLAG "$code" "$f:$ln" "$msg"; done < "$tmp/c1"
   # C4: a comment block sitting above a multi-line list whose items it explains
@@ -245,6 +247,8 @@ for f in $changed; do
 done
 
 # --- S: structure -----------------------------------------------------------------
+MATCHER_RE='\.(to[A-Z][A-Za-z]+|matchSnapshot|toMatchInlineSnapshot)\('
+CALL_RE='\bassert\.[a-z][A-Za-z_]*\(|\bassert(_eq|_ne|_matches)?!\(|\bself\.assert[A-Z][A-Za-z]*\(|\bt\.(Errorf|Fatalf|Error|Fatal)\(|\brequire\.[A-Z][A-Za-z]*\(|\bassert[A-Z][A-Za-z]*\(|\bexpect\(.*\)\.to\.[a-z]+'
 for f in $changed; do
   [ -f "$f" ] || continue
   a=$(added "$f"); r=$(removed "$f")
@@ -260,7 +264,7 @@ for f in $changed; do
   if [ -n "$pub" ] && ! is_test "$f"; then
     echo "$a" | cut -f2- | grep -E "$pub" | grep -v -F -x -f <(echo "$r") | head -4 | while IFS= read -r l; do
       sym=$(echo "$l" | grep -o -E '(function|const|let|class|type|interface|enum|fn|struct|trait|mod|static|def|var)[[:space:]]+[A-Za-z0-9_$]+' | head -1 | awk '{print $2}')
-      [ -n "$sym" ] && git show "$mb:$f" 2>/dev/null | grep -q -w -- "$sym" && continue
+      [ -n "$sym" ] && grep -q -w -- "$sym" < <(git show "$mb:$f" 2>/dev/null) && continue
       echo "S1	new public symbol: \`$(echo "$l" | sed 's/^[[:space:]]*//' | cut -c1-90)\`. Check how neighbors expose things (an inline option type, an internal helper) before making it public"
     done > "$tmp/s1"
     while IFS=$'\t' read -r code msg; do [ -n "$code" ] && emit FLAG "$code" "$f" "$msg"; done < "$tmp/s1"
@@ -274,26 +278,27 @@ for f in $changed; do
   # Removed guards. A condition that reappears anywhere in the diff moved (into another function or
   # file) and stays; an `if` whose condition changed in place is the change itself, noted with both
   # versions. Only a condition that's gone everywhere is flagged.
+  # Each pair is two lines, old then new: a newline is the one separator no source line contains.
   changed_ifs=$(git diff -U0 "$mb" HEAD -- "$f" | awk '
     function isg(s) { return s ~ /^[ \t]*(\}[ \t]*)?(else[ \t]+)?(if|elif|guard|unless)([ \t(]|$)/ }
     function ind(s) { match(s, /^[ \t]*/); return RLENGTH }
-    function flush(  i, j) { for (i = 1; i <= nr; i++) if (isg(rm[i])) for (j = 1; j <= na; j++) if (isg(ad[j]) && !used[j] && ind(rm[i]) == ind(ad[j])) { print rm[i] "\t" ad[j]; used[j] = 1; break }
+    function flush(  i, j) { for (i = 1; i <= nr; i++) if (isg(rm[i])) for (j = 1; j <= na; j++) if (isg(ad[j]) && !used[j] && ind(rm[i]) == ind(ad[j])) { print rm[i]; print ad[j]; used[j] = 1; break }
                              nr = 0; na = 0; split("", rm); split("", ad); split("", used) }
     /^@@/ { flush(); next } /^---|^\+\+\+/ { next }
     /^-/ { rm[++nr] = substr($0, 2) } /^\+/ { ad[++na] = substr($0, 2) }
     END { flush() }')
-  [ -n "$changed_ifs" ] && echo "$changed_ifs" | head -3 | while IFS=$'\t' read -r o n; do
+  [ -n "$changed_ifs" ] && echo "$changed_ifs" | head -6 | while IFS= read -r o && IFS= read -r n; do
     emit OK S3 "$f" "\`$f\` condition changed: \`$(echo "$o" | sed 's/^[[:space:]]*//' | cut -c1-80)\` became \`$(echo "$n" | sed 's/^[[:space:]]*//' | cut -c1-80)\`; say why in the PR if it isn't the point of the change"
   done
   guards=$(echo "$r" | grep -E '^[[:space:]]*(if|guard|unless|elif|else if|} else if)\b|^[[:space:]]*if[[:space:]]*\(' | grep -v -F -x -f <(echo "$a" | cut -f2-) | while IFS= read -r g; do
-    [ -n "$changed_ifs" ] && echo "$changed_ifs" | cut -f1 | grep -q -x -F -- "$g" && continue
+    [ -n "$changed_ifs" ] && grep -q -x -F -- "$g" < <(echo "$changed_ifs" | awk 'NR % 2') && continue
     cond=$(echo "$g" | sed -E 's/^[[:space:]]*(\}[[:space:]]*)?(else[[:space:]]+)?(if|elif|guard|unless)[[:space:]]*\(?//; s/\)?[[:space:]]*(\{|:|then|return.*)?[[:space:]]*$//' | cut -c1-60)
-    [ -n "$cond" ] && echo "$alladded" | grep -q -F -- "$cond" && continue
+    [ -n "$cond" ] && grep -q -F -- "$cond" <<< "$alladded" && continue
     echo "$g"
   done | head -3)
   [ -n "$guards" ] && emit FLAG S3 "$f" "removed condition(s): $(echo "$guards" | sed 's/^[[:space:]]*//' | tr '\n' ' ' | cut -c1-160). Restore the condition around your new code (the old body may be gone; the check stays). Only a test in your diff that fails with that condition wrapping your new code justifies dropping it; name it in the ack"
   if is_test "$f" && git show "$mb:$f" >/dev/null 2>&1; then
-    forms() { grep -o -E '\.(to[A-Z][A-Za-z]+|matchSnapshot|toMatchInlineSnapshot)\(|\bassert\.[a-z][A-Za-z_]*\(|\bassert(_eq|_ne|_matches)?!\(|\bself\.assert[A-Z][A-Za-z]*\(|\bt\.(Errorf|Fatalf|Error|Fatal)\(|\brequire\.[A-Z][A-Za-z]*\(|\bassert[A-Z][A-Za-z]*\(|\bexpect\(.*\)\.to\.[a-z]+' | sed -E 's/\($//' | sort -u; }
+    forms() { grep -o -E "$MATCHER_RE|$CALL_RE" | sed -E 's/\($//' | sort -u; }
     new=$(echo "$a" | cut -f2- | forms); old=$(git show "$mb:$f" | forms)
     if [ -n "$old" ]; then
       novel=$(comm -23 <(echo "$new") <(echo "$old") | tr '\n' ' ')
@@ -308,6 +313,97 @@ for f in $changed; do
     emit FLAG S5 "$f" "formatting-only change; revert it unless the formatter requires it"
   fi
 done
+
+# S6: assertions the base's tests made that nothing in the diff makes now. Whole statements are
+# compared, since a formatter often puts the expected value on a line of its own, and a statement
+# that turns up in any changed file moved. A renamed test is compared with its old path. A deleted
+# one counts as losing every assertion, since deleting the file is the shortest way to weaken it.
+# Beyond S4's forms: bare asserts, pytest, testify, RSpec, minitest, Swift, Zig, and C++. A matcher
+# counts only after expect( or a closing bracket, because .toString( looks like one.
+ASSERT_RE="$CALL_RE|^[[:space:]]*[])}]+(\.(not|rejects|resolves))*$MATCHER_RE"'|^[[:space:]]*assert[[:space:](]|(^|[^.A-Za-z0-9_])expect(TypeOf|\.soft|\.poll)?[(<]|\btesting\.expect|\bassert\.[A-Z][A-Za-z]*\(|\b(assert|refute)_[a-z0-9_]+!?[[:space:](]|\bpytest\.raises\(|\b(XCTAssert|EXPECT_|ASSERT_)[A-Za-z_]*\(|#(expect|require)\('
+asserts() {  # asserts FILE < its content: "first line<TAB>last line<TAB>key<TAB>text" per assertion
+  cat > "$tmp/src"; grep -a -n -E "$ASSERT_RE" "$tmp/src" | cut -d: -f1 > "$tmp/starts"
+  [ -s "$tmp/starts" ] || return 0
+  # The key has no whitespace, comments, or trailing commas, so re-indenting or re-wrapping keeps it.
+  awk -v s="$(csyn "$1")" '
+    function scan(l,   i, c) {
+      for (i = 1; i <= length(l); i++) {
+        c = substr(l, i, 1)
+        if (q != "") {
+          if (c == "\\") { key = key substr(l, i, 2); i++ }
+          else if (substr(l, i, length(q)) == q) { key = key q; i += length(q) - 1; q = "" }
+          else key = key c
+          continue
+        }
+        if (s != "" && substr(l, i, length(s)) == s && (i == 1 || substr(l, i - 1, 1) ~ /[ ;]/)) break
+        if (c == " ") continue
+        if (c ~ /["\047`]/) { q = c; if (substr(l, i, 3) == c c c) { q = c c c; i += 2 } key = key q; continue }
+        if (c == "," && depth == 1) comma = 1
+        if (c ~ /[(\[{]/) depth++
+        if (c ~ /[)\]}]/) { depth--; sub(/,$/, "", key) }
+        key = key c
+      }
+      if (q == "\"" || q == "\047") q = ""   # only backtick and triple-quoted strings span lines
+    }
+    function statement(i,   j, callback) {   # sets key, text, and last for the assertion starting on line i
+      callback = line[i] ~ /(=>|\)|->) *\{$/ || line[i] ~ /\{ *\|[^|]*\|$/   # its body has assertions of its own
+      for (j = i; j <= n && j < i + 200; j++) {
+        if (j == i) { key = text = q = ""; depth = comma = 0 }
+        scan(line[j]); text = text (j == i ? "" : " ") line[j]; last = j
+        if (callback || (depth <= 0 && q == "" && line[j + 1] !~ /^\.[A-Za-z]/)) return
+      }
+      key = q = ""; depth = 0; scan(line[i]); text = line[i]; last = i   # the scan misread a bracket: keep one line
+    }
+    NR == FNR { starts[$1]; next }
+    { gsub(/[\t\r]/, " "); sub(/^ +/, ""); sub(/ +$/, ""); line[n = FNR] = $0 }
+    END {
+      for (i = 1; i <= n; i = last + 1) {
+        last = i
+        if (!(i in starts) || (s != "" && index(line[i], s) == 1) || line[i] ~ /^([a-z]+(\([a-z]+\))? +)*(def|fn|func|function) /) continue
+        first = i
+        # Go: the condition above t.Errorf is the assertion, and its message can change.
+        if (line[i] ~ /^t\.(Error|Fatal)f?\(/ && line[i - 1] ~ /^(} else )?if /) { key = q = ""; scan(text = line[--first]) }
+        else statement(i)
+        sub(/;$/, "", key)
+        # Black wraps a long assert in parentheses. A comma inside makes it a tuple, which always passes.
+        if (line[first] == "assert (" && !comma && key ~ /\)$/) { sub(/\(/, "", key); sub(/\)$/, "", key) }
+        print first "\t" last "\t" key "\t" text
+      }
+    }' "$tmp/starts" "$tmp/src"
+}
+git diff -M --name-status "$mb" HEAD | grep -v -E "$GEN_RE" | while IFS=$'\t' read -r st old new; do
+  [ -n "$new" ] || new="$old"
+  t=0; is_test "$old" && t=1
+  git diff -M -U0 "$mb" HEAD -- "$old" "$new" | awk -v f="$old" '/^@@/ { split(substr($2, 2), a, ","); split(substr($3, 2), b, ","); print "H\t" f "\t" a[1] "\t" (a[2] == "" ? 1 : a[2]) "\t" b[1] "\t" (b[2] == "" ? 1 : b[2]) }'
+  case "$st" in A*) ;; *) git show "$mb:$old" | asserts "$old" | awk -v p="O	$old	$t	" '{ print p $0 }' ;; esac
+  case "$st" in D*) ;; *) git show "HEAD:$new" | asserts "$new" | awk -v p="N	$old	$t	" '{ print p $0 }' ;; esac
+done > "$tmp/asserts"
+awk -F'\t' '
+  function clip(x) { return length(x) > 150 ? substr(x, 1, 150) "..." : x }
+  function common(x, y,   i) { for (i = 1; i <= length(x) && substr(x, i, 1) == substr(y, i, 1); i++); return i }
+  $1 == "H" { if (!($2 in nh)) files[++nf] = $2; nh[$2]++; h[$2, nh[$2]] = $3 "\t" ($3 + $4 - 1) "\t" $5 "\t" ($5 + $6 - 1); next }
+  { n++; side[n] = $1; test[n] = $3; from[n] = $4; to[n] = $5; key[n] = $6; text[n] = $7; of[$2, ++no[$2]] = n; net[$6] += ($1 == "O" ? 1 : -1) }
+  END {
+    for (i = 1; i <= nf; i++) {
+      f = files[i]; count = 0; msg = ""
+      for (j = 1; j <= nh[f]; j++) {
+        split(h[f, j], r, "\t"); nl = ng = 0
+        for (k = 1; k <= no[f]; k++) {
+          a = of[f, k]; if (used[a]) continue
+          if (side[a] == "O" && test[a] && net[key[a]] > 0 && from[a] <= r[2] && to[a] >= r[1]) { lost[++nl] = a; used[a] = 1; net[key[a]]--; by[a] = "" }
+          if (side[a] == "N" && net[key[a]] < 0 && from[a] <= r[4] && to[a] >= r[3]) { gained[++ng] = a; used[a] = 1; net[key[a]]++ }
+        }
+        for (g = 1; g <= ng; g++) {   # each new assertion replaces the lost one it shares the longest start with
+          best = 0
+          for (k = 1; k <= nl; k++) if (by[lost[k]] == "" && (c = common(key[lost[k]], key[gained[g]])) > best) { best = c; pick = lost[k] }
+          if (best) by[pick] = text[gained[g]]
+        }
+        for (k = 1; k <= nl; k++) if (++count <= 5) msg = msg (msg == "" ? "" : "; ") "`" clip(text[lost[k]]) "` " (by[lost[k]] == "" ? "deleted" : "replaced by `" clip(by[lost[k]]) "`")
+      }
+      if (count) print f "\t" count "\t" msg (count > 5 ? "; and " count - 5 " more" : "")
+    }
+  }' "$tmp/asserts" > "$tmp/s6"
+while IFS=$'\t' read -r f n msg; do emit FLAG S6 "$f" "$n assertion(s) the base makes are gone: $msg. Restore them and fix the code, or ack with the behavior change that makes the old ones wrong, or where the same check lives now"; done < "$tmp/s6"
 
 # S2b: a literal list repeated where a named constant already holds it
 for f in $changed; do added "$f" | sed "s#^#$f	#"; done | awk -F'\t' '
@@ -324,9 +420,10 @@ for f in $changed; do added "$f" | sed "s#^#$f	#"; done | awk -F'\t' '
   }' | while IFS=$'\t' read -r kind loc nm lst; do
     printf '%s\t%s\t%s\t%s\n' "$kind" "$loc" "$nm" "$(printf '%s' "$lst" | tr '\034' '\n' | sed '/^$/d' | sort -u | tr '\n' '|')"
   done > "$tmp/lists"
-awk -F'\t' '$1=="N"{n[$4]=$3" in "$2} $1=="I"{i[NR]=$0} END{for (k in i){split(i[k],p,"\t"); if (p[4] in n) print p[2] "\t" n[p[4]]}}' "$tmp/lists" | while IFS=$'\t' read -r loc named; do
+awk -F'\t' '$1=="N"{n[$4]=$3" in "$2} $1=="I"{i[NR]=$0} END{for (k in i){split(i[k],p,"\t"); if (p[4] in n) print p[2] "\t" n[p[4]]}}' "$tmp/lists" > "$tmp/s2b"
+while IFS=$'\t' read -r loc named; do
   emit FLAG S2 "$loc" "inline list repeats the one named $named; import and reuse it"
-done
+done < "$tmp/s2b"
 
 # --- K: changelog and commits ---------------------------------------------------------
 if git ls-tree -d "$mb" .changeset >/dev/null 2>&1 && [ -n "$(git ls-tree "$mb" .changeset/)" ]; then
@@ -349,7 +446,7 @@ for p in '^[a-z]+(\([^)]+\))?!?: ' '^[a-z0-9._/-]+: ' '^\[[^]]+\] ' '^(Fixed|Ref
   n=$(echo "$subj" | grep -c -E "$p"); [ "$tot" -gt 10 ] && [ $((n * 10)) -ge $((tot * 6)) ] && { pat="$p"; break; }
 done
 if [ -n "$pat" ]; then
-  git log --no-merges --format=%s "$mb..HEAD" | while IFS= read -r s; do echo "$s" | grep -q -E "$pat" || echo "K2	commit \"$(echo "$s" | cut -c1-80)\" doesn't follow the repo's subject pattern \`$pat\`"; done > "$tmp/k2"
+  git log --no-merges --format=%s "$mb..HEAD" | while IFS= read -r s; do grep -q -E "$pat" <<< "$s" || echo "K2	commit \"$(echo "$s" | cut -c1-80)\" doesn't follow the repo's subject pattern \`$pat\`"; done > "$tmp/k2"
   while IFS=$'\t' read -r code msg; do [ -n "$code" ] && emit FLAG "$code" "(commits)" "$msg"; done < "$tmp/k2"
 fi
 
@@ -359,8 +456,8 @@ for f in $added_files; do
   # A literal suffix match: grep -E reads the + in .c++ as a quantifier and errors.
   sib=$(git ls-tree --name-only "$mb" "$d/" 2>/dev/null | awk -v e=".$e" 'substr($0, length($0) - length(e) + 1) == e' | head -12)
   n=0; h=0
-  for s in $sib; do n=$((n+1)); git show "$mb:$s" 2>/dev/null | head -5 | grep -q -i -E 'SPDX-License-Identifier|copyright|licensed under' && h=$((h+1)); done
-  if [ "$n" -ge 3 ] && [ $((h * 10)) -ge $((n * 8)) ] && ! head -5 "$f" | grep -q -i -E 'SPDX-License-Identifier|copyright|licensed under'; then
+  for s in $sib; do n=$((n+1)); grep -q -i -E 'SPDX-License-Identifier|copyright|licensed under' < <(git show "$mb:$s" 2>/dev/null | head -5) && h=$((h+1)); done
+  if [ "$n" -ge 3 ] && [ $((h * 10)) -ge $((n * 8)) ] && ! grep -q -i -E 'SPDX-License-Identifier|copyright|licensed under' < <(head -5 "$f"); then
     emit FLAG L1 "$f" "$h of $n neighboring .$e files open with a license header; this new file doesn't"
   fi
 done
@@ -370,7 +467,7 @@ done
 slug=$(git remote get-url upstream 2>/dev/null || git remote get-url origin 2>/dev/null)
 slug=$(echo "$slug" | sed -E 's#^(git@|ssh://git@|https?://)github\.com[:/]##; s#\.git$##')
 stats="$ledger/lean-stats.json"
-if [ ! -s "$stats" ] && echo "$slug" | grep -q -E '^[^/]+/[^/]+$'; then
+if [ ! -s "$stats" ] && grep -q -E '^[^/]+/[^/]+$' <<< "$slug"; then
   me=$(gh api user --jq .login 2>/dev/null)
   gh pr list -R "$slug" --state merged --limit 100 --json additions,deletions,changedFiles,author 2>/dev/null \
     | jq -c --arg me "$me" '[.[] | select((.author.is_bot // false) | not) | select((.author.login // "") | test("\\[bot\\]$|^app/|dependabot|renovate|github-actions|changeset|release-please"; "i") | not) | select(.author.login != $me)]
@@ -387,7 +484,7 @@ if [ -s "$stats" ] && [ "$(jq -r '.n // 0' "$stats")" -gt 0 ]; then
 else emit OK Z1 "" "$lines changed lines in $nfiles files (couldn't learn the repo's merged-PR sizes)"; fi
 # Z2: more than one concern. Source files in unrelated packages, or more than one changeset.
 area() { echo "$1" | awk -F/ '{ if ($1 ~ /^(packages|crates|apps|libs|plugins|extensions|services|modules|components|tools)$/ && NF > 2) print $1 "/" $2; else if (NF > 1) print $1; else print "(root)" }'; }
-areas=$(for f in $changed; do is_test "$f" && continue; echo "$f" | grep -q -i -E '\.(md|mdx|rst|txt|snap)$|^\.changeset/|(^|/)(CHANGELOG|package\.json|Cargo\.toml|go\.mod|pyproject\.toml)' && continue; area "$f"; done | sort -u)
+areas=$(for f in $changed; do is_test "$f" && continue; grep -q -i -E '\.(md|mdx|rst|txt|snap)$|^\.changeset/|(^|/)(CHANGELOG|package\.json|Cargo\.toml|go\.mod|pyproject\.toml)' <<< "$f" && continue; area "$f"; done | sort -u)
 na=$(echo "$areas" | sed '/^$/d' | wc -l | tr -d ' ')
 [ "$na" -gt 1 ] && emit FLAG Z2 "(diff)" "source changes in $na areas ($(echo "$areas" | tr '\n' ' ' | sed 's/ $//')). If they're separate changes, they're separate PRs (lean.md, one concern per PR)"
 ncs=$(echo "${mine_cs:-}" | sed '/^$/d' | wc -l | tr -d ' ')

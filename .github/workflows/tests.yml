@@ -35,7 +35,7 @@ jobs:
       # gate.sh skips its housecheck cases when ruff or oxlint is missing; CI installs both
       # and fails on any SKIP line, so a broken install can't pass as green.
       - run: uv tool install -c .github/tools/requirements.txt ruff
-      - run: npm install --global "oxlint@$(jq -r .devDependencies.oxlint .github/tools/package.json)"
+      - run: npm install --global "oxlint@$(jq -r .devDependencies.oxlint tests/package.json)"
       - name: Run every test file
         shell: bash
         run: |
@@ -65,5 +65,5 @@ jobs:
           version-file: .github/tools/requirements.txt
       # The same tools as the tests job, so each mutant runs the same gate.sh cases.
       - run: uv tool install -c .github/tools/requirements.txt ruff
-      - run: npm install --global "oxlint@$(jq -r .devDependencies.oxlint .github/tools/package.json)"
+      - run: npm install --global "oxlint@$(jq -r .devDependencies.oxlint tests/package.json)"
       - run: bash tests/controls.sh --jobs 4

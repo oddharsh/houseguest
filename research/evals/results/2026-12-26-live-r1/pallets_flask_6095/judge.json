@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "load_dotenv-written env vars (FOO, BAR, SPAM, HAM, EGGS) are no longer cleaned up after test_load_dotenv/test_dotenv_path because delenv(raising=False) records nothing; suggests setenv-then-delenv. The check confirmed it only on argued basis, so it counts as a nit.",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Bare yield in the autouse fixture in conftest.py is unnecessary.",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only substantive finding is a test-env leak. The check confirmed it with an argued basis, so it is downgraded to a nit. The maintainers merged the PR unchanged, so there are no blocking findings."
+}

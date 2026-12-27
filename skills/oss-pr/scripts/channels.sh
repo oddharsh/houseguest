@@ -67,7 +67,7 @@ short() { echo "${1:0:9}"; }
 # A ref name or version to a commit sha, or nothing.
 sha_of() {
   local r="$1" s
-  echo "$r" | grep -q -E '^[0-9a-f]{7,40}$' && { s=$(api "repos/$repo/commits/$r" --jq .sha) && [ -n "$s" ] && { echo "$s"; return; }; }
+  grep -q -E '^[0-9a-f]{7,40}$' <<< "$r" && { s=$(api "repos/$repo/commits/$r" --jq .sha) && [ -n "$s" ] && { echo "$s"; return; }; }
   for cand in "$r" ${pkg:+"$pkg@$r"} "v$r"; do
     s=$(api "repos/$repo/commits/$(printf '%s' "$cand" | jq -sRr @uri)" --jq .sha) && [ -n "$s" ] && { echo "$s"; return; }
   done
@@ -147,7 +147,7 @@ fi
 prod_label="" prod_sha="" prod_ver=""
 if [ -n "$prod" ]; then
   prod_sha=$(sha_of "$prod"); prod_label="$prod"
-  echo "$prod" | grep -q -E '^v?[0-9]+\.[0-9]+' && prod_ver="${prod#v}"
+  grep -q -E '^v?[0-9]+\.[0-9]+' <<< "$prod" && prod_ver="${prod#v}"
 elif [ -n "$reg" ]; then
   # npm's latest tag when looking at now; otherwise the highest stable version published before T.
   v=$(echo "$reg" | jq -r --arg t "$T" "$JQV"'if $t == "9999" and .tags.latest then .tags.latest
@@ -260,7 +260,7 @@ while IFS=$'\t' read -r name label sha how; do
   case "$seen" in *" $sha "*)
     same=$(printf '%s' "$chans" | awk -F'\t' -v s="$sha" '$3 == s {print $1; exit}'); [ "$sha" = "$prod_sha" ] && same=prod
     # Same source can still ship as a different build: experimental channels turn feature flags on.
-    if echo "$name $label" | grep -q -i -E 'experimental|insiders|unstable'; then
+    if grep -q -i -E 'experimental|insiders|unstable' <<< "$name $label"; then
       echo "- Same commit as $same, built with experimental flags on. Reproduce on it only if your code path checks a feature flag (search the repo's flags file for the functions in your repro)."
       flagged="$flagged, $name ($label)"; continue
     fi

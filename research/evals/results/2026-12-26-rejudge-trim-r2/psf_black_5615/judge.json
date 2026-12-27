@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "PR body checklist claim 'code that formatted before formats the same' is slightly overstated; wording should be tightened",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Combined fmt: off + fmt: skip standalone comment after blank line is now ignored; could keep old behavior with 'and not is_fmt_off'",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Both findings are nits and the reviewer recommends merging. That matches the real outcome, where the PR was merged without changes."
+}

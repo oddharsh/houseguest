@@ -1,0 +1,21 @@
+{
+  "findings": [
+    {
+      "summary": "Windows DirEntryRaw::metadata_internal not updated with .with_depth, so Error::depth() differs between Unix and Windows",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Redundant .with_depth added inside from_entry/from_entry_os closures that already wrap in WithDepth, adding a redundant layer",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "No test added and PR body is one sentence",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "Noise set: the maintainers merged without changes, but the reviewer raised two blocking findings (a Windows/Unix depth inconsistency and a redundant wrapper) and said it wouldn't merge until both were fixed."
+}

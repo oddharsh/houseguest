@@ -121,10 +121,10 @@ triggers() {  # triggers <file>: its `on:` block, so `issues: write` under permi
   stripped "$1" | awk '/^["\047]?on["\047]?:/ { on = 1; print; next } on && /^[^[:space:]]/ { on = 0 } on { print }'
 }
 fires() {  # fires <file> <event regex>: is the event one of the workflow's triggers
-  triggers "$1" | grep -q -E "^[[:space:]]+['\"]?($2)['\"]?:|^[\"']?on[\"']?:.*\b($2)\b|^[[:space:]]+- ['\"]?($2)['\"]?[[:space:]]*$"
+  grep -q -E "^[[:space:]]+['\"]?($2)['\"]?:|^[\"']?on[\"']?:.*\b($2)\b|^[[:space:]]+- ['\"]?($2)['\"]?[[:space:]]*$" < <(triggers "$1")
 }
 on_arrival() {  # on_arrival <file>: it runs when something opens, not only on a label or a merge
-  [ -f "$1.kinds" ] || ! triggers "$1" | grep -q -E '^[[:space:]]*types:' || triggers "$1" | grep -q -w -E 'opened|synchronize|ready_for_review'
+  [ -f "$1.kinds" ] || ! grep -q -E '^[[:space:]]*types:' < <(triggers "$1") || grep -q -w -E 'opened|synchronize|ready_for_review' < <(triggers "$1")
 }
 kinds() {  # kinds <file>: which of pr and issue it runs for; a called workflow takes its caller's
   if [ -f "$1.kinds" ]; then cat "$1.kinds"; return; fi
@@ -245,7 +245,7 @@ while IFS= read -r f; do
       [ -n "$insider" ] || mark "$k" "AT RISK"
       { echo "- $where can close it on arrival. Read its conditions:"; echo "$hits" | sed -E 's/^([0-9]+):[[:space:]]*/  > /' | cut -c1-200; } >> "$work/$k"
     done
-  elif triggers "$f" | grep -q -w labeled; then
+  elif grep -q -w labeled < <(triggers "$f"); then
     labels=$(stripped "$f" | grep -o -E "label\.name *== *'[^']+'" | sed -E "s/.*'([^']+)'/\"\1\"/" | sort -u | paste -sd, - | sed 's/,/, /g')
     say later "$where closes it once someone adds a label${labels:+ ($labels)}."
   fi
@@ -286,11 +286,11 @@ grep -r -l -i -E "$ADDR" "$work/docs" 2>/dev/null | sort | while IFS= read -r f;
     text=$(sed -n "$n,$((n + 5))p" "$f" | cut -c1-400)
     flat=$(echo "$text" | tr '\n' ' ')
     hidden=$(awk -v n="$n" '{ o = open; if (index($0, "<!--")) open = 1; if (NR == n) { print (o || open) ? "hidden in an HTML comment, " : ""; exit } if (index($0, "-->")) open = 0 }' "$f")
-    if echo "$flat" | grep -q -i -E "$HALT"; then v=STOP
-    elif echo "$flat" | grep -q -i -E "$SIGN"; then v=MARK
+    if grep -q -i -E "$HALT" <<< "$flat"; then v=STOP
+    elif grep -q -i -E "$SIGN" <<< "$flat"; then v=MARK
     else v=READ; fi
     # AGENTS.md and CLAUDE.md are addressed to agents throughout, mostly about the code.
-    case "$(basename "$f")" in AGENTS*|CLAUDE*) echo "$flat" | grep -q -i -E 'pull request|\bPRs?\b|\bissues?\b|contribut' || v=READ ;; esac
+    case "$(basename "$f")" in AGENTS*|CLAUDE*) grep -q -i -E 'pull request|\bPRs?\b|\bissues?\b|contribut' <<< "$flat" || v=READ ;; esac
     mark ai "$v"
     { echo "- **$v** ${hidden}$p:$n"; echo "$text" | sed 's/^/  > /'; } >> "$work/notes"
   done

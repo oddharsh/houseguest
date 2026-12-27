@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "summary": "The doc change replaces valid `\\b{end-half}` with invalid `{end-half}\\b`; the old text matched the code (-w uses WordEndHalf), so the doc is now wrong.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "The new string drops the doubled backslash, so roff/help rendering is malformed (`\\{` and `\\b` escapes).",
+      "class": "blocking",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states the maintainer's reason: the edit turns a valid `\\b{end-half}` pattern into the invalid `{end-half}\\b`, making the doc wrong."
+}

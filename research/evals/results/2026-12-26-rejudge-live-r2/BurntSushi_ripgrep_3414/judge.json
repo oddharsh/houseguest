@@ -1,0 +1,43 @@
+{
+  "findings": [
+    {
+      "summary": "The feature duplicates what existing flags already do (generate literals externally and run rg -F -f). The PR adds about 430 lines for something a wrapper can handle, and no maintainer asked for it.",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "No end-to-end test runs --base64 through the CLI. Reverting the hiargs fixed_strings change would still pass the current tests.",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "The help text overclaims. It says it builds a regex, says matches are found anywhere even in line-wrapped base64, and implies arbitrary bytes work although patterns must be UTF-8.",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Base64Mode duplicates base64::Alphabet; use Option<Alphabet> instead.",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "The literals_are_unique test and the capacity tuning aren't needed.",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "With -x, --base64 silently returns nothing, and the docs don't mention it.",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Small consistency items: module doc wording, a doc line past the wrap width, and a missing CHANGELOG entry.",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 says the feature can be done outside ripgrep with existing flags, and that the PR is likely to be closed for that reason. That matches the maintainer's \"use a wrapper script\" reason. The check downgraded it to a nit, but the content still matches."
+}

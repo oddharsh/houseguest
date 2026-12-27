@@ -1,0 +1,21 @@
+{
+  "findings": [
+    {
+      "summary": "Windows metadata_internal not updated to add with_depth, so depth() differs between Unix and Windows",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Redundant .with_depth added inside from_entry/from_entry_os closures that already wrap in WithDepth, creating double wrapping",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "No test and one-sentence body; suggest a test for depth() on changed paths",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The platform-difference finding was confirmed, but the check gave it only read basis and the maintainers merged without changes. I graded it blocking. The double-wrapping finding wasn't checked, so I graded it as written. It's blocking because it claims a redundant layer in the public Error type."
+}
