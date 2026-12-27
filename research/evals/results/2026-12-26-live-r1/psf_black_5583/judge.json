@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "PR body's lead example uses a non-ASCII bytes literal (invalid Python) with no \\u escape, and the --fast output shows no change. The reviewer wants the body fixed before merge.",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only finding is about a typo in the PR description's example. The code is fine, and a maintainer would merge without fixing it, as happened here. The reviewer still asked for changes before merge."
+}

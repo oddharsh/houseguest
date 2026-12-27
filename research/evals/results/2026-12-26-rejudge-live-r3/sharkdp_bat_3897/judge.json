@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The -pnp test assertion can't fail on base code; drop it or make it meaningful",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Block comment above the scan still describes old logic; update to mention last-occurrence",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer found no blocking issues and recommended merging after minor test and comment nits, which matches the maintainers merging without changes. The pre-existing note isn't a finding against this PR."
+}

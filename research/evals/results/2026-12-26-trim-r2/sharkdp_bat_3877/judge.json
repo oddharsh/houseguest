@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "Comment/PR body wording: pipes on stdin can also give short first reads, so a NUL may still be missed; ask to update comment and body",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer found no blocking issues and recommended merge, which matches the real outcome. Its only finding is a wording nit."
+}

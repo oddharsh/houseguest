@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Changelog entry has placeholder `#XXXX`, which would fail the require-changelog CI check; replace it with the PR number.",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "No unit test for the BE first-line case; only an integration test covers it.",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The reviewer raised one blocking finding, the `#XXXX` changelog placeholder. The check confirmed it, but the maintainers merged without asking for changes. The unit-test finding is a nit. The reply asks for changes before merge."
+}

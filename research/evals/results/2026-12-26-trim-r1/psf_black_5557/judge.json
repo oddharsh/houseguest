@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "README adds a commercial third-party Demoshell badge/tracking link; the project would be advertising a service it doesn't maintain or control, and no maintainer agreed to it",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Badge line placed directly above `---` without a blank line turns into a setext H2 heading and removes the horizontal rule",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "No changelog entry or statement requesting `ci: skip news`",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 1,
+  "verdict": "close",
+  "why": "Finding 1 says the README shouldn't promote an outside vendor's hosted demo that the project doesn't maintain, which matches the maintainer's reason. The check marked it HOLDS-IF, so I graded it as a nit, but it still counts as the hit."
+}

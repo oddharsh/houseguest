@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "*The description's reproduction doesn't reproduce*\n\n- **`pr-body.md:8` and `:16`:** the first example is `x = b'{\"name\": \"é\"}'`, with a literal `é` inside a bytes literal. That isn't valid Python: bytes literals can only hold ASCII characters, so it fails with `SyntaxError: bytes can only contain ASCII literal characters`.\n  - Run on that file, Black would report \"Cannot parse\", not the `INTERNAL ERROR: ... not equivalent to the source` shown in the console block.\n  - The `--fast` output on line 16 is identical to the input, so it doesn't show the value change it claims (\"silently changes the values\").\n  - It looks like an original `\\u00E9` / `\\u00e9` got decoded to `é` somewhere while the description was being drafted.\n  - This matters more than a typo here. The maintainer has closed AI-assisted PRs over signs that nobody checked the output (#5407, #5372, #5370, #5151: \"we do expect you to look over what the AI did\"). This PR declares AI use, and its lead example doesn't run.\n  - Fix: replace it with something like `x = b'{\"name\": \"\\u00E9\"}'`, with the `--fast` output showing `\\u00e9`. The second example, `y = b\"\\N{bullet}\"` → `b\"\\N{BULLET}\"`, is valid and can stay.",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "The description's first example puts a literal `é` (UTF-8 bytes 303 251) inside a bytes literal, on both pr-body.md:8 and :16 (seen with od -c). Python rejects that (\"bytes can only contain ASCII literal characters\"); I didn't run Black or Python. Black therefore can't give the shown \"not equivalent\" error. If its parser rejects the file, it reports a parse failure. If the parser accepts it, src/black/__init__.py:1875 `src_ast = parse_ast(src)` fails and raises \"cannot use --safe with this file; failed to parse source file AST\" (:1878). The --fast output on line 16 matches the input exactly, so it shows no value change. The PR's test data uses valid escapes instead (tests/data/cases/format_unicode_escape_seq.py:15 `b\"\\uFaCe \\U0001F60E \\N{ox} ...\"`). I didn't check the finding's history of closed AI PRs; the verdict doesn't depend on it."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "findings": [
+    {
+      "summary": "The -pnp test case can't catch a regression; drop it or comment it",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Four cases folded into one test function; split into separate tests",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Pre-existing: combined-flag scan reads values of value-taking short options like -lbash as flags; out of scope",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer found no blocking issues and recommended merging, with only nits and a pre-existing issue. That matches the maintainers' merge."
+}

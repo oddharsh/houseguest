@@ -294,7 +294,8 @@ This check runs offline, on a PR from the past. You can read files and run read-
       --tools "Read,Grep,Glob,Bash" --permission-mode dontAsk \
       --allowedTools "Read" "Grep" "Glob" "Bash(git log:*)" "Bash(git show:*)" "Bash(git diff:*)" \
         "Bash(git blame:*)" "Bash(git grep:*)" "Bash(git merge-base:*)" "Bash(git rev-parse:*)" "Bash(git ls-files:*)" "Bash(ls:*)" "Bash(wc:*)" \
-      --add-dir "$dir" --json-schema "$CHECK_SCHEMA" --output-format json --no-session-persistence 2>/dev/null)
+      --add-dir "$dir" --json-schema "$CHECK_SCHEMA" --output-format json --no-session-persistence \
+      < /dev/null 2>/dev/null)  # claude -p reads a piped stdin; verify's loop over findings is ours
   jq -ce 'select(.structured_output.verdict) | .structured_output + {cost_usd: .total_cost_usd}' <<<"$res" 2>/dev/null
 }
 

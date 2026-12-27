@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Test doesn't include the crash reproducer from the body (import a followed by '# foo  # fmt: skip'); suggests adding two lines.",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Line 273 duplicates the rule at line 281; could simplify by changing the line 270 condition.",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Both findings are nits and the reviewer recommends merging, which matches the merge without changes."
+}

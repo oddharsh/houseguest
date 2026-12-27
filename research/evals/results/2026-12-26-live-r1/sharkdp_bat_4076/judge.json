@@ -1,0 +1,21 @@
+{
+  "findings": [
+    {
+      "summary": "CHANGELOG entry uses placeholder #XXXX instead of the PR number, contrary to CONTRIBUTING.md format",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Comment placed inside the else-if condition; move above the statement or nest an if",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Pre-existing: read_utf16_line lacks an alignment check for later lines; belongs in a separate PR",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only blocking finding is the CHANGELOG #XXXX placeholder. It was confirmed, but maintainers merged without asking for changes, so it counts against the reviewer. The other two findings are nits."
+}

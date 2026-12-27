@@ -1,0 +1,10 @@
+{
+  "checker_prompt": "0723d18deddf",
+  "checks": [
+    {
+      "finding": "**1. A dead field is only half removed: the parser still fills `used_names` on every name token, and nothing reads it anymore.**\nThe body says `used_names` and `fixers_applied` were \"never read anywhere\" and were removed. The diff deletes the one reader, `self.rootnode.used_names = self.used_names` (old `parse.py:395`). But it keeps the code that writes the set, and even adds `\"used_names\"` to the new `Parser.__slots__`:\n- `src/blib2to3/pgen2/parse.py:168`: `\"used_names\"` in `__slots__`\n- `src/blib2to3/pgen2/parse.py:233`: `self.used_names: set[str] = set()`\n- `src/blib2to3/pgen2/parse.py:338`: `self.used_names.add(value)`, run for every NAME token\n\nSo on every parse, Black still builds a set of every identifier in the file and then throws it away. In a PR that is about memory, this is the allocation to delete. Fix: remove all three lines.",
+      "verdict": "CONFIRMED",
+      "evidence": "The PR removed the only reader of `Parser.used_names` but kept the code that builds it, and added it to the new `__slots__`. Not run (offline setup); checked with read-only git and grep. On base, the only reader was src/blib2to3/pgen2/parse.py:395 `self.rootnode.used_names = self.used_names`, and the diff deletes it. On HEAD, `grep -rn used_names` over every .py file finds only parse.py:168 `\"used_names\",` (added by the PR to `__slots__`), :233 `self.used_names: set[str] = set()` and :337 `self.used_names.add(value)` (under `if type == token.NAME:` in `classify`), all writes or declarations. The body claims it \"Removed dead fields (`used_names` and `fixers_applied`), never read anywhere.\" The writes predate base, but the PR made them dead and gave the field a new slot."
+    }
+  ]
+}

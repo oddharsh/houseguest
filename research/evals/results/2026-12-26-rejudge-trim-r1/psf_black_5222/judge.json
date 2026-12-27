@@ -1,0 +1,38 @@
+{
+  "findings": [
+    {
+      "summary": "Scope: one Node/Leaf memory change bundled with about a dozen unrelated stylistic refactors; no clear focus",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Memory/allocation claims unsupported or wrong: no reproducible benchmark, mypyc-compiled wheels already lack __dict__, some changes don't reduce allocations, possible ABC slowdown",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "@dataclass(slots=True) on mypyc-compiled classes with no mypyc build verification (holds only if mypyc doesn't support it)",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Leaf prefix logic changed: explicit prefix='' ignored when context passed",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Node no longer copies its children list",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "used_names half-removed: writer still present",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states the maintainer's reason: no focus, many unrelated stylistic refactors bundled under a memory PR. Finding 2 also covers the mypyc point on the performance claim."
+}

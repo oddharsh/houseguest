@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "PR body gives benchmark numbers without saying how they were measured (no command, tool, run count); 3.3% slowdown on control unexplained.",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer found no blocking issues and recommended merging, as the maintainers did. Its only finding was a nit about benchmark methodology."
+}

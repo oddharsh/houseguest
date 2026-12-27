@@ -1,0 +1,21 @@
+{
+  "findings": [
+    {
+      "summary": "Speed numbers not reproducible, undefined terms, unexplained 3.3% slowdown (PR body)",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "PR body reads as pasted tool output, violating AI policy",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Test absolute_parent_repository_without_rules wouldn't catch a regression",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "why": "Both Important findings were refuted by the checks, so they are dropped. Only the test-strength nit remains. The reply asked for changes on the description, so the verdict is changes."
+}

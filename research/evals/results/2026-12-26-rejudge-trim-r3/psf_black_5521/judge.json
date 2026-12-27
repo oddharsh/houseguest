@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "Other matcher paths (_return_match, _assign_match, etc.) may still remove the string then give up in StringSplitter; suggests moving depth check or noting scope in body. Unrun speculation.",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The only finding is a non-blocking nit about scope, and the reviewer recommends merging. That matches the real outcome, which was a merge with no changes requested."
+}

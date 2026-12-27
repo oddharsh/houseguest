@@ -1,0 +1,21 @@
+{
+  "findings": [
+    {
+      "summary": "Stable style change with no evidence limited to crashing/unstable input (stability policy)",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Duplicate is_fmt_skip/WHITESPACE check could be hoisted above the STANDALONE_COMMENT early return",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Headline EOF crash case isn't covered by a test",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only blocking finding (stability policy) was REFUTED by the check, leaving only nits. The reviewer still recommended changes, though the PR was merged as is."
+}

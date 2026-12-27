@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**The changelog entry will fail the required CI check**\n- `CHANGELOG.md:29` says `see #XXXX (@cindykrafft)`.\n- `.github/workflows/require-changelog-for-PRs.yml:33` runs `grep \"#${PR_NUMBER}\\\\b.*${PR_SUBMITTER}\\\\b\"` on the lines the PR adds to `CHANGELOG.md`. `#XXXX` never matches a real PR number, so \"Check for changelog entry\" fails on this PR.\n- `CONTRIBUTING.md` (\"Changelog entry format\") asks contributors to \"replace `#123` with the number of your pull request\".\n- The fix is to swap `#XXXX` for the PR number once it exists, and keep `@cindykrafft` in the entry.\n- Holds if: the PR is submitted by the GitHub account `cindykrafft`. The check also greps for the submitter's login.",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "The PR adds the changelog line at CHANGELOG.md:29 with the placeholder `see #XXXX (@cindykrafft)`. The workflow step at .github/workflows/require-changelog-for-PRs.yml:33 runs `grep \"#${PR_NUMBER}\\\\b.*${PR_SUBMITTER}\\\\b\" <<< \"$ADDED\"`, where PR_NUMBER is github.event.number and ADDED is the + lines of the CHANGELOG.md diff. `#XXXX` can't match any numeric PR number, so \"Check for changelog entry\" fails no matter who submitted the PR. The finding's \"Holds if\" about the login isn't needed for the failure. CONTRIBUTING.md:41-44 says \"Please replace `#123` with the number of your pull request (not issue) and `@user` by your GitHub username.\" I didn't run the workflow; this is from reading the files."
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "findings": [
+    {
+      "summary": "Memory claim unsupported and likely inapplicable to mypyc-compiled builds",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Most of the diff is unrelated stylistic refactoring and dataclass behavior changes (eq/repr=False) that should be a separate PR",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Some changes allocate more (slice in Line.__str__, update_sibling_maps rewrite), contradicting the claims",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "PR template ticks tests/docs not in the diff; no tests for behavior changes",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "used_names only half removed",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Some new __slots__ save nothing",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Unreachable empty-children guard in update_sibling_maps",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 2,
+  "why": "Finding 2 says most of the diff is unrelated stylistic refactoring that belongs in a separate PR. That matches the maintainer's \"no clear focus, many opinionated small stylistic changes\". The mypyc point was downgraded to a nit by the check."
+}

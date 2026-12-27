@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "PR body's reproduction uses a raw non-ASCII é in a bytes literal (invalid Python), and the shown output doesn't match its claim; the body should be fixed.",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The only finding is about the PR description's example, which a maintainer would merge without fixing. The reviewer also says it would merge the code as it is."
+}

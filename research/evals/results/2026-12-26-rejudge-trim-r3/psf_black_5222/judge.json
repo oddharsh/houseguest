@@ -1,0 +1,48 @@
+{
+  "findings": [
+    {
+      "summary": "Memory benchmark claim (75→20 MB) is unverifiable and likely doesn't hold under mypyc-compiled builds; body ticks tests but adds none",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Node no longer copies children list",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Leaf prefix handling changes behavior when context and prefix both passed",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Stale docstring mentions removed context argument",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "ABC adds isinstance overhead",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Unused logger slot in TokenProxy",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Remove dead used_names tracking in Parser",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Empty __slots__ on PgenGrammar and StringMerger have no effect",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The finding that matched the maintainer's \"no clear focus\" reason was the scope finding, and the check refuted it, so it's excluded. The remaining mypyc/benchmark finding raises only the performance-claim part and a different ask (a reproducible benchmark), so it isn't a hit."
+}

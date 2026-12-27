@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "PR body breaks the AI policy (generic generated body, no human explanation). The check says this holds only if the body wasn't written by the contributor, which can't be verified.",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "The nondeterminism claim is false: base already sorted definitions(). The new test passes on base, so it shows no fix. The speedup claim is unmeasured. The only real behavior change is select/negate(\"all\") order, and the body doesn't mention it. So there is no demonstrated need for the change.",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Formatting nit: missing blank line between tests and a stray blank line at the end of the module.",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 2,
+  "why": "Finding 2 says the base already sorted, the test passes on base and the speedup is unmeasured. That is the maintainer's reason: no demonstrated need, so keep the status quo. The AI-policy finding is a different reason, and the check downgraded it to a nit."
+}

@@ -1,0 +1,38 @@
+{
+  "findings": [
+    {
+      "summary": "-i silently turns encoded literals into case-insensitive matching, giving wrong matches",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Empty pattern with --base64 quietly matches nothing, unlike -F ''",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Help text describes the wrong mechanism (regex vs literals), has an overlong line, and overpromises on byte strings",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "No end-to-end test in tests/ for --base64",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Lean: Base64Mode enum duplicates Option<Alphabet>",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Lean: two unit tests are redundant with stronger tests",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "hit": false,
+  "hit_rank": null,
+  "verdict": "changes",
+  "why": "The only finding that matched the maintainer's scope reason (use a wrapper script instead of a flag) was the Important one, and the check REFUTED it, so it's dropped. The remaining findings are nits about case folding, empty patterns, help text, tests and lean cleanup. None of them says the feature doesn't belong in ripgrep."
+}

@@ -1,0 +1,38 @@
+{
+  "findings": [
+    {
+      "summary": "Doesn't show it meets the doc/assets.md inclusion criterion (10,000+ Package Control downloads); the PR body never mentions it",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Architecture list is broken and incomplete (missing x86_64, aarch64 and others, a run-together typo), and macros in arch contexts are marked invalid",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "^(Source|Patch) rule pushes a keyword scope that carries across lines until a colon, with no end-of-line exit",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Tag rules aren't anchored to the start of a line",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Changelog header regex only matches lines ending in ')'",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Test file doesn't cover %ifarch, the arch list or changelog entries",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first surviving finding says the PR doesn't show it meets the 10,000-download Package Control criterion in doc/assets.md. That is the maintainer's reason. The submodule finding was refuted and left out."
+}

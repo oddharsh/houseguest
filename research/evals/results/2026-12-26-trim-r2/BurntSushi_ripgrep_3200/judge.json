@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "summary": "PR changes a correct doc line `\\b{end-half}` to invalid `{end-half}\\b` (not a valid regex pattern, also broken roff); premise that it's a typo is wrong",
+      "class": "blocking",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The single finding states the maintainer's reason: the edit replaces a valid `\\b{end-half}` with an invalid `{end-half}\\b`. The check confirmed it."
+}

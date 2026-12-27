@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Bare `yield` in the fixture is unnecessary; fixture could just return",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Docstring says 'to have standard values' but fixture only deletes keys; reword",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer recommends merging and raises only two nits, so there are no blocking findings. That matches the maintainers' decision."
+}

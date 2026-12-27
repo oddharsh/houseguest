@@ -1,0 +1,26 @@
+{
+  "findings": [
+    {
+      "summary": "Incomplete depth coverage: Windows metadata_internal, is_same_file_system, and root device_num errors still lack depth, so depth is Some on Unix and None on Windows",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "from_entry/from_entry_os now wrap depth twice (WithDepth{WithPath{WithDepth{Io}}}); inner wrap is redundant",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "No tests check Error::depth() on the changed paths",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "PR body gives no reason or consumer for the change",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "Noise set: the PR was merged as-is, but the reviewer asked for changes on two blocking findings, incomplete depth coverage (Windows and other sites) and a redundant double depth wrap. Both were confirmed by the checks."
+}

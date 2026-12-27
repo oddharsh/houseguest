@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "summary": "No tests for new public hook is_json_response",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "No linked issue/design discussion, and no justification why existing options (return app.json.response(...) or override make_response) are insufficient",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Documented example return type fails mypy/pyright because ResponseReturnValue doesn't cover the custom types",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Docs for make_response and CHANGES.rst not updated",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 2,
+  "verdict": "changes",
+  "why": "Finding 2 names the same cause: users can already return app.json.response or override make_response, so the new hook isn't justified. The other blocking findings (tests, typing) are different reasons."
+}

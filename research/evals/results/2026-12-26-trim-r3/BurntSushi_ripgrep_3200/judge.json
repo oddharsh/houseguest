@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "summary": "The edit replaces valid `\\b{end-half}` with invalid `{end-half}\\b`; the original doc was correct and the new text describes a different regex (also breaks roff escaping).",
+      "class": "blocking",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The single finding states the maintainer's reason: `{end-half}\\b` is not a valid pattern and replaces a valid one. The check confirmed it."
+}

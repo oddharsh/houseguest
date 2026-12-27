@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**Policy: the PR body has to be in the contributor's own words**\n\n- `pr-body.md` (the whole body). ripgrep's `AI_POLICY.md` (line 17 in the policy sweep) says you must describe \"proposed changes in your own words. This includes the pull request body.\" Line 21 adds: \"Autonomous agents are not allowed to be used for contributing to this project. Pull requests that appear in violation of this will be closed, perhaps without notice.\" `CONTRIBUTING.md` repeats it: \"Contributions not following the AI Policy will be closed.\"\n  - This body was drafted by tooling, not written by the contributor. If it goes up as is, BurntSushi can close the PR on policy grounds alone, however good the fix is.\n  - The contributor needs to rewrite the body themselves. They also need to be ready to answer review questions personally, without pasting AI replies.\n  - Holds if: the contributor posts the drafted body without rewriting it in their own words.",
+      "verdict": "HOLDS-IF",
+      "basis": "read",
+      "evidence": "The rule is real and covers the PR body. docs/BurntSushi/ripgrep/AI_POLICY.md:15-17 says: \"If you are opening a pull request, you are expected to be able to explain the proposed changes in your own words. This includes the pull request body and responses to questions.\" Lines 8-10 say: \"AI should not be used to generate comments when communicating with maintainers.\" Lines 20-23 say: \"Autonomous agents are not allowed to be used for contributing to this project. Pull requests that appear in violation of this will be closed, perhaps without notice.\" CONTRIBUTING.md:8 says: \"Contributions not following the AI Policy will be closed.\" The finding's quotes match these files, though its line numbers are slightly off. Nothing in the repo shows who wrote pr-body.md, so the PR breaks the rule only if the drafted body is posted unchanged. Holds if: Will the contributor post this PR body as it was drafted, without rewriting it in their own words?"
+    }
+  ]
+}

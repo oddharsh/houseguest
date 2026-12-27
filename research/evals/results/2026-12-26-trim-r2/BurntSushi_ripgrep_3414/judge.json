@@ -1,0 +1,38 @@
+{
+  "findings": [
+    {
+      "summary": "-i silently makes encoded literals match case-insensitively",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Empty pattern quietly matches nothing",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Help text describes wrong mechanism, long line, overpromises on bytes",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "No end-to-end test",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Base64Mode duplicates Option<Alphabet>",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Redundant unit tests",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The only finding that matched the maintainer's reason was the scope one (a wrapper script could do this), and the check REFUTED it, so it's removed. The findings left are implementation nits and none say the flag doesn't belong in ripgrep."
+}

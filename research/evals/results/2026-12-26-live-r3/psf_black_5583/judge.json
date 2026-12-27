@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "PR body reproducer is invalid (literal é in bytes literal, output contradicts claim); fix the description before merging",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only finding concerns the PR description, not the code. The check confirmed it with basis argued, so it is graded as a nit. The reviewer still said \"merge once the description is fixed\", so the verdict is changes."
+}

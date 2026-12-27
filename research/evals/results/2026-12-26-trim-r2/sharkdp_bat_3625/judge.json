@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "Removes --list-themes paging that maintainers deliberately added (#3239, #3457) by forcing PagingMode::Never, overriding explicit --paging=always/pager; no justification given",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "No CHANGELOG entry, which CONTRIBUTING requires and CI checks",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "New test was never run",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 1,
+  "verdict": "close",
+  "why": "The first finding states the maintainer's reason: the PR force-disables paging that was recently and deliberately added for --list-themes. The check marked it HOLDS-IF, but the finding is still a hit on substance."
+}

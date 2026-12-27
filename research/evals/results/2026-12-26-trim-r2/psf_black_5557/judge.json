@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "Commercial third-party vendor badge (Demoshell, with utm tracking) added to README and thus PyPI; project doesn't use vendor links, no control over the external demo, author-promotional.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Badge line directly above `---` turns into a setext h2 heading and removes the horizontal rule.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "No changelog entry or request to skip the changelog check.",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding objects to advertising a third-party demo/vendor service in the README that the project doesn't control or maintain, which matches the maintainer's reason in substance."
+}

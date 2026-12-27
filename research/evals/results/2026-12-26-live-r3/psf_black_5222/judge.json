@@ -1,0 +1,33 @@
+{
+  "findings": [
+    {
+      "summary": "Memory claim has no reproducible measurement and likely doesn't hold for mypyc-compiled builds; several rewrites credited with saving memory (list slice copy, update_sibling_maps prefill, r0|r1, eq/repr=False) don't save any.",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Changes blib2to3 internals (Node children no longer copied, update_sibling_maps empty case, Leaf prefix) with no tests, though the checklist claims tests were added.",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Bundles about a dozen unrelated stylistic rewrites (should_hug, Line.__str__, output.py extend, pgen sorted/rename, type is int, io import) under a memory PR; should be split or dropped.",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Leaf prefix semantics changed: `prefix or self._prefix` ignores prefix=\"\" when context is given.",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Changelog line overstates the change and doesn't match neighbouring entry style.",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 says the memory claim is unsupported and likely doesn't hold under mypyc, and that the bundled rewrites don't save memory. That matches the maintainer's reason. The unfocused-bundle finding was downgraded to a nit because its check basis was argued."
+}

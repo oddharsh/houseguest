@@ -1,0 +1,38 @@
+{
+  "findings": [
+    {
+      "summary": "Case and boundary options (-i, -w, -x) silently change what base64 literals match; should force case-sensitive/clear boundary or error",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "No end-to-end test covers that --base64 forces fixed_strings; changing hiargs line leaves all tests passing",
+      "class": "blocking",
+      "basis": "run"
+    },
+    {
+      "summary": "Empty pattern with --base64 matches nothing, silently dropped",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Docs describe wrong mechanism (regex vs literals) and overlong line",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "PR body claim about alphabets differing only for many-bit text is wrong",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Lean: duplicate enums Base64Mode/Alphabet and unneeded Vec::with_capacity",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The reviewer noted the maintainer might close the PR as a poor fit but said it wasn't counting that as a finding. Its blocking findings are about -i/-w interaction and a missing test, not about base64 being out of scope for ripgrep."
+}

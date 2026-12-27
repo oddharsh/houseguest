@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "summary": "The PR replaces the valid pattern `\\b{end-half}` with `{end-half}\\b`, which isn't valid regex syntax; the docs become wrong. Also notes broken roff escaping and mismatch with the start-half line.",
+      "class": "blocking",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The finding states the maintainer's reason: the original `\\b{end-half}` is valid, and `{end-half}\\b` is invalid, so the doc change is wrong."
+}

@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "PR body reproduction is invalid: it uses a non-ASCII bytes literal, which is a SyntaxError, and the console output looks fabricated. The reviewer asks for the body to be fixed before merge.",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only finding is about the PR description's repro, not the code, and the reviewer itself says the code is right. A maintainer would merge without fixing it, so it is a nit. The reply still asks for changes, so the verdict is \"changes\"."
+}

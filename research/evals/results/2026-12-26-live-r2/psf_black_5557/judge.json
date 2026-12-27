@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "Badge is an ad for the contributor's own commercial third-party service (Demoshell) in README/PyPI; close the PR",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "No changelog entry and no request for 'ci: skip news' label; changelog CI check will fail",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Badge line directly above '---' makes it a setext heading; add blank line",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 says the PR adds a promotional badge for a third-party service the project doesn't maintain, in the README and on PyPI. That is the maintainer's reason for not advertising demos the core team doesn't maintain."
+}

@@ -1,0 +1,43 @@
+{
+  "findings": [
+    {
+      "summary": "No end-to-end rgtest! that --base64 forces fixed-strings matching (test gap)",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "-i and -w/-x still apply with --base64 and give wrong results",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Flag docs describe a regex the code never builds; line length; overstated 'literal byte string'",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "rg --base64 '' returns nothing, unlike the normal empty pattern",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "PR body's account of the encoder doesn't match the code (copied from jsont.rs)",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Lean: merge Base64Mode enum into Option<Alphabet>",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Lean: remove redundant uniqueness test",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The reviewer says in the preamble that the flag is an unrequested feature and the likely reason for closing. It doesn't list this as a finding, and the listed findings are about tests and details. The maintainer's reason (out of scope, use a wrapper script) isn't stated as a finding, so this is a miss."
+}

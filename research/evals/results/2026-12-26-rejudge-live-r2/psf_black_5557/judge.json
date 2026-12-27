@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "README badge is an ad for the contributor's own commercial third-party demo service (Demoshell), with tracking param, shipped to PyPI; not a project-maintained demo; close the PR",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "No changelog entry and no request for the skip-news label; changelog workflow will fail",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Badge line directly above --- makes it a setext heading, breaking the horizontal rule",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 argues the README badge advertises a third-party demo service not run by the project, which is the maintainer's reason (not advertising demos the core team doesn't maintain). The check confirmed it."
+}

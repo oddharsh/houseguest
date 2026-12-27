@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Comment at src/input.rs:282-283 blames custom BufRead rather than short pipe reads; reword",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "PR body omits limit: binary detection only sees bytes from the first read for pipes; add a sentence under Compatibility",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Noise set: the reviewer found no blocking issues and recommended merge, with two nits. That matches the maintainers merging without changes."
+}

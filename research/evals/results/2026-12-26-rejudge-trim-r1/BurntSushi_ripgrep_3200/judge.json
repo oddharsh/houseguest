@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "summary": "The doc change replaces valid \\b{end-half} with invalid {end-half}\\b; the old text matched the code (-w uses start-half/end-half assertions), so the doc is now wrong.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "New string drops the doubled backslash, breaking roff man page and --help rendering.",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states the maintainer's reason: {end-half}\\b is not a valid pattern and the original \\b{end-half} was correct. The roff escaping finding was not covered by the checks, so I graded it as a nit."
+}

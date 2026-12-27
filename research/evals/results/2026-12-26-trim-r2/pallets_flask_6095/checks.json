@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "1. **AI-generated PRs are closed without review.** `pallets/.github/CONTRIBUTING.md:22` says: \"AI-generated PRs and issues are closed on sight, without review or discussion. This applies regardless of code quality or correctness.\" Flask has no CONTRIBUTING of its own, so this org default applies, and palletsprojects.com/contributing also points to the LLM and AI Policy. Maintainers enforce it: ThiefMaster closed #6047–#6051 as \"AI slop\", and davidism closed #6025 and #6018 as \"LLM junk\". The body says nothing about how the change was written. If any AI tool wrote or drafted this diff or body, it gets closed whatever its quality, and fixing it won't help. The only fix is for a human to write it from scratch.\n   Holds if: the PR's code or text was AI-generated or AI-drafted.",
+      "verdict": "HOLDS-IF",
+      "basis": "read",
+      "evidence": "The rule exists and the finding quotes it correctly. docs/pallets/.github/CONTRIBUTING.md:22-25 says: \"AI-generated PRs and issues are closed on sight, without review or discussion. This applies regardless of code quality or correctness. AI-generated contributions must not be reopened, cleaned up, or used as a base for further work.\" The rule applies to flask because flask has no CONTRIBUTING file of its own (a Glob of the repo found none). Flask's docs/contributing.rst:4-8 only links to https://palletsprojects.com/contributing/, and that page (contributing.txt:34) says contributions must follow the \"LLM and AI Policy\". The maintainer closures the finding cites (#6047–6051, #6025, #6018) appear in policy.md. The PR body (pr-body.md) never says how the change was written. Nothing in the repo shows whether AI wrote it, so the verdict depends on that one outside fact. Bash was blocked, so I checked by reading files only.\nHolds if: Was any part of this PR's diff or description written or drafted by an AI tool?"
+    }
+  ]
+}

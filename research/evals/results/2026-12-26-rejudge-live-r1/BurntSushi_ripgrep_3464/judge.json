@@ -1,0 +1,26 @@
+{
+  "findings": [
+    {
+      "summary": "Two hunks (from_entry, Windows from_entry_os) add .with_depth inside errors already wrapped in WithDepth, so they're no-ops with extra boxing",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "Windows metadata_internal arm at line 294 was skipped and still lacks depth",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "No test asserts that Error::depth() returns Some on these paths",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Unrelated removal of identity io::Error::from, applied unevenly",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "changes",
+  "why": "Noise set: the PR was merged as is, and the reply asks for changes on two blocking findings. One is a redundant-hunk claim that the check confirmed on a read basis. The other is a missing Windows arm that the check didn't cover."
+}

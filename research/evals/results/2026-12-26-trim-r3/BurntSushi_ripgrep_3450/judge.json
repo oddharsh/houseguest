@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "Motivation is false: definitions() was already sorted, so output order is unchanged; the new test passes on base; change adds churn with no issue or demonstrated need/benchmark.",
+      "class": "blocking",
+      "basis": "argued"
+    },
+    {
+      "summary": "PR body misdescribes the change (unmentioned select/negate 'all' ordering effect) and appears to violate AI policy; holds only if contributor didn't write it.",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Test comment mentions HashMap quirks; useless `let _ =` build line.",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 1,
+  "verdict": "close",
+  "why": "Finding 1 says there was no real nondeterminism, the test doesn't show anything, and the change is churn with no demonstrated need. That matches the maintainer's status-quo reason."
+}

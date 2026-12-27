@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "The PR's premise is wrong: definitions() was already sorted, so output was already reproducible. The only visible change is the select/negate(\"all\") order, which the body denies. No issue or case is linked, and it adds BTreeMap churn to a published crate.",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "The new test test_deterministic_order passes on base, so it doesn't cover the changed behavior. Its comment refers to a HashMap that the PR removes. The finding also says this looks like an AI-policy violation, but only conditionally.",
+      "class": "blocking",
+      "basis": "none"
+    },
+    {
+      "summary": "The body's claim of eliminating redundant sorting is unmeasurable, since it removes one sort over about 300 entries.",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "The first finding says the claimed nondeterminism doesn't exist and that no linked case justifies the churn. That is the maintainer's reason: no demonstrated need, so keep the status quo."
+}

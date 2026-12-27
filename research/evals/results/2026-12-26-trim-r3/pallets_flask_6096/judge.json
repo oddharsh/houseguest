@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Wrong target branch: bug fix should target stable rather than main",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "No changelog entry or versionchanged note; title has unclosed backtick",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Both findings are nits that a maintainer would merge without, and the reply says to merge. That matches the outcome, since the maintainers merged with no changes requested."
+}

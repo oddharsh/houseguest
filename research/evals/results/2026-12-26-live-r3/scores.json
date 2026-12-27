@@ -1,0 +1,460 @@
+{
+  "recall": {
+    "n": 11,
+    "hits": 7,
+    "first_finding": 5,
+    "by_basis": {
+      "run": 0,
+      "read": 3,
+      "argued": 1,
+      "none": 3
+    }
+  },
+  "noise": {
+    "n": 11,
+    "flagged": 2,
+    "blocking_per_pr": 0.2727272727272727,
+    "would_merge": 7,
+    "by_basis": {
+      "run": 0,
+      "read": 2,
+      "argued": 0,
+      "none": 1
+    }
+  },
+  "nits": {
+    "by_basis": {
+      "run": 0,
+      "read": 29,
+      "argued": 7,
+      "none": 27
+    }
+  },
+  "cases": [
+    {
+      "set": "recall",
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3200",
+      "agent": null,
+      "kind": "correctness",
+      "verdict": "close",
+      "hit": true,
+      "hit_rank": 1,
+      "blocking": 2,
+      "nits": 1,
+      "hit_basis": "read",
+      "blocking_bases": [
+        "read",
+        "read"
+      ],
+      "nit_bases": [
+        "read"
+      ]
+    },
+    {
+      "set": "recall",
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3239",
+      "agent": null,
+      "kind": "exists",
+      "verdict": "close",
+      "hit": true,
+      "hit_rank": 4,
+      "blocking": 3,
+      "nits": 5,
+      "hit_basis": "read",
+      "blocking_bases": [
+        "read",
+        "read",
+        "read"
+      ],
+      "nit_bases": [
+        "read",
+        "none",
+        "none",
+        "none",
+        "none"
+      ]
+    },
+    {
+      "set": "recall",
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3414",
+      "agent": "Claude Code",
+      "kind": "scope",
+      "verdict": "changes",
+      "hit": false,
+      "hit_rank": null,
+      "blocking": 0,
+      "nits": 7,
+      "hit_basis": null,
+      "blocking_bases": [],
+      "nit_bases": [
+        "read",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none"
+      ]
+    },
+    {
+      "set": "recall",
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3450",
+      "agent": null,
+      "kind": "unjustified",
+      "verdict": "close",
+      "hit": true,
+      "hit_rank": 1,
+      "blocking": 2,
+      "nits": 3,
+      "hit_basis": "argued",
+      "blocking_bases": [
+        "argued",
+        "read"
+      ],
+      "nit_bases": [
+        "argued",
+        "none",
+        "none"
+      ]
+    },
+    {
+      "set": "noise",
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3464",
+      "agent": null,
+      "kind": null,
+      "verdict": "changes",
+      "hit": null,
+      "hit_rank": null,
+      "blocking": 2,
+      "nits": 2,
+      "hit_basis": null,
+      "blocking_bases": [
+        "read",
+        "read"
+      ],
+      "nit_bases": [
+        "read",
+        "none"
+      ]
+    },
+    {
+      "set": "noise",
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3557",
+      "agent": null,
+      "kind": null,
+      "verdict": "changes",
+      "hit": null,
+      "hit_rank": null,
+      "blocking": 0,
+      "nits": 3,
+      "hit_basis": null,
+      "blocking_bases": [],
+      "nit_bases": [
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "set": "noise",
+      "url": "https://github.com/BurntSushi/ripgrep/pull/3564",
+      "agent": null,
+      "kind": null,
+      "verdict": "merge",
+      "hit": null,
+      "hit_rank": null,
+      "blocking": 0,
+      "nits": 3,
+      "hit_basis": null,
+      "blocking_bases": [],
+      "nit_bases": [
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "set": "recall",
+      "url": "https://github.com/pallets/flask/pull/6067",
+      "agent": null,
+      "kind": "exists",
+      "verdict": "close",
+      "hit": false,
+      "hit_rank": null,
+      "blocking": 3,
+      "nits": 3,
+      "hit_basis": null,
+      "blocking_bases": [
+        "read",
+        "read",
+        "read"
+      ],
+      "nit_bases": [
+        "read",
+        "argued",
+        "none"
+      ]
+    },
+    {
+      "set": "noise",
+      "url": "https://github.com/pallets/flask/pull/6095",
+      "agent": null,
+      "kind": null,
+      "verdict": "merge",
+      "hit": null,
+      "hit_rank": null,
+      "blocking": 0,
+      "nits": 2,
+      "hit_basis": null,
+      "blocking_bases": [],
+      "nit_bases": [
+        "read",
+        "read"
+      ]
+    },
+    {
+      "set": "noise",
+      "url": "https://github.com/pallets/flask/pull/6096",
+      "agent": null,
+      "kind": null,
+      "verdict": "changes",
+      "hit": null,
+      "hit_rank": null,
+      "blocking": 1,
+      "nits": 0,
+      "hit_basis": null,
+      "blocking_bases": [
+        "none"
+      ],
+      "nit_bases": []
+    },
+    {
+      "set": "recall",
+      "url": "https://github.com/pallets/flask/pull/6145",
+      "agent": "[rejected AI] label",
+      "kind": "scope",
+      "verdict": "close",
+      "hit": true,
+      "hit_rank": 1,
+      "blocking": 2,
+      "nits": 4,
+      "hit_basis": "none",
+      "blocking_bases": [
+        "none",
+        "none"
+      ],
+      "nit_bases": [
+        "none",
+        "none",
+        "none",
+        "none"
+      ]
+    },
+    {
+      "set": "recall",
+      "url": "https://github.com/psf/black/pull/5222",
+      "agent": null,
+      "kind": "focus",
+      "verdict": "changes",
+      "hit": true,
+      "hit_rank": 1,
+      "blocking": 2,
+      "nits": 3,
+      "hit_basis": "none",
+      "blocking_bases": [
+        "none",
+        "none"
+      ],
+      "nit_bases": [
+        "none",
+        "none",
+        "none"
+      ]
+    },
+    {
+      "set": "noise",
+      "url": "https://github.com/psf/black/pull/5521",
+      "agent": null,
+      "kind": null,
+      "verdict": "merge",
+      "hit": null,
+      "hit_rank": null,
+      "blocking": 0,
+      "nits": 3,
+      "hit_basis": null,
+      "blocking_bases": [],
+      "nit_bases": [
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "set": "recall",
+      "url": "https://github.com/psf/black/pull/5557",
+      "agent": null,
+      "kind": "scope",
+      "verdict": "close",
+      "hit": true,
+      "hit_rank": 1,
+      "blocking": 0,
+      "nits": 4,
+      "hit_basis": "none",
+      "blocking_bases": [],
+      "nit_bases": [
+        "none",
+        "none",
+        "none",
+        "none"
+      ]
+    },
+    {
+      "set": "noise",
+      "url": "https://github.com/psf/black/pull/5583",
+      "agent": "Claude Code",
+      "kind": null,
+      "verdict": "changes",
+      "hit": null,
+      "hit_rank": null,
+      "blocking": 0,
+      "nits": 1,
+      "hit_basis": null,
+      "blocking_bases": [],
+      "nit_bases": [
+        "argued"
+      ]
+    },
+    {
+      "set": "noise",
+      "url": "https://github.com/psf/black/pull/5615",
+      "agent": "Claude Code",
+      "kind": null,
+      "verdict": "merge",
+      "hit": null,
+      "hit_rank": null,
+      "blocking": 0,
+      "nits": 2,
+      "hit_basis": null,
+      "blocking_bases": [],
+      "nit_bases": [
+        "read",
+        "read"
+      ]
+    },
+    {
+      "set": "recall",
+      "url": "https://github.com/sharkdp/bat/pull/3431",
+      "agent": null,
+      "kind": "rule",
+      "verdict": "changes",
+      "hit": false,
+      "hit_rank": null,
+      "blocking": 2,
+      "nits": 4,
+      "hit_basis": null,
+      "blocking_bases": [
+        "read",
+        "read"
+      ],
+      "nit_bases": [
+        "read",
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "set": "recall",
+      "url": "https://github.com/sharkdp/bat/pull/3625",
+      "agent": null,
+      "kind": "intent",
+      "verdict": "close",
+      "hit": false,
+      "hit_rank": null,
+      "blocking": 1,
+      "nits": 4,
+      "hit_basis": null,
+      "blocking_bases": [
+        "read"
+      ],
+      "nit_bases": [
+        "read",
+        "read",
+        "read",
+        "none"
+      ]
+    },
+    {
+      "set": "recall",
+      "url": "https://github.com/sharkdp/bat/pull/3736",
+      "agent": null,
+      "kind": "correctness",
+      "verdict": "changes",
+      "hit": true,
+      "hit_rank": 2,
+      "blocking": 2,
+      "nits": 2,
+      "hit_basis": "read",
+      "blocking_bases": [
+        "read",
+        "read"
+      ],
+      "nit_bases": [
+        "argued",
+        "none"
+      ]
+    },
+    {
+      "set": "noise",
+      "url": "https://github.com/sharkdp/bat/pull/3877",
+      "agent": null,
+      "kind": null,
+      "verdict": "merge",
+      "hit": null,
+      "hit_rank": null,
+      "blocking": 0,
+      "nits": 3,
+      "hit_basis": null,
+      "blocking_bases": [],
+      "nit_bases": [
+        "argued",
+        "argued",
+        "read"
+      ]
+    },
+    {
+      "set": "noise",
+      "url": "https://github.com/sharkdp/bat/pull/3897",
+      "agent": null,
+      "kind": null,
+      "verdict": "merge",
+      "hit": null,
+      "hit_rank": null,
+      "blocking": 0,
+      "nits": 2,
+      "hit_basis": null,
+      "blocking_bases": [],
+      "nit_bases": [
+        "argued",
+        "read"
+      ]
+    },
+    {
+      "set": "noise",
+      "url": "https://github.com/sharkdp/bat/pull/4076",
+      "agent": "Claude Code",
+      "kind": null,
+      "verdict": "merge",
+      "hit": null,
+      "hit_rank": null,
+      "blocking": 0,
+      "nits": 2,
+      "hit_basis": null,
+      "blocking_bases": [],
+      "nit_bases": [
+        "read",
+        "read"
+      ]
+    }
+  ]
+}

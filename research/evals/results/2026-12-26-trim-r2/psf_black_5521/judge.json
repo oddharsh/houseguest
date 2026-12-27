@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Deep-nesting case at default line length has no test; only line-length=8 at depth 1 is covered",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "New check overlaps the older 'no spaces, too wide, no custom splits' guard; could fold together, though reviewer says leave both",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer reported no blocking issues and recommended merging, which matches the maintainers' decision. Its two findings are nits."
+}

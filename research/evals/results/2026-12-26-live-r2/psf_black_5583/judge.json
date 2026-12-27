@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "PR body reproduction doesn't reproduce (non-ASCII bytes literal, invented output); fix the body's example",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The only finding concerns the PR body's reproduction, not the code. The check confirmed it, but its basis was argued, so I downgraded it to a nit. The reviewer would merge once the body is fixed, so the verdict is merge."
+}

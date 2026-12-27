@@ -1,0 +1,43 @@
+{
+  "findings": [
+    {
+      "summary": "Syntax copied in as a file rather than added as a submodule, with no Non-submodule additions entry or attribution",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "PR doesn't show it meets the Package Control popularity criterion (10,000 downloads) in doc/assets.md",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Architecture list is broken or incomplete and macros show as invalid",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "^(Source|Patch) rule pushes a keyword scope that carries across lines until a colon",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Tag rules not anchored to start of line",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Changelog header regex only matches headers ending in ')'",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Test file doesn't cover %ifarch, archs, or changelog entries",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 2,
+  "verdict": "changes",
+  "why": "Finding 2 names the doc/assets.md popularity criterion (10,000 Package Control downloads) that the maintainer cited. The check marked it HOLDS-IF, so I graded it as a nit, but it still matches the maintainer's reason."
+}

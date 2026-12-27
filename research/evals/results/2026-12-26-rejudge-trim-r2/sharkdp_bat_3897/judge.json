@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The -pnp test case passes on base too, so it doesn't guard the regression; drop it or add a comment",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Pre-existing: scan only looks within one argument, so separate `-n -p` still sets number_from_cli; not touched by diff",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer reported no blocking issues and recommended merge. Its two findings are a nit and a pre-existing note, which matches the maintainers merging without changes."
+}
