@@ -247,7 +247,7 @@ Every review, check, grade, and per-case spend (`review.meta.json`, with `verify
 
 **So the corpus can't see this pass.** None of the 11 recall reasons is a check skipped against its peers, which is the class the paragraph targets. One true, confirmed, unscored finding in 33 runs, at 2 cents and 0.9 turns per review, is the whole measured effect. Keeping it is a judgment call on that one bug; a recall case whose maintainer reason is a skipped peer check would turn it into a measurement.
 
-Every review, check, grade, and per-case spend is in `evals/results/2026-12-26-{live,nopeers}-r{1,2,3}/`.
+Every review, check, grade, and per-case spend is in `evals/results/2026-12-26-ablate-{live,nopeers}-r{1,2,3}/`.
 
 **Then the corpus got 2 cases the pass targets.** Both are recall rows of kind `peer`, held because a new path skips a check its peers run:
 
