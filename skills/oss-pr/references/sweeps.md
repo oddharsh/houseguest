@@ -108,7 +108,16 @@ Each heading is also a handle. "Run the whole-rows sweep on `src/db`" is a compl
 - **Trigger:** a validator, sanitizer, or copier that runs its general algorithm on input that is almost always a primitive or plain ASCII, or calls a builtin the input can't need (`decodeURIComponent` on text with no `%`).
 - **Prompt:** "Find every generic routine in `<hot path>` that handles its most common input the slow way. Add a fast path that returns the same result for that input, checked first, and leave everything else on the old path."
 - **Codemod:** none. Which input is common shows only in a profile or real traffic.
-- **Check:** a differential run of the old and new routine over generated inputs that mix common and rare cases (`proof.md`, "Differential runs"), and a benchmark scoped to the inputs the fast path covers, with the rest shown flat. lz4 #2311 claims its gain only for inputs under 13 bytes and shows larger inputs unchanged.
+- **Check:** a differential run of the old and new routine over generated inputs that mix common and rare cases (`proof.md`, "Differential runs"), and a benchmark scoped to the inputs the fast path covers, with the rest shown flat. lz4 #2311 claims its gain only for inputs under 13 bytes and shows larger inputs unchanged. Then 2 more:
+  - **Exits:** list every condition that sends a caller back to the old path, and give each a test: a proxy, an overridden iterator, an array resized mid-loop, a non-ASCII byte. When the engine only takes the fast path in optimized code, warm it up in a loop first, or the test runs the old path.
+  - **Ownership:** when the fast path skips a copy, list who can still write to the shared memory, and test a write after the call. undici#6473 returned a caller's chunk where `Buffer.concat` used to copy it, so `Cache#put` needed its own copy.
+
+### Work done for a rare reader
+
+- **Trigger:** a hot constructor or loop that prepares something only an error, a debug view, or an unusual caller reads: a message label per element, an inspect-only object, a second copy of a name for its original casing.
+- **Prompt:** "Find every value `<hot function>` builds that its common caller never reads. Name the reader of each one, and build it when that reader asks. Keep what the reader sees exactly as it was."
+- **Codemod:** find-only. Template literals passed as arguments inside a loop are the usual tell; who reads the value takes tracing.
+- **Check:** the repo's benchmark on the common path, a second row for the rare reader (it usually gets slower, so say by how much), and a test that pins the reader's exact output on base and HEAD. node#68635 builds its `URLContext` only for `util.inspect` with `showHidden`, and pins the inspected fields (`research/nodeperf.md`).
 
 ### CI work repeated or serialized
 

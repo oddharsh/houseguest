@@ -136,6 +136,7 @@ Some PRs carry more evidence than the budget holds: a performance change with be
 2. The change, then why the output can't differ, in words a reviewer can check against the diff ("`Object.keys` and `Object.entries` return the same keys in the same order"). Name the inputs that still take the old path.
 3. The tests that pin the old behavior, which pass on the base and on HEAD.
 4. One sentence with the headline, the instrument, and the inputs it covers ("`cleanAttributes` runs 2.0x to 2.4x faster per call on Node 26, pinned to one core; end to end, +15% for spans with 5 attributes and within noise for 1 or 2").
+5. Any row that got slower, with its cause and why the trade is worth it, and how many of the benchmark's configurations the table leaves out. A reviewer who finds a loss alone in row 40 rereads every other row.
 
 Reviewers in opentelemetry-js approved 2 such PRs in 57 minutes and 8.5 hours without rerunning anything, because the equivalence argument was checkable on sight. The title names the mechanism ("decode hex IDs with a lookup table"), never the speedup. When the fix repeats one that already merged, the first sentence cites it ("This is the same pattern #7353 removed") (`research/ossperf.md`).
 

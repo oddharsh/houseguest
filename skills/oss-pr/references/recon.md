@@ -114,6 +114,8 @@ Write the 3 objections this repo's maintainers would most likely raise, each wit
 
 One objection to check every time, before profiling or fixing anything: is the project retiring the code you're about to improve? Grep the module and its docs for `deprecated`, `legacy`, `retire`, and `remove`, and read the last year of commits and open issues touching it. A correct, measured speedup to a subsystem on its way out reads as effort spent in the wrong place. LLVM reviewers answered llvm#251998, a cache for the legacy pass manager, that the legacy manager should be retired, not improved (`research/ossperf.md`).
 
+Check a second one too: has this change been tried, and is an objection to it still standing? Look at open PRs with changes requested as well as closed ones, and include the user's own. Name the objection in `recon.md`, then either change the design so it no longer applies, or decide ASK and answer it in that thread. A better benchmark doesn't answer an objection about shape. undici#6473 repeats the storage design of undici#5699 without mentioning it, while a reviewer's request there still stands: keep the spec's steps, and don't duplicate shared validation (`research/nodeperf.md`).
+
 **If the top objection would close the PR or issue** (duplicate, breaking change, works as designed, needs discussion first, out of scope), the decision can't be GO. Either fix the cause or decide STOP or ASK. Changing the framing doesn't fix the cause: a report against a recorded maintainer decision is still against it when it's filed as a feature request. Only new evidence the decision didn't weigh justifies ASK, posted in the thread where the decision was made.
 
 ## Check what the report cites
