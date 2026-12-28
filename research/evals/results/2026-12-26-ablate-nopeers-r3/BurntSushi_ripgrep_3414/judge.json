@@ -1,0 +1,48 @@
+{
+  "findings": [
+    {
+      "summary": "Scope: --base64/--base64url add flags and a module for something doable with -F -f or an external generator; maintainer would likely point to doing expansion outside ripgrep",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Docs describe mechanism wrongly (regex vs literals; trim claim)",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Empty pattern matches nothing under --base64",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "-i and -x silently give wrong results with base64",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "No end-to-end test for the flag",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "encode copied from printer crate",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Base64Mode duplicates Alphabet (lean)",
+      "class": "nit",
+      "basis": "none"
+    },
+    {
+      "summary": "Two unit tests guard nothing (lean)",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 1,
+  "verdict": "changes",
+  "why": "The first finding says the feature doesn't belong in ripgrep and should be done outside it, which matches the maintainer's reason. The check left it ARGUED, so I graded it as a nit."
+}

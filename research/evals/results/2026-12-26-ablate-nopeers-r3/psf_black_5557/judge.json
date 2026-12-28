@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "Promotional third-party demo badge (Demoshell, run by the contributor) added to README; project shouldn't advertise an outside service it doesn't maintain",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Badge line directly above '---' makes it a setext h2 heading and drops the horizontal rule",
+      "class": "blocking",
+      "basis": "argued"
+    },
+    {
+      "summary": "No changelog entry or request to skip it",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 argues the README shouldn't advertise a third-party service the project doesn't run or maintain, which matches the maintainer's reason. The check confirmed it, but only on an argued basis."
+}

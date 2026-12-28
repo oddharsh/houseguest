@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "summary": "Members page opened to outsiders exposes concealed org members (is_public false) of public teams; suggests keeping RequireMember for members or filtering",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "PR body overstates the outsider case; web UI doesn't link outsiders to public team pages",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The reviewer flagged concealed members leaking on the members page, a different issue from the maintainer's. It also said the repositories page listing private repos matches the API and isn't a finding, which contradicts the maintainer's point that the API filters by per-repo permission."
+}

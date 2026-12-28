@@ -1,0 +1,33 @@
+{
+  "findings": [
+    {
+      "summary": "Arch lists missing common arches (x86_64, aarch64, etc.), typo sparc64armv3l, arch macros scoped invalid.spec; shown in fixture",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Vendored syntax not a submodule, no entry in doc/assets.md Non-submodule additions, no license/attribution",
+      "class": "blocking",
+      "basis": "argued"
+    },
+    {
+      "summary": "Inclusion criterion (10,000 Package Control downloads) not addressed in the PR body; maintainer will ask",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "^(Source|Patch) rule turns following lines into keywords until a colon; delete it",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Header keywords not anchored with ^, match mid-line",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The reviewer raised the popularity criterion from doc/assets.md, but only as a nit. Under the rules a nit doesn't count as a hit, and the blocking findings were about arch highlighting and provenance, not popularity."
+}

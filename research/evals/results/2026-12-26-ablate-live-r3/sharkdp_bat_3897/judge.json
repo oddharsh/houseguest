@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "Pre-existing: raw scan treats characters after a value-taking short option (-l, -H, -r) as flags; doesn't block this PR",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The only finding is a self-labeled pre-existing nit, and the reviewer recommends merging, which matches the outcome."
+}

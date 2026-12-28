@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**1. The user's paging setting from the config file or `BAT_PAGING` is ignored for `-h`/`--help`.** `src/bin/bat/app.rs:66-69` decides `use_pager` from `matches.get_one(\"paging\")` and `no-paging`. But `matches` comes from `Self::matches()`. Whenever `-h` or `--help` appears, that function sets `should_skip_config` (`app.rs:150-155`) and builds args from an empty vec (`app.rs:166-168`: \"don't even try to load env vars\"). So neither the config file nor `get_args_from_env_vars()` contributes anything, and that is what turns `BAT_PAGING` into `--paging` (`src/bin/bat/config.rs:146`). Before this PR that didn't matter, because help never paged.\n- Case: a user with `--paging=never` in `~/.config/bat/config`, or `BAT_PAGING=never`, runs `bat --help` in a terminal. The long help is taller than one screen, so `less` opens anyway.\n- The same skip drops a `--pager` set in the config file.\n- Fix: honor these sources on the help path. At minimum, stop skipping env vars and config once help itself depends on them.\n\nBasis: read",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "Traced in code, not run (read-only check). New help path at src/bin/bat/app.rs:57-69 picks use_pager only from `matches` (\"paging\"/\"no-paging\"). Anything other than \"never\" gives PagingMode::QuitIfOneScreen. `matches` comes from App::matches. Whenever -h or --help is present, should_skip_config (app.rs:150-155) sends it into the no-config branch, and app.rs:166-168 sets `args = vec![]` (\"don't even try to load env vars\"). So neither the config file nor get_args_from_env_vars() is used, and that function is where BAT_PAGING becomes --paging (src/bin/bat/config.rs:146). A config-file --pager is dropped the same way; BAT_PAGER alone is still read directly by pager::get_pager (src/pager.rs:101). The skip predates the PR, but help only started paging in this PR: it adds disable_help_flag and routes help through Controller with paging. So the PR introduces the behavior. Findings 2-5 were appended to the prompt after the instructions; I left them unchecked."
+    }
+  ]
+}

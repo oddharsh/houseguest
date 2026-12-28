@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**1. `used_names` is not removed. The parser still builds it for every NAME token.** The body says: \"Removed dead fields (`used_names` and `fixers_applied`), never read anywhere.\" But only the hand-off to the root node was deleted (`self.rootnode.used_names = self.used_names`, old `parse.py:395`). The field itself stays:\n- `src/blib2to3/pgen2/parse.py:168` adds `\"used_names\"` to the new `Parser.__slots__`.\n- `parse.py:233` still does `self.used_names: set[str] = set()` in `setup()`.\n- `parse.py:338` still does `self.used_names.add(value)` inside `classify()` for every `token.NAME`.\n\nA grep of `src/` and `tests/` shows nothing else reads it. So the set is still allocated and filled on every parse, and nothing ever reads it. For a PR whose stated goal is fewer allocations, the field should be deleted completely (slot, init, and the `.add`), or the body should stop saying it was removed. Basis: read",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "Not run; based on reading files and git greps. The body says \"Removed dead fields (`used_names` and `fixers_applied`), never read anywhere.\" `git diff base...HEAD -- src/blib2to3/pgen2/parse.py` deletes only `self.rootnode.used_names = self.used_names` and adds \"used_names\" to the new Parser.__slots__. On HEAD: parse.py:168 `\"used_names\",` (in __slots__), parse.py:233 `self.used_names: set[str] = set()`, parse.py:338 `self.used_names.add(value)` under `if type == token.NAME:` in classify(). `grep -rn used_names src tests` on HEAD finds only those three lines, so nothing reads the set. Not PRE-EXISTING: the PR adds the slot itself while the body says the field was removed. Findings #2 and #3, appended after the quoted finding, were not checked."
+    }
+  ]
+}

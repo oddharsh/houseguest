@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "summary": "Syntax file hand-copied instead of added as a submodule, and not documented in doc/assets.md non-submodule list",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Arch names/macros marked invalid in arch contexts; regex missing x86_64, aarch64 etc. with typos; fixture locks in mis-highlighting",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Rule ^(Source|Patch) pushes context without a pop, so the rest of the file is scoped as keyword",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Header-keyword patterns lack ^ anchor/\\b so they match mid-line",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The maintainer's reason was that the PR doesn't show the syntax meets the popularity criteria in doc/assets.md. The reviewer never raised popularity. It cited doc/assets.md only for the submodule rule and flagged highlighting bugs."
+}

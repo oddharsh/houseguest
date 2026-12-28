@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "summary": "Old text `\\b{end-half}` is correct and the new `{end-half}\\b` is not valid regex syntax, so the doc change replaces a valid pattern with an invalid one.",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "The replacement uses single backslashes in a raw string, which breaks the roff escaping. It should be doubled.",
+      "class": "blocking",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states the maintainer's reason: `{end-half}\\b` isn't valid, and the original `\\b{end-half}` was correct. The check marked it CONFIRMED with an argued basis, so I graded it a nit, but it still matches the maintainer's reason. The roff finding is a separate blocking one."
+}

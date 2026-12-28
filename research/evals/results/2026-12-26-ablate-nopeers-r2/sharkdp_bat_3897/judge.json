@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Test bundles four cases in one function; suggests splitting into one test per case.",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Pre-existing: separate-argument flags like `-b -p` still not last-wins; outside this PR's lines, may want noting as a limit.",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer found no blocking issues and recommends merging. Its two findings are a test-structure nit and a pre-existing limitation outside the PR's lines, so both are nits."
+}

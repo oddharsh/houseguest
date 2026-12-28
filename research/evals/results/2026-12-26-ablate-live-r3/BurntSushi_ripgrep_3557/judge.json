@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "Benchmark numbers in PR body can't be reproduced; no commands given, 3.3% slowdown unexplained",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only blocking finding (AI policy sweep in PR body) was REFUTED by the check, so it is dropped. The remaining benchmark-reproducibility finding is a nit. The reviewer still said it wouldn't merge as-is, so the verdict is changes."
+}

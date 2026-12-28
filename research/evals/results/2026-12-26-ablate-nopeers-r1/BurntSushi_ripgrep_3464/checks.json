@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "*Class: the depth gets added to the error twice*\n\n1. `crates/ignore/src/walk.rs:331-332` (`from_entry`) and `crates/ignore/src/walk.rs:344-345` (`from_entry_os`, Windows). Both closures already wrapped the error in an outer `Error::WithDepth { depth, err: Box::new(err) }`, and that wrapper stays. The PR adds `.with_depth(depth)` to the inner error as well. If `ent.file_type()` fails, the error is now `WithDepth{d, WithPath{p, WithDepth{d, Io}}}`, so the same `depth` appears twice. `Error::depth()` (`crates/ignore/src/lib.rs:252-257`) matches `WithDepth { depth, .. } => Some(depth)` on the outermost layer, so these two call sites returned the correct depth before the PR. The change does nothing except add an extra boxed layer. The body says the PR adds depth \"in more cases where we know the appropriate depth\", but here depth was already reported. Fix: either revert these two hunks, or keep the inner `.with_depth(depth).with_path(..)` and delete the outer `Error::WithDepth` wrapper. The second option matches the `WithPath{WithDepth{Io}}` shape that `Error::from_walkdir` builds (`lib.rs:297-303`).\n   Basis: read",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "walk.rs:331-332 (from_entry) and 344-345 (from_entry_os, windows) on HEAD: `let err = Error::Io(err).with_depth(depth).with_path(ent.path()); Error::WithDepth { depth, err: Box::new(err) }`. The diff adds only `.with_depth(depth)`; the outer WithDepth wrapper was already there at base. lib.rs:269-271 with_depth = `Error::WithDepth { depth, err: Box::new(self) }`, so the result is WithDepth{d, WithPath{p, WithDepth{d, Io}}}. lib.rs:252-257 depth() returns from the outermost WithDepth, so these sites already gave Some(depth) before the PR. The new inner layer is redundant. Not run (offline check). A second finding about walk.rs:294 was pasted after the quoted finding and outside its tags; it was not evaluated."
+    }
+  ]
+}

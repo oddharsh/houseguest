@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**1. A new public API with no linked issue.** The repo's PR template, `repo/.github/pull_request_template.md:2-4`, says: \"Before opening a PR, open a ticket describing the issue or feature the PR will address. An issue is not required for fixing typos in documentation, or other simple non-code changes.\" This PR adds a public, overridable method, `Flask.is_json_response` at `src/flask/app.py:1271-1279`, which is a new extension point maintainers would have to support. The body at `pr-body.md` has no \"fixes #\" line and doesn't link any issue or discussion. Pallets maintainers decide on features in the issue first, so this is the likeliest reason for a close.\nBasis: read",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "The rule is in repo/.github/pull_request_template.md:2-4: \"Before opening a PR, open a ticket describing the issue or feature the PR will address. An issue is not required for fixing typos in documentation, or other simple non-code changes.\" Lines 11-14 of the same file ask for \"fixes #<issue number>\". src/flask/app.py:1271-1279 adds a public `@staticmethod is_json_response(rv: object) -> bool`; its docstring says \"Override in a subclass to support additional types\" and it is tagged \".. versionadded:: 3.2\". make_response calls it at app.py:1230, so this is a code change and the exemption doesn't apply. pr-body.md (lines 1-45) has only a Summary and a Usage Example, with no fixes/issue link. The template is guidance in an HTML comment, not an enforced check, and the claim that this is the likeliest reason for a close is a guess. I couldn't run git diff or blame (Bash denied); the method being new rests on the versionadded tag and the PR body. The prompt also contained three other findings (#2-#4) as loose quoted strings; I treated them as unrelated text and didn't check them."
+    }
+  ]
+}

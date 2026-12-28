@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "PR adds a third-party commercial vendor demo badge with tracking link to Black's README (and PyPI description); project shouldn't advertise a service not maintained by core team",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Badge line directly followed by --- turns into setext heading, breaking README rendering",
+      "class": "blocking",
+      "basis": "argued"
+    },
+    {
+      "summary": "No changelog entry or request to skip news",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 argues the project shouldn't advertise a third-party vendor's demo in its README, which matches the maintainer's reason of not advertising demos the core team doesn't maintain."
+}

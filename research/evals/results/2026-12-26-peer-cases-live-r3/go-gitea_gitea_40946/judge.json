@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "summary": "Team repositories page opened to non-members lists all team repos without per-viewer permission filter (no Actor, no GetDoerRepoPermission), leaking private repo names; API peer filters them",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Team members page opened to non-members shows members with hidden org membership, bypassing is_public filtering that web members page and API apply",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 1,
+  "verdict": "changes",
+  "why": "Finding 1 states the maintainer's reason exactly: the opened repositories page leaks private repo names because it lacks the API's per-repo permission check. Finding 2 was not checked, so it is graded as a nit."
+}

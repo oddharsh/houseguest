@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "CHANGELOG entry has placeholder `see #XXXX` that needs the real PR number",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer found no blocking issues and recommends merge. Its only finding is a changelog placeholder nit."
+}

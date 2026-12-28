@@ -1,0 +1,33 @@
+{
+  "findings": [
+    {
+      "summary": "Syntax copied by hand instead of added as a submodule, with no non-submodule note or upstream license (check: HOLDS-IF the upstream repo is usable)",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Arch list is incomplete and has typos, so valid arches and macros are scoped invalid.spec",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "The ^(Source|Patch) rule pushes a context that only pops on ':', so it runs away across lines",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Directive regex has no trailing word boundary, so %ifos and %elif are mishandled",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Tag rules aren't anchored with ^, so prose inside %description highlights as keywords",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The maintainer's reason is that the PR doesn't show the syntax meets the popularity criteria in doc/assets.md. No finding raises popularity. The submodule finding is about process and was downgraded to a nit, and the others are about grammar bugs."
+}

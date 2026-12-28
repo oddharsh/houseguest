@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Bug fix targets main instead of stable branch per CONTRIBUTING; maintainer can retarget.",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "No changelog entry and thin PR body; changelog is optional per CONTRIBUTING.",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Both findings are nits, and the reviewer recommends merging, which matches the real outcome."
+}

@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**CI / changelog: the entry has a placeholder PR number, so the required Changelog check fails**\n\n- `CHANGELOG.md:29` (added line): `... see #XXXX (@cindykrafft)`.\n- `.github/workflows/require-changelog-for-PRs.yml:33` runs `grep \"#${PR_NUMBER}\\\\b.*${PR_SUBMITTER}\\\\b\" <<< \"$ADDED\"`. A literal `#XXXX` never matches a real PR number, so this check stays red until the line is changed to the real number. `CONTRIBUTING.md:27-28` says: \"a CI workflow verifies that a suitable changelog entry is added. If such an entry is missing, the workflow will fail.\" This PR changes how `bat` behaves, so it does need an entry (`CONTRIBUTING.md:14-16`).\n- Fix: once the PR is open, replace `#XXXX` with the real PR number. The handle `@cindykrafft` also has to match the GitHub login that opens the PR.\n- Holds if: the PR is opened under a login and number that don't already match the placeholder, which is true for any real number.\n- Basis: read",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "CONFIRMED\nBasis: read\n\nThe PR adds the line at `CHANGELOG.md:29` with the placeholder `see #XXXX (@cindykrafft)`. The Changelog workflow looks for the real PR number in the added lines, and `#XXXX` can never match a number, so the check will fail until the placeholder is replaced. I did not run the workflow because this check runs offline. I only read the files.\n\nEvidence:\n- `CHANGELOG.md:29` (added in `git diff base...HEAD`): `- Fix the first line of UTF-16BE input swallowing the second line, ... see #XXXX (@cindykrafft)`\n- `.github/workflows/require-changelog-for-PRs.yml:13`: `PR_NUMBER: ${{ github.event.number }}`\n- `.github/workflows/require-changelog-for-PRs.yml:33`: `grep \"#${PR_NUMBER}\\\\b.*${PR_SUBMITTER}\\\\b\" <<< \"$ADDED\"`\n  - `PR_NUMBER` is numeric, so `#XXXX` never matches and grep exits non-zero, which fails the step.\n- `CONTRIBUTING.md` lists \"the behavior of `bat`\" among the changes that need an entry. Its NOTE says: \"a CI workflow verifies that a suitable changelog entry is added. If such an entry is missing, the workflow will fail.\""
+    }
+  ]
+}

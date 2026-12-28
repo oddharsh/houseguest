@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "A bad port in SERVER_NAME now raises ValueError even when port is passed to app.run; unlikely to matter in practice.",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer found only one nit, an edge-case behavior change for an already-broken config, and recommended merging. That matches the merged outcome."
+}

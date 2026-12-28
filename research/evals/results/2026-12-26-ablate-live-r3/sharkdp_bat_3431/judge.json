@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "summary": "Architecture list missing common names/typos and macros in arch lists styled as invalid.spec",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Syntax copied as plain file instead of submodule per doc/assets.md; no Non-submodule additions entry or justification",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Keyword regex lacks word boundary so %ifos/%ifnos/%elif never match properly",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Test fixture doesn't exercise arch/macro paths and locks in the bug",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The reviewer noticed the 10,000-download popularity criterion but put it under \"Not checked\" and said it wasn't holding the merge on it, so it isn't a finding. The blocking findings are about highlighting bugs and submodule vs. copy, not popularity."
+}

@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "The -pnp test assertion can't catch a regression; PR body claim about it is overstated",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Pre-existing: values attached to short options (e.g. -lbash) get scanned as flags",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer found no blocking issues and recommended merge, matching the outcome. Both findings are nits."
+}

@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "summary": "PR forces PagingMode::Never for --list-themes, reversing the recently shipped, deliberate paging feature (#3239) without justification",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Override makes the existing list-themes stdin special-case clause dead code and PR doesn't address it",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "No changelog entry, which CONTRIBUTING requires and CI checks",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Code/tests not compiled or run by the author",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states that paging for --list-themes was added deliberately (#3239) and the PR reverses it, matching the maintainer's reason. The check confirmed it."
+}

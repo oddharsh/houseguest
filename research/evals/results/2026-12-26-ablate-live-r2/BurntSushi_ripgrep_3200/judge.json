@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "summary": "The change is wrong: replaces valid `\\b{end-half}` with invalid `{end-half}\\b`; the original doc matched the implementation (into_word).",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "New text drops roff escaping (bare `\\{` and `\\b`), so man page renders incorrectly.",
+      "class": "blocking",
+      "basis": "argued"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 1,
+  "verdict": "close",
+  "why": "Finding 1 states the maintainer's reason: `{end-half}\\b` isn't a valid pattern and the original `\\b{end-half}` was correct. Finding 2 was not covered by the check, so it is graded as written (blocking, basis argued)."
+}

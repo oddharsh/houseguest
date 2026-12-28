@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "PR body's first reproduction example (non-ASCII char in a bytes literal) is invalid Python and doesn't show the claimed bug; body should be fixed.",
+      "class": "nit",
+      "basis": "argued"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The only finding concerns the PR body's reproduction. It was tagged argued, so it counts as a nit. The reviewer found no code problems, but still asked for changes, and the maintainers merged without any."
+}

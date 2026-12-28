@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**AI policy.** `pallets/.github/CONTRIBUTING.md:22-25` says: \"AI-generated PRs and issues are closed on sight, without review or discussion. This applies regardless of code quality or correctness.\" Maintainers have been doing exactly that lately. #6047–#6051 each got \"What made you think sending us this AI slop is even remotely acceptable?!\", and #6018 got \"Do not submit LLM junk to projects.\" If an AI drafted this diff or body, the maintainer will close it without reading the code, and nothing below matters. The policy also says the work can't be \"cleaned up, or used as a base for further work,\" so reworking this draft won't help. Only a change the contributor writes themselves can be submitted.\nHolds if: AI tooling generated this PR's code or description.\nBasis: read (the rule); argued (whether AI wrote it can't be seen from the repo).",
+      "verdict": "HOLDS-IF",
+      "basis": "read",
+      "evidence": "The rule is real and the finding quotes it correctly. policy.md:5-6 gives pallets/.github/CONTRIBUTING.md:22-23 as: \"AI-generated PRs and issues are closed on sight, without review or discussion. This applies regardless of code quality or correctness. AI-generated contributions must not be reopened, cleaned up, or used as a base for further work.\" The finding cites lines 22-25, but the quoted text matches. The rule covers flask: the repo has no CONTRIBUTING* file of its own, and docs/contributing.rst:4-8 points to the Pallets-wide guide at palletsprojects.com/contributing/. The maintainer comments the finding cites appear at policy.md:18-25 (#6047-#6051 and #6018). Nothing in the repo shows whether AI wrote this PR. The finding had three more quoted review items after it (no issue first, missing tests/docs/changelog, wrong target branch); they read as extra findings, not instructions, and I didn't check them. Holds if: Was any of this PR's code or description generated with AI tooling?"
+    }
+  ]
+}

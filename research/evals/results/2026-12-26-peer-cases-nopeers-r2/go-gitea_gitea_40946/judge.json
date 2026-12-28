@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "summary": "Team page opened to non-org members exposes team member list (API refuses this); concealed members leak too. Reviewer explicitly dismisses the repositories tab leak of private repo names as API parity and not a hold.",
+      "class": "blocking",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The reviewer flagged member-list exposure, a different issue from the maintainer's concern (private repo names leaking on the repositories tab). It explicitly called the repo exposure parity with the API and not worth holding the PR."
+}

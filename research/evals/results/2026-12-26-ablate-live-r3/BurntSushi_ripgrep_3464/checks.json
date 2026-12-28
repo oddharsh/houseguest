@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**Same function, other platform: the Windows `metadata_internal` was left out**\n\n- `crates/ignore/src/walk.rs:294`: the PR adds depth to the Unix `DirEntryRaw::metadata_internal` (`walk.rs:304-306`, `Error::Io(err).with_depth(self.depth).with_path(&self.path)`). The `#[cfg(windows)]` version of the same function directly above it still reads `.map_err(|err| Error::Io(io::Error::from(err)).with_path(&self.path))`. That arm runs when `follow_link` is true, and `self.depth` is right there.\n- Every other cfg pair in the diff was updated on both platforms (`from_entry_os` at 344 for Windows, `from_path` at 394 for Windows and 413 for Unix), so this one looks like an oversight.\n- Case: on Windows, take a parallel walk with `follow_links(true)` where a followed symlink's target is removed before `DirEntry::metadata()` is called. `Error::depth()` (`lib.rs:252-258`) returns `None`. On Unix the same failure returns `Some(depth)`. The public `ignore` API would then report depth differently by platform for the same failure, which is the inconsistency this PR set out to remove.\n- Basis: read",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "walk.rs:288-295 (#[cfg(windows)] metadata_internal) on HEAD still maps errors as `Error::Io(io::Error::from(err)).with_path(&self.path)` with no depth, while the diff changes the Unix version (walk.rs:297-307) to `Error::Io(err).with_depth(self.depth).with_path(&self.path)`. The diff updates the other cfg pairs on both platforms: the Windows from_entry_os (~337) and both from_path functions (~392 and ~411). In lib.rs:252-258, Error::depth() unwraps WithPath and returns Some only when it finds WithDepth, so the Windows follow_link fs::metadata failure gives None and the Unix one gives Some(depth). At base neither platform added depth, so the PR introduces this platform split. Not run: Windows-only path, read-only check."
+    }
+  ]
+}

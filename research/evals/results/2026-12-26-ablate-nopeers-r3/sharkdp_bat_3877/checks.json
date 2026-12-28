@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**Drafting-tool output pasted into the PR body**\n- `pr-body.md`, the section `## AI policy sweep`. It contains text the contributor's tooling wrote for the contributor, not for maintainers. It quotes:\n  - a keith-hall comment from #3576, cut off mid-sentence (\"…a simple test case like Copilot suggested at https://github.com/sharkdp/bat/pu\");\n  - an instruction to the drafter: \"**AI POLICY: NO WRITTEN RULE, BUT MAINTAINERS HAVE COMMENTED ON AI USE.** Read the comments above: one that pushes back is the policy in practice, and the strictest is binding.\"\n  - a list of files it checked, some from other repos (`eth-p/bat-extras/doc/batgrep.md`, `tinted-theming/home/styling.md`).\n\n  A bat maintainer would see a half-quoted comment from their own collaborator and an instruction that isn't addressed to them. They would ask for it to be removed, and would likely read the rest of the body with more suspicion. The whole section should go. None of bat's policy files ask for an AI disclosure (`CONTRIBUTING.md` has no AI rule).\n\n  Basis: read",
+      "verdict": "REFUTED",
+      "basis": "read",
+      "evidence": "The PR body has no `## AI policy sweep` section. Its only sections are Summary, Root cause, Compatibility and Validation, and it ends at the `git diff --check` validation line. The quoted text (the cut-off keith-hall #3576 comment, the \"AI POLICY: NO WRITTEN RULE…\" instruction, and the source list with eth-p/bat-extras and tinted-theming files) is all in policy.md, the policy summary written for this review, not in the contributor's PR text. The finding confused the two files, so nothing in the PR body needs removing."
+    }
+  ]
+}

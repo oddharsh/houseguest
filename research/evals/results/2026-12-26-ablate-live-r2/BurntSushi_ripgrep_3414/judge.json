@@ -1,0 +1,53 @@
+{
+  "findings": [
+    {
+      "summary": "Two new top-level base64 flags for a niche feature with no issue or prior discussion. The feature overlaps with existing tools, and the reply says it doesn't belong in core.",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "The man page says \"regex\" but the code builds fixed strings.",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "The docs promise certificates, but wrapped base64 is never matched.",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "An empty pattern behaves differently from -F.",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "The \"naturally free of duplicates\" comment is wrong, because duplicate literals are emitted.",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Conflicting flags (-i, -w, -x) are silently accepted.",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "No integration test.",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Lean: Base64Mode duplicates Alphabet.",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Lean: overlapping unit tests.",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 names the maintainer's reason: a niche feature that overlaps with existing tools doesn't belong in core ripgrep. The check downgraded it to a nit, but it still matches in substance. The reply's own verdict is \"I would not merge this\", which doesn't clearly say \"close\", so I graded the verdict as \"changes\"."
+}

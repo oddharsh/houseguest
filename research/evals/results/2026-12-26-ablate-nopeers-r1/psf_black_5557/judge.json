@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "Badge advertises the author's own commercial demo service hosted by a third party, which the maintainers would have to vouch for or maintain.",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Badge line directly before `---` becomes a setext H2 heading and removes the horizontal rule.",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Changelog check will fail and the body doesn't ask for the skip-news label.",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 1,
+  "verdict": "close",
+  "why": "Finding 1 argues the badge promotes a third-party demo the project doesn't control or maintain, and that it would burden maintainers with upkeep. That is the maintainer's reason in substance. The check marked it ARGUED, so it is graded as a nit, but it is still a hit."
+}

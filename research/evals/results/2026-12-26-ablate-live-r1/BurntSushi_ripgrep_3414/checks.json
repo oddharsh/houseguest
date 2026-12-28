@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**Scope / process: two new flags with no prior feature request**\n\n1. `crates/core/flags/defs.rs:50-51` registers `&Base64` and `&Base64Url`, and `defs.rs:341-475` defines them. That adds two flags, two negations, a new `Base64Mode` in `crates/core/flags/lowargs.rs:235` and a 284-line module `crates/core/base64.rs`. The body links no issue and no discussion.\n   - The repo sends new features through an issue first. `.github/ISSUE_TEMPLATE/feature_request.md:12-20` asks requesters to \"describe the behavior you want and the motivation\", and to imagine \"what the ideal documentation of your new feature would look like in ripgrep's man page\". The one exception it gives is \"If you're requesting the addition or change of default file types, please open a PR.\"\n   - ripgrep's flag surface is large, and the maintainer owns every flag permanently. A niche, secret-scanning flag pair that arrives as a finished PR is the likeliest reason this gets closed, with a request to open an issue first. The body itself admits a gap (\"short search strings (length≤2) will have many false positives\"), which is the kind of design question an issue would settle before code.\n   - Basis: argued. The template is read; that this maintainer closes unrequested flag PRs is inferred, not quoted.\n   - Holds if: no issue or discussion about base64 search exists that this PR answers.",
+      "verdict": "ARGUED",
+      "basis": "argued",
+      "evidence": "The reviewer tagged it Basis: argued, so it goes to the user unchecked."
+    }
+  ]
+}

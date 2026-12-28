@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "PR body omits that -t/-T type filtering also changes on Unix for names ending in a dot",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "file_name_basic test only covers unchanged behaviour and could be removed",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer found no blocking issues and recommended merge, which matches the real outcome. Both findings are nits."
+}

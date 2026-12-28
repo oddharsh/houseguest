@@ -1,0 +1,26 @@
+{
+  "findings": [
+    {
+      "summary": "Windows metadata_internal left without depth while Unix version was updated, causing platform inconsistency",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Redundant double depth wrap in from_entry / Windows from_entry_os; mixed ordering",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Other places where depth is known were missed (root device_num, is_same_file_system)",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "No motivation, test, or CHANGELOG entry",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The Windows metadata_internal finding is blocking, but the maintainers merged without changes. The check confirmed it with basis read, so it stays blocking. The other three are nits."
+}

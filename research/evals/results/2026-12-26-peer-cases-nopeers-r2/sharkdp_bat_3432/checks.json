@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**A1. Pager errors are swallowed, so `bat --help` prints nothing and exits 0.**\n`src/bin/bat/app.rs:140-142` runs `Controller::new(&help_config, &assets).run(inputs, None).ok();` and then `std::process::exit(0)` (`app.rs:86`). The pager is set up inside `run` (`src/controller.rs:77`, `OutputType::from_mode(...)?`) before any output, so a pager error returns before anything is printed, and `.ok()` drops it.\n- Case 1: `BAT_PAGER=bat bat --help`. `PagerKind::from_bin` returns `Bat` when the pager stem matches the running binary (`src/pager.rs:58-66`). Then `src/output.rs:97-98` returns `Err(Error::InvalidPagerValueBat)`. Result: empty stdout, exit 0, no error shown.\n- Case 2: `BAT_PAGER=\"mismatched-quotes 'a\" bat --help`. `get_pager` fails in `shell_words::split` (`src/pager.rs:111`), and `output.rs:90` maps that to `\"Could not parse pager command.\"`. It is swallowed the same way.\n\nBefore this PR, clap printed help in both cases. At minimum the error should go to stderr with a non-zero exit, as `main.rs:429-432` does.\nBasis: read",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "Not run (offline). app.rs display_help: `Controller::new(&help_config,&assets).run(inputs, None).ok(); Ok(())`, then App::new calls std::process::exit(0). use_pager defaults true, giving PagingMode::QuitIfOneScreen. In controller.rs, `OutputType::from_mode(...)?` runs before output_type.handle() or any write. Case 1 (BAT_PAGER=bat): get_pager_executable(None) gives Some(\"bat\"), which becomes Config.pager. try_pager then gets source Config, so the PAGER-only less fallback doesn't apply, and kind is Bat. output.rs returns Err(Error::InvalidPagerValueBat), which .ok() drops. Case 2 (bad quotes): get_pager_executable returns None via .ok(). try_pager calls get_pager(None), which reads BAT_PAGER again and fails with \"Could not parse pager command.\", also dropped. Before the PR, clap's built-in help flag printed help with no pager; the PR adds disable_help_flag(true). main.rs main() prints errors to stderr and calls exit(1). Only A1 was checked; the extra findings in the prompt were treated as context."
+    }
+  ]
+}

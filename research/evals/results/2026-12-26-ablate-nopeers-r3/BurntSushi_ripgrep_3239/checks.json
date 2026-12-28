@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "### Stray files committed\n\n**1. The PR adds two files that aren't part of the change: `pullrequest.txt` and `purpose.txt`, both at the repo root.**\n- `pullrequest.txt` is a 210-line second copy of the PR description.\n- `purpose.txt` is the prompt the change was generated from: \"I want to: Add a new CLI flag called --suppress-error … Files to modify: crates/cli/src/args.rs … crates/searcher/src/searcher/glue.rs … Add tests\". It names files the diff never touches.\n\nNo maintainer merges either file into the ripgrep root. `purpose.txt` also shows that the change came from an AI prompt, and the body doesn't say so. The owner has commented on AI use before (policy.md cites #3052), so leaving that undisclosed matters.\n\nBasis: read (diff.patch: `new file mode` for `pullrequest.txt` and for `purpose.txt` at lines 541–561)",
+      "verdict": "CONFIRMED",
+      "basis": "run",
+      "evidence": "The PR adds both files at the repo root, and neither belongs to the flag change. `git diff --stat base...HEAD` shows `pullrequest.txt | 210 +++` and `purpose.txt | 15 +++`. `purpose.txt` is the generation prompt (\"I want to: Add a new CLI flag called --suppress-error ... Files to modify: crates/cli/src/args.rs, crates/core/main.rs, crates/searcher/src/searcher/glue.rs ... Add tests\"). The diff touches neither args.rs nor glue.rs. `pullrequest.txt` is another write-up of the PR description: it opens with \"Title: Add --suppress-error flag for permission-denied handling / ## Summary\" and isn't word-for-word identical to pr-body.md. A search of pr-body.md for AI/LLM/generated/claude/copilot found nothing, so the body doesn't disclose AI use. policy.md:5-7 has no written AI rule; it records the owner's earlier comment on AI use in #3052. I only checked finding 1; findings 2-4 came after the quoted block and I didn't check them."
+    }
+  ]
+}

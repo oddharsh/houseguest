@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**The drafted body includes the contributor tooling's internal output**\n\n- `pr-body.md` ends with a `## AI policy sweep` section. It contains:\n  - A truncated quote of keith-hall's comment from #3576 (\"Yep, looks like Copilot is correct about the case-insensitivity…\").\n  - A bolded block, `**AI POLICY: NO WRITTEN RULE, BUT MAINTAINERS HAVE COMMENTED ON AI USE.** Read the comments above: one that pushes back is the policy in practice, and the strictest is binding.`\n  - A list of \"Sources checked\", including files from other repos (`eth-p/bat-extras/doc/batgrep.md`, `tinted-theming/home/styling.md`).\n- This is the contributor's own checklist, not PR content. It quotes a bat collaborator out of context on an unrelated PR, and it tells the reader what to do.\n- Posted as written, it would confuse the maintainers. They would ask for the body to be rewritten before reading the change.\n- Fix: delete the whole section. Nothing in bat's `CONTRIBUTING.md` asks for it.\n- Basis: read",
+      "verdict": "REFUTED",
+      "basis": "read",
+      "evidence": "The PR body has no `## AI policy sweep` section. It ends with the `## Validation` list (`cargo test` … `git diff --check`). A grep for \"AI policy sweep|AI POLICY|Sources checked\" across the PR folder matches only `policy.md`, which is the reviewer's policy input, and `review.md`. It doesn't match `pr-body.md`. The reviewer seems to have taken the policy-sweep file for the PR body."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "PR force-disables paging for --list-themes, reversing the deliberately added paging (#3239, #3457) without justification",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Changelog entry missing, CI would fail",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "New test never run",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states the maintainer's reason exactly: paging for --list-themes was recently added on purpose and the PR force-disables it. The check confirmed it."
+}

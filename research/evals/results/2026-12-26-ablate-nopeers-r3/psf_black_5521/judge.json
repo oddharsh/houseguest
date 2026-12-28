@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "PR body claims a 20-deep nested list crashes at default line length, but the test only covers --line-length=8; add a case or drop the sentence",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "New _wrapped_line_can_fit helper duplicates the nearby 'no spaces' guard; could be merged into it (lean)",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Both findings are nits and the reviewer recommends merging, which matches the real outcome."
+}

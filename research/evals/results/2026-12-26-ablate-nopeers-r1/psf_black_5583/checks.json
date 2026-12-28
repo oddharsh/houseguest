@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**The PR body's first example is not valid Python, so the reproduction is wrong** (`pr-body.md:8` and `pr-body.md:16`)\n\nThe body opens its repro with:\n```python\nx = b'{\"name\": \"é\"}'   # JSON stored as bytes\n```\nPython only allows ASCII characters in a bytes literal, so this line is a `SyntaxError`. Black can't hit the AST-equivalence error on it, because the source never parses. The body's own `--fast` output then shows that line unchanged (`x = b'{\"name\": \"é\"}'`), which goes against its claim that `--fast` \"silently changes the values.\" The example almost certainly started as `b'{\"name\": \"\\u00E9\"}'` and the escape was decoded somewhere while the body was drafted. As written, half of the repro is something nobody ran.\n\nThis matters more than usual in this repo. The maintainer has commented on AI-assisted PRs several times (#5407, #5372, #5370, #5151 in `policy.md`): \"we do expect you to look over what the AI did, that you've reviewed the code it writes.\" A reproduction that can't produce the error it shows is the kind of sign that gets an AI-disclosed PR closed. The fix is simple: replace line 8 with `x = b'{\"name\": \"\\u00E9\"}'`, and line 16 with the same text, since that escape is preserved after the fix.\n\nBasis: argued. I couldn't run the input here because Bash was denied. The step I inferred is the language rule that bytes literals must be ASCII (\"bytes can only contain ASCII literal characters\"). Running `python -c \"b'é'\"` settles it.",
+      "verdict": "ARGUED",
+      "basis": "argued",
+      "evidence": "The reviewer tagged it Basis: argued, so it goes to the user unchecked."
+    }
+  ]
+}

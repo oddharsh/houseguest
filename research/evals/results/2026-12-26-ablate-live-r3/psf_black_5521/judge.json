@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Body's 20-deep nesting claim doesn't seem to match the new depth check; no test covers it",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Lean: new helper repeats existing width check; could merge into the existing guard",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer found no blocking issues and recommended merge, with two nits only, matching the maintainers' merge."
+}

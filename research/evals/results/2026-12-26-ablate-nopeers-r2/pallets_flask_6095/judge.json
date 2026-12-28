@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "Dotenv tests now leave FOO/BAR/SPAM/HAM/EGGS in os.environ after the test since delenv on absent key records no undo; reviewer says merge as is.",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Bare yield in conftest fixture with no teardown could be removed.",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Both findings are nits and the reviewer says it would merge, which matches the real outcome."
+}

@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "PR body leaves template comment, unbalanced backtick in title, could name the two changed sites",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer found no blocking issues and would merge, which matches the real outcome. Its only finding is a nit about the PR body and title."
+}

@@ -1,0 +1,38 @@
+{
+  "findings": [
+    {
+      "summary": "Body claims used_names removed but the field, init and .add remain; claim is false",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Benchmark not reproducible and likely doesn't hold under mypyc-compiled build, where __slots__ saving is mostly a no-op",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Diff bundles many unrelated stylistic/readability refactors (ternary, extend, sorted, ABC, is int) under a memory claim; should be dropped or split",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "TokenProxy.__slots__ includes dead 'logger' slot",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "update_sibling_maps pre-fill adds dict allocations",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "__slots__ = () ineffective since bases lack slots",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 2,
+  "why": "Finding 3 says the diff is a grab-bag of unrelated stylistic refactors packed into a memory PR, which matches the maintainer's \"no clear focus, many opinionated small stylistic changes\". The mypyc benchmark point was also raised, but it was argued only and is downgraded to a nit."
+}

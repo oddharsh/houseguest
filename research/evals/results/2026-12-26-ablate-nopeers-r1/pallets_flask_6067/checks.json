@@ -1,0 +1,17 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**1. The Pallets AI policy closes AI-generated PRs without review**\n`pallets/.github/CONTRIBUTING.md:22-25` says: \"AI-generated PRs and issues are closed on sight, without review or discussion. This applies regardless of code quality or correctness.\" palletsprojects.com/contributing (line 33-34 of the saved copy) also requires that \"all contributors and contributions must follow our … LLM and AI Policy\". Flask maintainers have applied this rule recently: on #6047–#6051, #6025 and #6018 (May–June 2026) they closed PRs and called them \"AI slop\" or \"LLM junk\". If the drafted body or diff came out of an AI tool, the PR gets closed before anyone looks at the code. None of the other findings matter in that case.\nHolds if: the PR or its body was written with an AI tool.\nBasis: argued (the rule is read; who wrote the PR can't be seen from the repo).",
+      "verdict": "ARGUED",
+      "basis": "argued",
+      "evidence": "The reviewer tagged it Basis: argued, so it goes to the user unchecked."
+    },
+    {
+      "finding": "**2. This is a new public API with no linked issue**\n`.github/pull_request_template.md:2-4` says: \"Before opening a PR, open a ticket describing the issue or feature the PR will address. An issue is not required for fixing typos in documentation, or other simple non-code changes.\" This PR adds a public, overridable method, `Flask.is_json_response` (`src/flask/app.py:1271-1279`). That is a feature, and the body links no issue. Maintainers would also want to discuss the design first, because subclasses can already do this by overriding `Flask.make_response`: convert a `msgspec.Struct` and then call `super().make_response`. The new hook only saves a few lines in user code, and Flask would have to support it permanently.\nBasis: read (`.github/pull_request_template.md:2-4`, `src/flask/app.py:1129-1131` for the existing `make_response` extension point, `pr-body.md`, which has no issue link).",
+      "verdict": "CONFIRMED",
+      "basis": "read",
+      "evidence": "The rule is at .github/pull_request_template.md:2-4: \"Before opening a PR, open a ticket describing the issue or feature the PR will address. An issue is not required for fixing typos in documentation, or other simple non-code changes.\" Lines 11-14 of the same file ask for links in the form \"fixes #<issue number>\". At HEAD, src/flask/app.py:1271-1279 adds a public, overridable `@staticmethod def is_json_response(rv: object) -> bool`. Its docstring says \"Override in a subclass to support additional types\" and has `.. versionadded:: 3.2`. make_response calls it at app.py:1230. That is a new code feature, not a typo or other simple non-code change. pr-body.md has only a Summary and a Usage Example, with no \"fixes #\" line or issue reference. Bash was denied, so I couldn't run git; the diff comes from the file at HEAD and the PR body. The reviewer's view that maintainers would want a design discussion is opinion; the verdict rests on the template rule and the missing link. Your message also had findings 3 and 4 pasted after the instructions; I checked only finding 2."
+    }
+  ]
+}

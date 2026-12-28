@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "README badge links to the contributor's own third-party Demoshell service (with utm tracking), which would also show on PyPI. This is self-promotion of a demo the project doesn't maintain or control.",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "The badge line sits directly above `---` with no blank line, so Markdown renders it as a setext heading and the horizontal rule disappears.",
+      "class": "blocking",
+      "basis": "argued"
+    },
+    {
+      "summary": "PR checklist is unticked and there is no CHANGES.md entry or statement that none is needed.",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 gives the maintainer's reason in substance: the README would advertise a third-party demo the core team doesn't maintain or control. The check downgraded it to a nit, but it is still a hit."
+}

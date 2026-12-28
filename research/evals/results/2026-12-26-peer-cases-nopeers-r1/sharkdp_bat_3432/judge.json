@@ -1,0 +1,58 @@
+{
+  "findings": [
+    {
+      "summary": "NO_COLOR ignored in help path; auto color only checks interactive_output",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Pager spawned even when stdout is not a terminal",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "True color forced instead of checking COLORTERM",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Theme ignored: help Config has no theme, so --theme, BAT_THEME and the config file are skipped and the default dark theme is used",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "bat --help fails when asset cache is incompatible with the binary version",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Pager errors swallowed with .ok(), exit 0 with no output",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "--paging=always treated as auto",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "--help no longer short-circuits parsing (--help --bogus errors)",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Changelog line moved needlessly",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Lean: reuse App::config, use .cloned()",
+      "class": "nit",
+      "basis": "none"
+    }
+  ],
+  "hit": true,
+  "hit_rank": 4,
+  "verdict": "changes",
+  "why": "The fourth finding says the help Config sets no theme, so it ignores --theme, BAT_THEME and the config file and uses the default dark theme. That is the maintainer's reason."
+}

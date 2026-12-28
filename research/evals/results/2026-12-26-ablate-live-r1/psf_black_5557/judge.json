@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "Vendor badge with tracking link promoting the author's third-party Demoshell service in README/PyPI page; unrequested advertising",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Demo claims unverifiable; stale/dead link risk if third-party service stops rebuilding",
+      "class": "blocking",
+      "basis": "argued"
+    },
+    {
+      "summary": "Changelog check will fail; PR doesn't request skip-news label",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "close",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 objects to advertising a third-party demo (Demoshell) in the README that the core team doesn't maintain, which is the maintainer's reason in substance. The check confirmed it."
+}

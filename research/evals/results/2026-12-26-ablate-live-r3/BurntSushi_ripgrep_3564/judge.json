@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "summary": "PR body omits behavior change in file-type filtering (-t/-T) for names ending in a dot; suggest adding a sentence",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "Test overlap: file_name_basic and hidden_trailing_dot are redundant with other tests",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "Noise set: both findings are nits, and the reviewer recommends merging. There are no blocking findings."
+}

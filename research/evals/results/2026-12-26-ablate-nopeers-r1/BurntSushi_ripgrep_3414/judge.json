@@ -1,0 +1,33 @@
+{
+  "findings": [
+    {
+      "summary": "New --base64/--base64url flags are a niche feature outside ripgrep's core job, with no issue, and users can get the same result with a script that writes literals and runs rg -F -f.",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Docs say regex but the code builds fixed-string literals, and one doc line is over-wide.",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "rg --base64 '' matches nothing while rg -F '' matches every line.",
+      "class": "nit",
+      "basis": "read"
+    },
+    {
+      "summary": "The docs don't mention that line-wrapped base64 is missed.",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Lean: Base64Mode repeats base64::Alphabet and could be removed.",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 gives the maintainer's reason in substance: it's niche and out of scope, and a script plus rg -F -f does the same job. The check downgraded it to a nit because its basis was argued, but it still matches the reason."
+}

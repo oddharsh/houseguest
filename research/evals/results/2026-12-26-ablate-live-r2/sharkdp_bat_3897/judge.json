@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "summary": "Pre-existing: scan treats attached option values (e.g. -lbibtex) as flags; not made worse by the PR, belongs in separate fix.",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "merge",
+  "why": "The reviewer recommends merging and raises only a pre-existing issue, which is a nit. That matches the maintainers' decision to merge without changes."
+}

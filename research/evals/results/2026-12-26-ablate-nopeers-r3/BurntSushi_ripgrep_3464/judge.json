@@ -1,0 +1,26 @@
+{
+  "findings": [
+    {
+      "summary": "The PR adds .with_depth(depth) inside from_entry and from_entry_os, where the error is already wrapped in WithDepth. The depth is duplicated and each error gets an extra Box.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Only the #[cfg(not(windows))] metadata_internal got depth. The Windows twin is unchanged, so depth() differs by platform.",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "The root-device error at walk.rs:1379 still lacks depth. The reviewer doesn't know whether this was deliberate.",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "The PR body gives no motivation and the PR adds no test for depth().",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "why": "The maintainers merged the PR unchanged, but the reviewer raised two blocking findings. One is redundant depth wrapping, which the check confirmed. The other is the Windows cfg twin left unchanged, which the check didn't cover."
+}

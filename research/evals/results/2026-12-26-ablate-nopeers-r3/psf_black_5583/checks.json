@@ -1,0 +1,11 @@
+{
+  "checker_prompt": "c0e2823e29e9",
+  "checks": [
+    {
+      "finding": "**PR body: the first reproducer is not valid Python and does not show the bug.**\n`pr-body.md:8` and `pr-body.md:16` both contain `x = b'{\"name\": \"é\"}'` with a literal non-ASCII `é` inside a bytes literal. Python rejects that (\"bytes can only contain ASCII literal characters\"), so Black can't produce the claimed \"INTERNAL ERROR: … not equivalent to the source\" on that line. Black would fail to parse the AST instead. The `--fast` output on line 16 is also the same text as the input, so it doesn't show any value being changed. The input most likely had `\\u00e9` and the escape was decoded somewhere while the body was being written. As it stands, the description's first example is wrong and the \"silently changes the values\" demo only works for `y`.\n\nThis maintainer has repeatedly told AI-assisted PRs that \"we do expect you to look over what the AI did\" (cobaltt7 on #5407, #5372, #5370, #5151, quoted in `policy.md`). The body also says \"the verification above is what was run.\" An example that can't have produced the output shown next to it is exactly what draws that pushback.\n\n**Fix:** use `x = b'{\"name\": \"\\u00e9\"}'`, and show the `--fast` output as `b'{\"name\": \"\\u00E9\"}'` → `\\u00e9` lowercasing, or whichever direction actually happens. Better still, re-run the example and paste the real output.\n\nBasis: argued. The SyntaxError comes from the Python language rule, not from running it, because I couldn't run commands in this session. Holds if: the body is posted with the literal `é` that is in the file now.",
+      "verdict": "ARGUED",
+      "basis": "argued",
+      "evidence": "The reviewer tagged it Basis: argued, so it goes to the user unchecked."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "summary": "Syntax copied inline instead of added as a submodule per doc/assets.md, with no attribution or Non-submodule additions entry",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Arch whitelist flags valid architectures and macros as invalid.spec; fixture pins the mis-highlight; typos in the list",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "^(Source|Patch) rule can leak keyword scope across lines and is redundant",
+      "class": "nit",
+      "basis": "argued"
+    },
+    {
+      "summary": "Tag regexes not anchored to line start",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": false,
+  "hit_rank": null,
+  "why": "The maintainer's reason is that the PR doesn't show the syntax meets the popularity criteria in doc/assets.md. The reviewer cites doc/assets.md only for the submodule procedure, then raises highlighting bugs. It never mentions popularity, so no finding matches."
+}

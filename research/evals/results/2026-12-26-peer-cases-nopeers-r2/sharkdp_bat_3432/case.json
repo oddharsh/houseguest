@@ -1,0 +1,20 @@
+{
+  "set": "recall",
+  "repo": "sharkdp/bat",
+  "number": 3432,
+  "url": "https://github.com/sharkdp/bat/pull/3432",
+  "merge_base": "f1a0d8b3f75b5ac997a7b0aa4bfc15d78e1ee604",
+  "head": "9712152d95ff09611339f20bac2faf4bc0c5ac09",
+  "created": "2025-10-11T10:17:35Z",
+  "title": "make --help and -h use pager",
+  "body_edited_by_others": [
+    "keith-hall"
+  ],
+  "reviewer_prompt": "9330de18fe73",
+  "agent": null,
+  "expect": "the new --help output path builds its Config without a theme, so it ignores --theme, BAT_THEME, and the config file, which the normal output path honors through App::config",
+  "quote": "it seems to ignore the `--theme` option, and always uses the default theme.",
+  "reason_url": "https://github.com/sharkdp/bat/pull/3432#issuecomment-3419590943",
+  "kind": "peer",
+  "as_of": "2025-10-19T11:28:07Z"
+}

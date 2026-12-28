@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "Team repositories page, now open to non-members, lists all team repos including private ones the viewer can't access; API filters with GetDoerRepoPermission, web handler doesn't",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Team members page now exposes member list (including private org memberships) to non-org users; API requires org membership",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "Integration test only checks status codes; should assert page body doesn't contain private repo",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding A1 states the maintainer's reason exactly: the team repositories page lists private repos to non-members, unlike the API's per-repo permission filter. The check confirmed it."
+}

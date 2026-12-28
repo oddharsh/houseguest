@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "summary": "Forcing PagingMode::Never for --list-themes reverses recently added, deliberate paging (PR #3239, fix #3457) without justification",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "No CHANGELOG entry, required by CONTRIBUTING and CI for behavior changes",
+      "class": "blocking",
+      "basis": "read"
+    },
+    {
+      "summary": "New test and fix were never run per PR body Validation section",
+      "class": "nit",
+      "basis": "read"
+    }
+  ],
+  "verdict": "changes",
+  "hit": true,
+  "hit_rank": 1,
+  "why": "Finding 1 states the maintainer's reason exactly: the PR reverses the deliberately added paging for --list-themes, and the check confirmed it. The CHANGELOG finding is a separate blocking one, but it doesn't change the hit."
+}
